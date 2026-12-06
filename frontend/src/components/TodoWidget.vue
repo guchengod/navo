@@ -286,6 +286,51 @@ const removeActive = () => {
   handleSave();
 };
 
+/* ---------------- 拖拽排序 ---------------- */
+
+const dragIndex = ref<number | null>(null);
+const dropIndex = ref<number | null>(null);
+const dragTaskId = ref<string | null>(null);
+
+const onDragStart = (index: number, taskId: string, event: DragEvent) => {
+  dragIndex.value = index;
+  dragTaskId.value = taskId;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", taskId);
+  }
+};
+
+const onDragOver = (index: number) => {
+  if (dragIndex.value === null) return;
+  dropIndex.value = index;
+};
+
+const onDragEnd = () => {
+  dragIndex.value = null;
+  dropIndex.value = null;
+  dragTaskId.value = null;
+};
+
+const moveTask = (draggedId: string, targetId: string) => {
+  const items = rawItems();
+  const fromIndex = items.findIndex((item) => item && item.id === draggedId);
+  const toIndex = items.findIndex((item) => item && item.id === targetId);
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+  const [moved] = items.splice(fromIndex, 1);
+  items.splice(toIndex, 0, moved);
+  handleSave();
+};
+
+const onDrop = (index: number) => {
+  const draggedId = dragTaskId.value;
+  const target = openTasks.value[index];
+  if (draggedId && target && draggedId !== target.id) {
+    moveTask(draggedId, target.id);
+  }
+  onDragEnd();
+};
+
 /* ---------------- 与日历共享 ---------------- */
 
 watch(
@@ -459,15 +504,28 @@ const listIcon = computed(() => {
       class="scrollbar-hide -mx-1 flex-1 overflow-y-auto overscroll-contain px-1"
       @wheel="handleScrollIsolation"
     >
-      <TodoRow
-        v-for="task in openTasks"
+      <div
+        v-for="(task, index) in openTasks"
         :key="task.id"
-        :task="task"
-        @toggle="toggleTask"
-        @star="toggleStar"
-        @myday="toggleMyDay"
-        @open="openTask"
-      />
+        class="todo-drag"
+        :class="{
+          'is-dragging': dragIndex === index,
+          'is-drop': dropIndex === index && dragIndex !== index,
+        }"
+        draggable="true"
+        @dragstart="onDragStart(index, task.id, $event)"
+        @dragover.prevent="onDragOver(index)"
+        @drop.prevent="onDrop(index)"
+        @dragend="onDragEnd"
+      >
+        <TodoRow
+          :task="task"
+          @toggle="toggleTask"
+          @star="toggleStar"
+          @myday="toggleMyDay"
+          @open="openTask"
+        />
+      </div>
 
       <template v-if="doneTasks.length">
         <button
@@ -544,6 +602,27 @@ const listIcon = computed(() => {
 <style scoped>
 .todo-widget {
   container-type: inline-size;
+}
+
+.todo-drag {
+  position: relative;
+  cursor: grab;
+}
+.todo-drag:active {
+  cursor: grabbing;
+}
+.todo-drag.is-dragging {
+  opacity: 0.45;
+}
+.todo-drag.is-drop::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--todo-accent, #3b82f6);
 }
 
 .scrollbar-hide::-webkit-scrollbar {

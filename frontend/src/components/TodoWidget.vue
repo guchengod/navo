@@ -594,37 +594,6 @@ const listIcon = computed(() => {
         />
       </div>
 
-      <template v-if="doneTasks.length">
-        <button
-          type="button"
-          class="mt-1 flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-white/10"
-          :aria-expanded="completedOpen"
-          @click="completedOpen = !completedOpen"
-        >
-          <svg
-            class="h-3.5 w-3.5 transition-transform"
-            :class="{ '-rotate-90': !completedOpen }"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <path d="M5.4 7.8L10 12.4l4.6-4.6" />
-          </svg>
-          已完成 {{ doneTasks.length }}
-        </button>
-        <template v-if="completedOpen">
-          <TodoRow
-            v-for="task in doneTasks"
-            :key="task.id"
-            :task="task"
-            @toggle="toggleTask"
-            @star="toggleStar"
-            @myday="toggleMyDay"
-            @open="openTask"
-          />
-        </template>
-      </template>
 
       <div
         v-if="!openTasks.length && !doneTasks.length"
@@ -636,6 +605,38 @@ const listIcon = computed(() => {
         </svg>
         <span>{{ activeList === 'myday' ? '我的一天是空的。' : '这个列表是空的。' }}</span>
         <span class="text-white/40">在下方添加第一条任务。</span>
+      </div>
+    </div>
+
+    <div v-if="doneTasks.length" class="mt-1 flex-none border-t border-white/10 pt-1">
+      <button
+        type="button"
+        class="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-white/10"
+        :aria-expanded="completedOpen"
+        @click="completedOpen = !completedOpen"
+      >
+        <svg
+          class="h-3.5 w-3.5 transition-transform"
+          :class="{ '-rotate-90': !completedOpen }"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M5.4 7.8L10 12.4l4.6-4.6" />
+        </svg>
+        已完成 {{ doneTasks.length }}
+      </button>
+      <div v-if="completedOpen" class="scrollbar-hide max-h-32 overflow-y-auto">
+        <TodoRow
+          v-for="task in doneTasks"
+          :key="task.id"
+          :task="task"
+          @toggle="toggleTask"
+          @star="toggleStar"
+          @myday="toggleMyDay"
+          @open="openTask"
+        />
       </div>
     </div>
 

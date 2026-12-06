@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useStorage, useDebounceFn } from "@vueuse/core";
 import type { TodoItem, WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
@@ -166,11 +166,17 @@ onMounted(() => {
   if (store.isLogged && !shouldUseSocket.value) {
     void pollRemote(true);
   }
+  document.addEventListener("pointerdown", handleDocPointerDown, true);
+  window.addEventListener("scroll", handleViewportChange, true);
+  window.addEventListener("resize", handleViewportChange);
 });
 
 onUnmounted(() => {
   stopPolling();
   unregisterTodoSource(props.widget.id);
+  document.removeEventListener("pointerdown", handleDocPointerDown, true);
+  window.removeEventListener("scroll", handleViewportChange, true);
+  window.removeEventListener("resize", handleViewportChange);
 });
 
 const handleSave = () => {
@@ -185,6 +191,63 @@ const activeList = useStorage<string>(`flatnas-todo-list-${props.widget.id}`, "t
 const listOpen = ref(false);
 const completedOpen = ref(true);
 const openTaskId = ref<string | null>(null);
+
+// 列表浮层必须 teleport 到 body：挂件的 overflow:hidden 与 backdrop-filter
+// 会裁切子孙元素，也会成为 position:fixed 的包含块。
+const listBtnRef = ref<HTMLElement | null>(null);
+const listPopRef = ref<HTMLElement | null>(null);
+const listPopStyle = ref<Record<string, string>>({});
+
+const closeListPop = () => {
+  listOpen.value = false;
+};
+
+const positionListPop = () => {
+  const btn = listBtnRef.value;
+  const pop = listPopRef.value;
+  if (!btn || !pop) return;
+  const rect = btn.getBoundingClientRect();
+  const width = pop.offsetWidth || 190;
+  const height = pop.offsetHeight || 180;
+  const left = Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8);
+  let top = rect.bottom + 6;
+  if (top + height > window.innerHeight - 8) {
+    top = Math.max(8, rect.top - height - 6);
+  }
+  listPopStyle.value = { left: `${left}px`, top: `${top}px` };
+};
+
+const toggleListPop = async () => {
+  if (listOpen.value) {
+    closeListPop();
+    return;
+  }
+  const btn = listBtnRef.value;
+  if (btn) {
+    const rect = btn.getBoundingClientRect();
+    listPopStyle.value = { left: `${Math.max(8, rect.right - 190)}px`, top: `${rect.bottom + 6}px` };
+  }
+  listOpen.value = true;
+  await nextTick();
+  positionListPop();
+};
+
+const selectList = (listId: string) => {
+  activeList.value = listId;
+  closeListPop();
+};
+
+const handleDocPointerDown = (event: PointerEvent) => {
+  if (!listOpen.value) return;
+  const target = event.target as Node | null;
+  if (!target) return;
+  if (listPopRef.value?.contains(target) || listBtnRef.value?.contains(target)) return;
+  closeListPop();
+};
+
+const handleViewportChange = () => {
+  if (listOpen.value) closeListPop();
+};
 
 const allTasks = computed<TodoItem[]>(() => normalizeTodoEntries(props.widget.data));
 
@@ -468,8 +531,8 @@ const listIcon = computed(() => {
         type="button"
         class="grid h-6 w-6 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
         aria-label="切换列表"
-        :aria-expanded="listOpen"
-        @click.stop="listOpen = !listOpen"
+        @click.stop="toggleListPop"
+        ref="listBtnRef"
       >
         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
           <path d="M6.6 5.4h10.2M6.6 10h10.2M6.6 14.6h10.2" />
@@ -479,25 +542,29 @@ const listIcon = computed(() => {
         </svg>
       </button>
 
-      <div
-        v-if="listOpen"
-        class="absolute right-0 top-8 z-30 min-w-[180px] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg backdrop-blur"
-        @click.stop
-      >
-        <div class="px-2 py-1 text-[11px] font-semibold tracking-wide text-white/45">智能列表</div>
-        <button
-          v-for="list in TODO_SMART_LISTS"
-          :key="list.id"
-          type="button"
-          class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/10"
-          :class="list.id === activeList ? 'bg-white/10 text-white' : 'text-white/70'"
-          :aria-current="list.id === activeList"
-          @click="activeList = list.id; listOpen = false"
+      <Teleport to="body">
+        <div
+          v-if="listOpen"
+          ref="listPopRef"
+          class="fixed z-[90] min-w-[180px] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.96)] p-1.5 shadow-xl backdrop-blur"
+          :style="listPopStyle"
+          @click.stop
         >
-          <span class="flex-1 truncate">{{ list.name }}</span>
-          <span class="text-[11px] text-white/45">{{ listCounts[list.id] || "" }}</span>
-        </button>
-      </div>
+          <div class="px-2 py-1 text-[11px] font-semibold tracking-wide text-white/45">智能列表</div>
+          <button
+            v-for="list in TODO_SMART_LISTS"
+            :key="list.id"
+            type="button"
+            class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/10"
+            :class="list.id === activeList ? 'bg-white/10 text-white' : 'text-white/70'"
+            :aria-current="list.id === activeList"
+            @click="selectList(list.id)"
+          >
+            <span class="flex-1 truncate">{{ list.name }}</span>
+            <span class="text-[11px] text-white/45">{{ listCounts[list.id] || "" }}</span>
+          </button>
+        </div>
+      </Teleport>
     </div>
 
     <div

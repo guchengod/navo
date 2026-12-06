@@ -14,10 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"sync"
+	"flatnasgo-backend/utils"
 
 	"github.com/gin-gonic/gin"
 	socketio "github.com/googollee/go-socket.io"
+	"sync"
 )
 
 // WeatherPayload defines the structure for socket events
@@ -210,19 +211,43 @@ func GetWeather(c *gin.Context) {
 		}
 	}
 
-	// Cache miss or expired error: on-demand fetch (fallback for new cities not yet polled)
-	data, fetchErr := fetchWeatherFromSource(payload)
-	if fetchErr != nil {
-		_ = sharedWidgetCache.Set(widgetCacheKindWeather, cacheKey, &WeatherData{
-			City: city,
-			Text: "获取失败",
-			Temp: "--",
-		}, 60*time.Second, "error")
+	// Cache miss or expired error: on-demand fetch (fallback for new cities not yet polled).
+	// Single-flight: a burst of concurrent requests for the same city triggers one upstream call.
+	var data *WeatherData
+	var fetchErr error
+	_, _ = utils.Do("weather-fetch:"+cacheKey, func() error {
+		var current WeatherData
+		if ok, _, item, getErr := sharedWidgetCache.Get(widgetCacheKindWeather, cacheKey, &current); getErr == nil && ok && item != nil && item.SourceStatus == "ok" {
+			data = &current
+			return nil
+		}
+		data, fetchErr = fetchWeatherFromSource(payload)
+		if fetchErr != nil {
+			_ = sharedWidgetCache.Set(widgetCacheKindWeather, cacheKey, &WeatherData{
+				City: city,
+				Text: "获取失败",
+				Temp: "--",
+			}, 60*time.Second, "error")
+			return fetchErr
+		}
+		// Normal cache: permanent TTL (0 means no expiry for poller-managed cities)
+		_ = sharedWidgetCache.Set(widgetCacheKindWeather, cacheKey, data, 0, "ok")
+		return nil
+	})
+	if data == nil && fetchErr == nil {
+		// A concurrent caller performed the fetch; serve its cached result.
+		var current WeatherData
+		if ok, _, _, getErr := sharedWidgetCache.Get(widgetCacheKindWeather, cacheKey, &current); getErr == nil && ok {
+			data = &current
+		}
+	}
+	if fetchErr != nil || data == nil {
+		if fetchErr == nil {
+			fetchErr = fmt.Errorf("weather fetch failed")
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": fetchErr.Error()})
 		return
 	}
-	// Normal cache: permanent TTL (0 means no expiry for poller-managed cities)
-	_ = sharedWidgetCache.Set(widgetCacheKindWeather, cacheKey, data, 0, "ok")
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": data})
 }
 
@@ -441,10 +466,10 @@ type QWeatherGeoResponse struct {
 }
 
 type QWeatherNowResponse struct {
-	Code     string `json:"code"`
-	Now      struct {
-		Temp string `json:"temp"`
-		Text string `json:"text"`
+	Code string `json:"code"`
+	Now  struct {
+		Temp     string `json:"temp"`
+		Text     string `json:"text"`
 		Humidity string `json:"humidity"`
 	} `json:"now"`
 }
@@ -452,7 +477,7 @@ type QWeatherNowResponse struct {
 type QWeatherDailyResponse struct {
 	Code  string `json:"code"`
 	Daily []struct {
-		FxDate string `json:"fxDate"`
+		FxDate  string `json:"fxDate"`
 		TempMin string `json:"tempMin"`
 		TempMax string `json:"tempMax"`
 		TextDay string `json:"textDay"`

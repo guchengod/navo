@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"flatnasgo-backend/config"
+	"flatnasgo-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -266,69 +267,92 @@ func GetAliIcons(c *gin.Context) {
 	}
 	aliIconsMutex.RUnlock()
 
-	// Fetch from upstream
-	client, err := getSharedProxyClient()
-	if err != nil {
-		client = &http.Client{Timeout: 30 * time.Second}
-	}
-
-	type fetchResult struct {
-		icons []aliIconRecord
-		err   error
-	}
-
-	results := make(chan fetchResult, len(aliIconsSourceURLs))
-	var wg sync.WaitGroup
-	for _, sourceURL := range aliIconsSourceURLs {
-		wg.Add(1)
-		go func(sourceURL string) {
-			defer wg.Done()
-			icons, err := fetchAliIconsFromSource(client, sourceURL)
-			results <- fetchResult{icons: icons, err: err}
-		}(sourceURL)
-	}
-	wg.Wait()
-	close(results)
-
-	merged := make([]aliIconRecord, 0)
-	seen := make(map[string]struct{})
-	var errs []string
-	for result := range results {
-		if result.err != nil {
-			errs = append(errs, result.err.Error())
-			continue
+	var merged []aliIconRecord
+	var fetchErrs []string
+	// Followers 最多等 3s：上游挂掉时不会把整个接口拖进长时间阻塞。
+	_, _ = utils.DoTimeout("ali-icons", 3*time.Second, func() error {
+		aliIconsMutex.RLock()
+		fresh := aliIconsCache.Data != nil && time.Since(aliIconsCache.Timestamp) < aliIconsCacheDuration
+		aliIconsMutex.RUnlock()
+		if fresh {
+			return nil
 		}
-		for _, icon := range result.icons {
-			key := strings.TrimSpace(icon.DownloadURL)
-			if key == "" {
-				key = strings.TrimSpace(icon.URL)
-			}
-			if key == "" {
-				key = fmt.Sprintf("%s|%s|%s", icon.Name, icon.CnName, icon.Filename)
-			}
-			if _, exists := seen[key]; exists {
+
+		client, err := getSharedProxyClient()
+		if err != nil {
+			client = &http.Client{Timeout: 30 * time.Second}
+		}
+
+		type fetchResult struct {
+			icons []aliIconRecord
+			err   error
+		}
+
+		results := make(chan fetchResult, len(aliIconsSourceURLs))
+		var wg sync.WaitGroup
+		for _, sourceURL := range aliIconsSourceURLs {
+			wg.Add(1)
+			go func(sourceURL string) {
+				defer wg.Done()
+				icons, err := fetchAliIconsFromSource(client, sourceURL)
+				results <- fetchResult{icons: icons, err: err}
+			}(sourceURL)
+		}
+		wg.Wait()
+		close(results)
+
+		merged = make([]aliIconRecord, 0)
+		seen := make(map[string]struct{})
+		for result := range results {
+			if result.err != nil {
+				fetchErrs = append(fetchErrs, result.err.Error())
 				continue
 			}
-			seen[key] = struct{}{}
-			merged = append(merged, icon)
+			for _, icon := range result.icons {
+				key := strings.TrimSpace(icon.DownloadURL)
+				if key == "" {
+					key = strings.TrimSpace(icon.URL)
+				}
+				if key == "" {
+					key = fmt.Sprintf("%s|%s|%s", icon.Name, icon.CnName, icon.Filename)
+				}
+				if _, exists := seen[key]; exists {
+					continue
+				}
+				seen[key] = struct{}{}
+				merged = append(merged, icon)
+			}
 		}
-	}
 
-	if len(merged) == 0 {
-		c.JSON(http.StatusBadGateway, gin.H{
-			"error":   "Failed to fetch icons from all upstream sources",
-			"details": strings.Join(errs, "; "),
-		})
+		if len(merged) == 0 {
+			return fmt.Errorf("failed to fetch icons from all upstream sources")
+		}
+
+		aliIconsMutex.Lock()
+		aliIconsCache.Data = merged
+		aliIconsCache.Timestamp = time.Now()
+		aliIconsMutex.Unlock()
+		return nil
+	})
+
+	if len(merged) > 0 {
+		c.JSON(http.StatusOK, merged)
 		return
 	}
 
-	// Update cache
-	aliIconsMutex.Lock()
-	aliIconsCache.Data = merged
-	aliIconsCache.Timestamp = time.Now()
-	aliIconsMutex.Unlock()
+	// Upstream failed: keep serving the last good snapshot instead of an error.
+	aliIconsMutex.RLock()
+	stale := aliIconsCache.Data
+	aliIconsMutex.RUnlock()
+	if stale != nil {
+		c.JSON(http.StatusOK, stale)
+		return
+	}
 
-	c.JSON(http.StatusOK, merged)
+	c.JSON(http.StatusBadGateway, gin.H{
+		"error":   "Failed to fetch icons from all upstream sources",
+		"details": strings.Join(fetchErrs, "; "),
+	})
 }
 
 func fetchAliIconsFromSource(client *http.Client, sourceURL string) ([]aliIconRecord, error) {

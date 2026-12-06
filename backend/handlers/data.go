@@ -32,6 +32,17 @@ type getDataCacheEntry struct {
 
 var getDataCache = map[string]getDataCacheEntry{}
 var getDataCacheMu sync.RWMutex
+
+// versionCache 按文件 mtime+size 记住已解析的版本号，避免 GetData 未预热时
+// 每个 /api/version 请求都整文件读取+解析。
+type versionCacheEntry struct {
+	mod     time.Time
+	size    int64
+	version int64
+}
+
+var versionCache = map[string]versionCacheEntry{}
+var versionCacheMu sync.Mutex
 var memoFileMu sync.Mutex
 var memoSaveIdempotencyCache = map[string]memoSaveIdempotencyEntry{}
 var memoSaveIdempotencyMu sync.Mutex
@@ -517,8 +528,11 @@ func GetData(c *gin.Context) {
 		}
 		getDataCacheMu.Unlock()
 	}
+	// 每次请求都写日志会在高并发下产生 stdout 锁竞争，只在慢请求时记录。
 	totalMs := time.Since(start).Milliseconds()
-	log.Printf("GetData cache miss user=%s guest=%v userStatMs=%d userReadMs=%d filterMs=%d totalMs=%d", username, isGuest, userStatMs, userReadMs, filterMs, totalMs)
+	if totalMs >= 20 {
+		log.Printf("GetData cache miss user=%s guest=%v userStatMs=%d userReadMs=%d filterMs=%d totalMs=%d", username, isGuest, userStatMs, userReadMs, filterMs, totalMs)
+	}
 
 	c.JSON(http.StatusOK, userData)
 }
@@ -535,9 +549,12 @@ func GetVersion(c *gin.Context) {
 		userFile = filepath.Join(config.DataDir, "data.json")
 	}
 
-	// 先查缓存
+	// 先查缓存（GetData 会按访客/登录两种视图分别写入，这里两个 key 都要查）
 	getDataCacheMu.RLock()
 	entry, ok := getDataCache[userFile+"|auth"]
+	if !ok {
+		entry, ok = getDataCache[userFile+"|guest"]
+	}
 	getDataCacheMu.RUnlock()
 	if ok {
 		if v, exists := entry.response["version"]; exists {
@@ -546,13 +563,29 @@ func GetVersion(c *gin.Context) {
 		}
 	}
 
-	// 缓存未命中才读文件
+	// 缓存未命中才读文件；按文件 mtime+size 记住解析结果，避免高并发下重复解析整份配置。
+	info, statErr := os.Stat(userFile)
+	if statErr == nil {
+		versionCacheMu.Lock()
+		memo, hasMemo := versionCache[userFile]
+		versionCacheMu.Unlock()
+		if hasMemo && memo.mod.Equal(info.ModTime()) && memo.size == info.Size() {
+			c.JSON(http.StatusOK, gin.H{"version": memo.version})
+			return
+		}
+	}
+
 	var userData map[string]interface{}
 	if err := utils.ReadJSON(userFile, &userData); err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User data not found"})
 		return
 	}
 	v := normalizeVersion(userData["version"])
+	if post, postErr := os.Stat(userFile); postErr == nil {
+		versionCacheMu.Lock()
+		versionCache[userFile] = versionCacheEntry{mod: post.ModTime(), size: post.Size(), version: v}
+		versionCacheMu.Unlock()
+	}
 	c.JSON(http.StatusOK, gin.H{"version": v})
 }
 

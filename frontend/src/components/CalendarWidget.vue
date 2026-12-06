@@ -4,6 +4,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from "vue";
 import type { WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
 import { Lunar, Solar, HolidayUtil } from "lunar-javascript";
+import { todayKey, useTodoStore } from "@/composables/useTodoStore";
 
 const props = defineProps<{ widget: WidgetConfig }>();
 const store = useMainStore();
@@ -93,7 +94,7 @@ const calendarDays = computed(() => {
   // Padding for start of week (Sunday start)
   const startPadding = firstDay.getDay();
   for (let i = 0; i < startPadding; i++) {
-    days.push({ day: "", current: false, today: false, lunar: "", labelOnly: false });
+    days.push({ day: "", current: false, today: false, lunar: "", labelOnly: false, key: "" });
   }
 
   // Days of month
@@ -163,7 +164,14 @@ const calendarDays = computed(() => {
 
     if (label.length > 4) label = label.substring(0, 4);
 
-    days.push({ day: i, current: true, today: isToday, lunar: label, origin });
+    days.push({
+      day: i,
+      current: true,
+      today: isToday,
+      lunar: label,
+      origin,
+      key: `${year}-${String(month + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`,
+    });
   }
 
   return days;
@@ -203,6 +211,30 @@ const goToday = () => {
 };
 
 const isHovered = ref(false);
+
+/* ---------------- 与待办挂件联动 ---------------- */
+const { todoTasksByDate, requestTodoEdit } = useTodoStore();
+const selectedDate = ref<string | null>(null);
+
+const tasksOn = (key?: string) => (key ? (todoTasksByDate.value[key] ?? []) : []);
+const selectedTasks = computed(() => tasksOn(selectedDate.value ?? undefined));
+const todayTasks = computed(() => tasksOn(todayKey()));
+const todaySummary = computed(() => {
+  const list = todayTasks.value;
+  const open = list.filter((task) => !task.done);
+  if (!open.length) return list.length ? "今天的事都做完了" : "今天没有到期任务";
+  const first = open[0].text;
+  const short = first.length > 10 ? `${first.slice(0, 10)}…` : first;
+  return `今日 ${open.length} 项 · ${short}`;
+});
+const selectedLabel = computed(() => {
+  if (!selectedDate.value) return "";
+  const parts = selectedDate.value.split("-");
+  return `${Number(parts[1])}月${Number(parts[2])}日 · ${selectedTasks.value.length} 项`;
+});
+const toggleDay = (key: string) => {
+  selectedDate.value = selectedDate.value === key ? null : key;
+};
 </script>
 
 <template>
@@ -283,6 +315,9 @@ const isHovered = ref(false);
           </span>
           <span class="text-[10px] md:text-xs opacity-60 truncate">{{ lunarYear }}</span>
         </div>
+        <div class="mt-1 truncate text-[10px] md:text-xs text-white/70">
+          {{ todaySummary }}
+        </div>
       </div>
     </div>
 
@@ -348,9 +383,11 @@ const isHovered = ref(false);
           :class="{
             'text-blue-300 font-bold': d.today,
             'hover:bg-white/10': d.current && !d.today,
+            'bg-white/10': d.key && selectedDate === d.key,
             invisible: !d.current,
             'cursor-pointer': d.current,
           }"
+          @click="d.current && d.key && toggleDay(d.key)"
         >
           <div class="flex flex-col items-center justify-center leading-none py-0 md:py-0.5">
             <span v-if="d.day" class="text-sm md:text-base font-bold">{{
@@ -366,7 +403,47 @@ const isHovered = ref(false);
               :class="{ 'scale-90': d.lunar.length > 3 }"
               >{{ d.today ? "[" + d.lunar + "]" : d.lunar }}</span
             >
+            <span
+              v-if="d.key && tasksOn(d.key).length"
+              class="mt-0.5 flex h-[4px] items-center gap-[2px] leading-none"
+            >
+              <i
+                v-for="task in tasksOn(d.key).filter((item) => !item.done).slice(0, 3)"
+                :key="task.id"
+                class="h-1 w-1 rounded-full bg-white/85"
+              ></i>
+              <i
+                v-if="!tasksOn(d.key).some((item) => !item.done)"
+                class="h-1 w-1 rounded-full bg-white/35"
+              ></i>
+              <span
+                v-if="tasksOn(d.key).filter((item) => !item.done).length > 3"
+                class="text-[8px] leading-none opacity-70"
+                >+{{ tasksOn(d.key).filter((item) => !item.done).length - 3 }}</span
+              >
+            </span>
           </div>
+        </div>
+      </div>
+
+      <div
+        v-if="selectedDate"
+        class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg backdrop-blur"
+        @click.stop
+      >
+        <div class="px-1.5 pb-1 text-[10px] text-white/50">{{ selectedLabel }}</div>
+        <button
+          v-for="task in selectedTasks"
+          :key="task.id"
+          type="button"
+          class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[11px] transition-colors hover:bg-white/10"
+          :class="task.done ? 'text-white/40 line-through' : 'text-white/85'"
+          @click="requestTodoEdit(task.id)"
+        >
+          <span class="flex-1 truncate">{{ task.text }}</span>
+        </button>
+        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-[11px] text-white/40">
+          这天没有任务。
         </div>
       </div>
     </div>

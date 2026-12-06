@@ -189,14 +189,14 @@ FlatNas 后端集成了智能网络环境识别功能，能够根据用户的访
 无需手动下载代码，直接运行以下命令即可：
 
 ```bash
-wget -O deploy.sh https://raw.githubusercontent.com/guchengod/FlatNas/main/deploy.sh && sudo bash deploy.sh install
+wget -O deploy.sh https://raw.githubusercontent.com/guchengod/navo/main/deploy.sh && sudo bash deploy.sh install
 ```
 
 ### 手动安装
 
 ```bash
-git clone https://github.com/guchengod/FlatNas.git
-cd FlatNas
+git clone https://github.com/guchengod/navo.git
+cd navo
 chmod +x deploy.sh
 sudo ./deploy.sh install
 ```

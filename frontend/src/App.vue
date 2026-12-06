@@ -56,7 +56,7 @@ const scrollToTop = () => {
 watch(
   () => store.appConfig.customTitle,
   (newTitle) => {
-    document.title = newTitle || "FlatNas";
+    document.title = newTitle || "Navo";
   },
   { immediate: true },
 );

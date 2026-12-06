@@ -1,8 +1,8 @@
-# FlatNas
+# Navo
 
 [![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.7-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas)
 
-FlatNas 是一个轻量级、高度可定制的个人导航页与仪表盘系统。它基于 Vue 3 与 Go(Gin) 构建，旨在为 NAS 用户、极客和开发者提供一个优雅的浏览器起始页。
+Navo 是一个轻量级、高度可定制的个人导航页与仪表盘系统。它基于 Vue 3 与 Go(Gin) 构建，为 NAS 用户、极客和开发者提供一个优雅的浏览器起始页，服务与容器状态、常用入口都在同一屏里。
 
 ![debian/1.png](public/1.png)
 ![debian/7.png](public/7.png)
@@ -10,7 +10,7 @@ FlatNas 是一个轻量级、高度可定制的个人导航页与仪表盘系统
 
 ## 关于本仓库
 
-这是 `guchengod/FlatNas` 的个人自用分叉，上游为 [Garry-QD/FlatNas](https://github.com/Garry-QD/FlatNas)（Gitee 镜像 `gjx0808/FlatNas`），按 AGPLv3 授权使用与修改。
+Navo 是基于 [Garry-QD/FlatNas](https://github.com/Garry-QD/FlatNas)（Gitee 镜像 `gjx0808/FlatNas`）的衍生发行版，按 AGPLv3 使用与修改。名称与标识 Navo 为独立品牌，与上游无关，也不代表上游背书。
 
 - **用途**：只服务本人自建环境，不跟随上游发版节奏，也不承担上游的社区支持与答疑。
 - **同步上游**：
@@ -136,7 +136,7 @@ FlatNas 后端集成了智能网络环境识别功能，能够根据用户的访
 适用于 Debian/Ubuntu，无需 Docker；脚本会从本仓库 Releases 取产物，若本仓库没有附带产物，直接执行仓库内的脚本即可。
 
 ```bash
-wget -O deploy_debian.sh https://raw.githubusercontent.com/guchengod/FlatNas/main/deploy_debian.sh
+wget -O deploy_debian.sh https://raw.githubusercontent.com/guchengod/navo/main/deploy_debian.sh
 chmod +x deploy_debian.sh
 sudo ./deploy_debian.sh
 ```

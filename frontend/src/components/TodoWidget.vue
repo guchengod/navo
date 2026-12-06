@@ -2,17 +2,23 @@
 /* eslint-disable vue/no-mutating-props */
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useStorage, useDebounceFn } from "@vueuse/core";
-import type { WidgetConfig } from "@/types";
+import type { TodoItem, WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
 import { useResumeRefresh } from "@/composables/useResumeRefresh";
-
-interface TodoItem {
-  id: string;
-  text: string;
-  done: boolean;
-}
+import {
+  TODO_SMART_LISTS,
+  normalizeTodoEntries,
+  registerTodoSource,
+  taskMatchesList,
+  todayKey,
+  unregisterTodoSource,
+  useTodoStore,
+} from "@/composables/useTodoStore";
+import TodoRow from "./todo/TodoRow.vue";
+import TodoTaskModal from "./todo/TodoTaskModal.vue";
 
 const props = defineProps<{ widget: WidgetConfig }>();
+
 const store = useMainStore();
 const newItem = ref("");
 const saveStatus = ref<"saved" | "saving" | "unsaved">("saved");
@@ -25,23 +31,6 @@ const TODO_LOCAL_CHANGE_GRACE_MS = 8000;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let pollController: AbortController | null = null;
 let lastLocalMutationAt = 0;
-
-const normalizeTodoItems = (value: unknown): TodoItem[] => {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const candidate = item as Partial<TodoItem>;
-      return {
-        id: typeof candidate.id === "string" ? candidate.id : Date.now().toString(),
-        text: typeof candidate.text === "string" ? candidate.text : "",
-        done: Boolean(candidate.done),
-      };
-    })
-    .filter((item): item is TodoItem => item !== null);
-};
-
-const todoItems = computed(() => normalizeTodoItems(props.widget.data));
 
 const stopPolling = () => {
   if (pollTimer) {
@@ -93,8 +82,8 @@ const pollRemote = async (force = false) => {
     if (!res.ok) throw new Error(res.statusText);
     const payload = (await res.json()) as { success?: boolean; data?: unknown };
     if (!payload.success) throw new Error("todo payload invalid");
-    const nextItems = normalizeTodoItems(payload.data);
-    const currentItems = normalizeTodoItems(props.widget.data);
+    const nextItems = normalizeTodoEntries(payload.data);
+    const currentItems = normalizeTodoEntries(props.widget.data);
     if (JSON.stringify(currentItems) !== JSON.stringify(nextItems)) {
       props.widget.data = nextItems;
     }
@@ -147,7 +136,7 @@ watch(
   () => props.widget.data,
   (newVal) => {
     const isRecentLocalChange = Date.now() - lastLocalMutationAt < 2000;
-    
+
     // 只有当新值是有效数据时才更新备份
     if (Array.isArray(newVal) && newVal.length > 0) {
       localBackup.value = newVal;
@@ -181,6 +170,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   stopPolling();
+  unregisterTodoSource(props.widget.id);
 });
 
 const handleSave = () => {
@@ -189,21 +179,132 @@ const handleSave = () => {
   persistSave();
 };
 
-const add = () => {
-  if (!newItem.value) return;
+/* ---------------- 视图状态 ---------------- */
+
+const activeList = useStorage<string>(`flatnas-todo-list-${props.widget.id}`, "tasks");
+const listOpen = ref(false);
+const completedOpen = ref(true);
+const openTaskId = ref<string | null>(null);
+
+const allTasks = computed<TodoItem[]>(() => normalizeTodoEntries(props.widget.data));
+
+const activeListName = computed(
+  () => TODO_SMART_LISTS.find((list) => list.id === activeList.value)?.name ?? "任务",
+);
+
+const scopedTasks = computed(() => allTasks.value.filter((task) => taskMatchesList(task, activeList.value)));
+const openTasks = computed(() => scopedTasks.value.filter((task) => !task.done));
+const doneTasks = computed(() => scopedTasks.value.filter((task) => task.done));
+
+const listCounts = computed<Record<string, number>>(() => {
+  const counts: Record<string, number> = {};
+  for (const list of TODO_SMART_LISTS) {
+    counts[list.id] = allTasks.value.filter((task) => !task.done && taskMatchesList(task, list.id)).length;
+  }
+  return counts;
+});
+
+const activeTask = computed<TodoItem | null>(() => {
+  if (!openTaskId.value) return null;
+  return allTasks.value.find((task) => task.id === openTaskId.value) ?? null;
+});
+
+const widgetOpacity = computed(() =>
+  Math.min(0.85, Math.max(0.15, props.widget.opacity ?? 0.35)),
+);
+
+/* ---------------- 数据写入 ---------------- */
+
+const rawItems = () => {
   if (!Array.isArray(props.widget.data)) props.widget.data = [];
-  props.widget.data.push({ id: Date.now().toString(), text: newItem.value, done: false });
+  return props.widget.data as TodoItem[];
+};
+
+const findRaw = (taskId: string): TodoItem | undefined =>
+  rawItems().find((item) => item && item.id === taskId);
+
+const add = () => {
+  const text = newItem.value.trim();
+  if (!text) return;
+  const items = rawItems();
+  const task: TodoItem = {
+    id: `${Date.now()}`,
+    text,
+    done: false,
+    createdAt: Date.now(),
+  };
+  if (activeList.value === "myday") task.myDay = true;
+  if (activeList.value === "important") task.important = true;
+  if (activeList.value === "planned") task.due = todayKey();
+  items.push(task);
   newItem.value = "";
   handleSave();
 };
 
-const remove = (index: number | string) => {
-  const targetIndex = typeof index === "string" ? Number(index) : index;
-  if (Number.isNaN(targetIndex)) return;
-  if (!Array.isArray(props.widget.data)) return;
-  props.widget.data.splice(targetIndex, 1);
+const toggleTask = (taskId: string) => {
+  const item = findRaw(taskId);
+  if (!item) return;
+  item.done = !item.done;
+  item.completedAt = item.done ? Date.now() : undefined;
   handleSave();
 };
+
+const toggleStar = (taskId: string) => {
+  const item = findRaw(taskId);
+  if (!item) return;
+  item.important = !item.important;
+  handleSave();
+};
+
+const toggleMyDay = (taskId: string) => {
+  const item = findRaw(taskId);
+  if (!item) return;
+  item.myDay = !item.myDay;
+  handleSave();
+};
+
+const openTask = (taskId: string) => {
+  openTaskId.value = taskId;
+};
+
+const applyPatch = (patch: Partial<TodoItem>) => {
+  if (!openTaskId.value) return;
+  const item = findRaw(openTaskId.value);
+  if (!item) return;
+  Object.assign(item, patch);
+  if (patch.done === true) item.completedAt = Date.now();
+  if (patch.done === false) item.completedAt = undefined;
+  handleSave();
+};
+
+const removeActive = () => {
+  if (!openTaskId.value) return;
+  const items = rawItems();
+  const index = items.findIndex((item) => item && item.id === openTaskId.value);
+  if (index >= 0) items.splice(index, 1);
+  openTaskId.value = null;
+  handleSave();
+};
+
+/* ---------------- 与日历共享 ---------------- */
+
+watch(
+  allTasks,
+  (tasks) => {
+    registerTodoSource(props.widget.id, tasks);
+  },
+  { immediate: true },
+);
+
+const { editRequest } = useTodoStore();
+watch(editRequest, (request) => {
+  if (!request) return;
+  if (allTasks.value.some((task) => task.id === request.taskId)) {
+    openTaskId.value = request.taskId;
+  }
+});
+
+/* ---------------- 轮询与可见性 ---------------- */
 
 useResumeRefresh({
   enabled: () => store.isLogged,
@@ -250,76 +351,205 @@ const handleScrollIsolation = (e: WheelEvent) => {
     e.stopPropagation();
   }
 };
+
+const listIcon = computed(() => {
+  switch (activeList.value) {
+    case "myday":
+      return "sun";
+    case "important":
+      return "star";
+    case "planned":
+      return "calendar";
+    default:
+      return "home";
+  }
+});
 </script>
 
 <template>
   <div
-    class="w-full h-full rounded-2xl backdrop-blur border border-white/10 overflow-hidden flex flex-col text-white p-3"
+    class="todo-widget w-full h-full rounded-2xl backdrop-blur border border-white/10 overflow-hidden flex flex-col text-white p-3"
     :style="{
-      backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
-      color: '#fff',
+      backgroundColor: `rgba(0,0,0,${widgetOpacity})`,
+      color: widget.textColor || '#fff',
     }"
   >
-    <div class="font-bold text-white text-xs mb-2 flex justify-between items-center">
-      <div class="flex items-center gap-2">
-        <span>待办</span>
-        <span
-          v-if="saveStatus !== 'saved'"
-          class="text-[10px] font-normal text-white/60 transition-opacity"
-        >
-          {{ saveStatus === "saving" ? "..." : "" }}
-        </span>
-      </div>
-      <span class="text-[10px] text-white/60"
-        >{{ todoItems.filter((i: TodoItem) => !i.done).length || 0 }} 待完成</span
+    <div class="relative flex items-center gap-1.5 pb-2">
+      <svg
+        v-if="listIcon === 'sun'"
+        class="h-4 w-4 flex-none"
+        style="color: #f59e0b"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
       >
-    </div>
-
-    <div class="flex-1 overflow-y-auto space-y-1 scrollbar-hide" @wheel="handleScrollIsolation">
-      <div v-for="(item, idx) in todoItems" :key="item.id" class="flex items-start gap-2 group">
-        <input
-          type="checkbox"
-          v-model="item.done"
-          @change="handleSave"
-          class="rounded text-white focus:ring-0 cursor-pointer mt-0.5"
+        <circle cx="10" cy="10" r="3.4" />
+        <path
+          d="M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2"
         />
-        <span
-          class="text-xs flex-1 break-all whitespace-normal leading-tight"
-          :class="item.done ? 'line-through' : ''"
-          :style="{ color: item.done ? '#9ca3af' : '#ffffff' }"
-          >{{ item.text }}</span
-        >
+      </svg>
+      <svg
+        v-else-if="listIcon === 'star'"
+        class="h-4 w-4 flex-none"
+        style="color: #f59e0b"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+      >
+        <path d="M10 2.6l2.3 4.66 5.15.75-3.73 3.63.88 5.13L10 14.35l-4.6 2.42.88-5.13-3.73-3.63 5.15-.75z" />
+      </svg>
+      <svg
+        v-else-if="listIcon === 'calendar'"
+        class="h-4 w-4 flex-none"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+      >
+        <rect x="3" y="4.6" width="14" height="12.4" rx="2" />
+        <path d="M3 8.4h14M6.8 3v2.6M13.2 3v2.6" />
+      </svg>
+      <svg v-else class="h-4 w-4 flex-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M3.2 8.9L10 3.4l6.8 5.5v7.1a1 1 0 0 1-1 1H4.2a1 1 0 0 1-1-1z" />
+        <path d="M7.9 17V12h4.2v5" />
+      </svg>
+      <span class="truncate text-xs font-bold">{{ activeListName }}</span>
+      <span v-if="openTasks.length" class="flex-none text-[11px] text-white/55">{{ openTasks.length }} 项</span>
+      <span class="flex-1"></span>
+      <button
+        type="button"
+        class="grid h-6 w-6 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        aria-label="切换列表"
+        :aria-expanded="listOpen"
+        @click.stop="listOpen = !listOpen"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M6.6 5.4h10.2M6.6 10h10.2M6.6 14.6h10.2" />
+          <circle cx="3.4" cy="5.4" r=".9" fill="currentColor" />
+          <circle cx="3.4" cy="10" r=".9" fill="currentColor" />
+          <circle cx="3.4" cy="14.6" r=".9" fill="currentColor" />
+        </svg>
+      </button>
+
+      <div
+        v-if="listOpen"
+        class="absolute right-0 top-8 z-30 min-w-[180px] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg backdrop-blur"
+        @click.stop
+      >
+        <div class="px-2 py-1 text-[11px] font-semibold tracking-wide text-white/45">智能列表</div>
         <button
-          @click="remove(idx)"
-          class="text-xs text-white/50 hover:text-white/80 border border-white/10 rounded px-2 py-0.5 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
+          v-for="list in TODO_SMART_LISTS"
+          :key="list.id"
+          type="button"
+          class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/10"
+          :class="list.id === activeList ? 'bg-white/10 text-white' : 'text-white/70'"
+          :aria-current="list.id === activeList"
+          @click="activeList = list.id; listOpen = false"
         >
-          删除
+          <span class="flex-1 truncate">{{ list.name }}</span>
+          <span class="text-[11px] text-white/45">{{ listCounts[list.id] || "" }}</span>
         </button>
       </div>
-      <div v-if="!todoItems.length" class="text-xs text-white/50 text-center py-2">
-        无待办事项
+    </div>
+
+    <div
+      class="scrollbar-hide -mx-1 flex-1 overflow-y-auto overscroll-contain px-1"
+      @wheel="handleScrollIsolation"
+    >
+      <TodoRow
+        v-for="task in openTasks"
+        :key="task.id"
+        :task="task"
+        @toggle="toggleTask"
+        @star="toggleStar"
+        @myday="toggleMyDay"
+        @open="openTask"
+      />
+
+      <template v-if="doneTasks.length">
+        <button
+          type="button"
+          class="mt-1 flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-white/10"
+          :aria-expanded="completedOpen"
+          @click="completedOpen = !completedOpen"
+        >
+          <svg
+            class="h-3.5 w-3.5 transition-transform"
+            :class="{ '-rotate-90': !completedOpen }"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M5.4 7.8L10 12.4l4.6-4.6" />
+          </svg>
+          已完成 {{ doneTasks.length }}
+        </button>
+        <template v-if="completedOpen">
+          <TodoRow
+            v-for="task in doneTasks"
+            :key="task.id"
+            :task="task"
+            @toggle="toggleTask"
+            @star="toggleStar"
+            @myday="toggleMyDay"
+            @open="openTask"
+          />
+        </template>
+      </template>
+
+      <div
+        v-if="!openTasks.length && !doneTasks.length"
+        class="flex flex-col items-center gap-1.5 px-3 py-6 text-center text-xs leading-relaxed text-white/55"
+      >
+        <svg class="h-10 w-10 text-white/30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="24" cy="24" r="17" />
+          <path d="M17 24.6l4.6 4.6 9.4-9.8" />
+        </svg>
+        <span>{{ activeList === 'myday' ? '我的一天是空的。' : '这个列表是空的。' }}</span>
+        <span class="text-white/40">在下方添加第一条任务。</span>
       </div>
     </div>
 
-    <div class="mt-2 pt-2 border-t border-white/10 flex gap-2">
+    <div class="mt-2 flex items-center gap-2 border-t border-white/10 pt-2">
+      <svg class="h-[18px] w-[18px] flex-none text-white/70" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 4.2v11.6M4.2 10h11.6" />
+      </svg>
       <input
         v-model="newItem"
+        class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/50"
+        placeholder="添加任务"
+        aria-label="添加任务"
         @keyup.enter="add"
-        placeholder="添加待办..."
-        class="flex-1 text-xs bg-white/10 border border-white/20 rounded px-2 py-1 outline-none focus:bg-white/10 focus:border-white/40 transition-colors text-white placeholder-white/50"
       />
-      <button
-        @click="add"
-        class="bg-white/10 text-white text-xs px-3 py-1 rounded hover:bg-white/20 transition-colors whitespace-nowrap"
-      >
-        回车
-      </button>
+      <span v-if="saveStatus !== 'saved'" class="flex-none text-[10px] text-white/45">
+        {{ saveStatus === "saving" ? "保存中…" : "待保存" }}
+      </span>
     </div>
+
+    <TodoTaskModal
+      :show="Boolean(openTaskId)"
+      :task="activeTask"
+      :status="saveStatus"
+      @close="openTaskId = null"
+      @patch="applyPatch"
+      @remove="removeActive"
+    />
   </div>
 </template>
 
 <style scoped>
+.todo-widget {
+  container-type: inline-size;
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+.scrollbar-hide {
+  scrollbar-width: none;
 }
 </style>

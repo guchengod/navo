@@ -300,10 +300,26 @@ export interface BookmarkCategory {
   type?: "category";
 }
 
+export interface TodoStep {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface TodoItem {
   id: string;
   text: string;
   done: boolean;
+  /** 本地日期 YYYY-MM-DD，只有日期没有时间，与微软待办一致 */
+  due?: string | null;
+  important?: boolean;
+  myDay?: boolean;
+  steps?: TodoStep[];
+  note?: string;
+  repeat?: string;
+  remind?: string;
+  createdAt?: number;
+  completedAt?: number;
 }
 
 export interface LuckyStunData {

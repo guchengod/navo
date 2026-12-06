@@ -1,6 +1,5 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
-import { gzip } from "pako";
 import * as offlineQueue from "@/utils/offlineQueue";
 import type { WidgetConfig } from "@/types";
 import {
@@ -107,6 +106,8 @@ export const useSaveStore = defineStore("save", () => {
         if (json === lastSavedJson) return "no_change";
 
         cacheStore.saveToCache(body);
+        // pako 只在真正保存时用到，改为按需加载，避免首屏为 94KB 的压缩库付带宽和解析成本。
+        const { gzip } = await import("pako");
         const compressed = gzip(json);
 
         const getSaveTimeout = () => {

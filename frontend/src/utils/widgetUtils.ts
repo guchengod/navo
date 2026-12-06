@@ -43,7 +43,7 @@ export function createDefaultWidgetList(isLoggedIn: boolean): WidgetConfig[] {
       data: { useMock: false },
     },
     { id: "memo", type: "memo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "todo", type: "todo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
+    { id: "todo", type: "todo", enable: true, colSpan: 1, rowSpan: 2, isPublic: true },
     {
       id: "calculator",
       type: "calculator",

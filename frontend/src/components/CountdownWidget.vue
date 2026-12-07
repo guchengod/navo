@@ -186,7 +186,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
               >
               <input
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-all"
                 placeholder="例如：春节"
               />
             </div>
@@ -198,7 +198,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
               <input
                 type="datetime-local"
                 v-model="formData.targetDate"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-all"
               />
             </div>
 

@@ -76,7 +76,7 @@ const handleCommand = (item: CommandItem) => {
         class="
           p-1.5 rounded transition-all duration-200
           text-gray-600 hover:text-[#0052D9] hover:bg-white/40
-          focus:outline-none focus:ring-2 focus:ring-[#0052D9]/50
+          focus:outline-none
           disabled:opacity-40 disabled:cursor-not-allowed
           active:scale-95
         "

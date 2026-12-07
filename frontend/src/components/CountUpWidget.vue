@@ -343,7 +343,7 @@ const isSmall = computed(
               >
               <input
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all"
                 placeholder="例如：工作时长"
               />
             </div>
@@ -355,7 +355,7 @@ const isSmall = computed(
                 type="datetime-local"
                 step="1"
                 v-model="formData.startTime"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all"
               />
             </div>
             <div>
@@ -364,7 +364,7 @@ const isSmall = computed(
               >
               <select
                 v-model="formData.displayFormat"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all bg-white"
               >
                 <option value="d-hms">按天时分秒</option>
                 <option value="d-only">只显示天数</option>

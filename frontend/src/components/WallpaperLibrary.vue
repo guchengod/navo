@@ -1393,7 +1393,7 @@ onBeforeUnmount(() => {
                   <div class="flex gap-2">
                     <input
                       v-model="customApiUrl"
-                      class="flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all"
+                      class="flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none transition-all"
                       placeholder="https://example.com/image.jpg 或 随机图片API"
                     />
                     <button

@@ -9,6 +9,7 @@ import { useI18nStore } from "./stores/i18n";
 import { attachErrorCapture, ensureOverlayHandled } from "./utils/overlay";
 import { installFetchUrlPatch } from "./utils/runtimeUrls";
 import { installNetworkFetchPatch } from "./utils/networkFetch";
+import { installFocusModality } from "./utils/focusModality";
 
 if (typeof document !== "undefined" && typeof navigator !== "undefined") {
   const ua = navigator.userAgent || "";
@@ -25,6 +26,7 @@ if (typeof document !== "undefined" && typeof navigator !== "undefined") {
 
 installFetchUrlPatch();
 installNetworkFetchPatch();
+installFocusModality();
 
 const app = createApp(App);
 const pinia = createPinia();

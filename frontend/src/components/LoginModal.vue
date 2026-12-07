@@ -104,7 +104,7 @@ const handleSubmit = async () => {
               v-model="username"
               type="text"
               placeholder="用户名"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-all text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>
@@ -114,7 +114,7 @@ const handleSubmit = async () => {
               v-model="password"
               type="password"
               placeholder="密码"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-all text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>

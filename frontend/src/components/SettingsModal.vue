@@ -4149,7 +4149,7 @@ watch(activeTab, (val) => {
                   <input
                     type="checkbox"
                     v-model="store.appConfig.customJsDisclaimerAgreed"
-                    class="w-4 h-4 text-gray-900 rounded border-gray-300 focus:ring-blue-400 accent-blue-400"
+                    class="w-4 h-4 text-gray-900 rounded border-gray-300 accent-blue-400"
                   />
                   <span class="text-sm font-medium text-gray-700"
                     >{{ $t('settings.extraSections.jsDisclaimerAgree') }}</span

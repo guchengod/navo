@@ -1100,7 +1100,7 @@ onUnmounted(() => {
         @click="triggerSave"
         class="
           flex items-center justify-center gap-1 px-2 h-7 w-[72px] rounded-md text-xs font-medium text-white transition-all duration-300
-          focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#0052D9] border border-white/10 border-t-0 border-r-0
+          focus:outline-none border border-white/10 border-t-0 border-r-0
         "
         :class="[
           status === 'success' ? 'bg-green-500 animate-pulse' : 'bg-[#0052D9] hover:brightness-110',

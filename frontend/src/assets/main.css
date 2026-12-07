@@ -283,9 +283,34 @@
   }
 }
 
-/* Accessibility: restore a visible keyboard focus ring.
-   Kept unlayered so it wins over Tailwind's layered `outline-none` utilities. */
+/* Focus layer. Kept unlayered so it wins over Tailwind's layered
+   `outline-none` and `ring-*` utilities.
+
+   Two marks share one signal colour:
+   - Keyboard focus: 2px ring with a 2px offset, per DESIGN.md.
+   - Pointer focus inside a field: no offset outline. The border turns
+     signal and a 3px halo sits flush against the edge, so clicking an
+     input or select no longer draws a second box around it. */
+:root {
+  --focus-signal: #0052d9;
+  --focus-halo: rgba(0, 82, 217, 0.18);
+}
+
+.night-settings {
+  --focus-signal: #6ea8fe;
+  --focus-halo: rgba(110, 168, 254, 0.28);
+}
+
 :focus-visible {
-  outline: 2px solid #0052d9;
+  outline: 2px solid var(--focus-signal);
   outline-offset: 2px;
+}
+
+/* Fields carry their focus mark themselves, but only for pointer focus.
+   Keyboard focus keeps the offset ring above and leaves the border alone,
+   so a field never shows a ring plus a recoloured border at the same time. */
+html[data-input-modality="pointer"] :where(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--focus-signal);
+  box-shadow: 0 0 0 3px var(--focus-halo);
 }

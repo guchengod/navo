@@ -68,7 +68,7 @@ const confirm = async () => {
             v-model="password"
             type="password"
             placeholder="请输入管理员密码"
-            class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-center text-lg tracking-widest"
+            class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none transition-all text-center text-lg tracking-widest"
             @keyup.enter="confirm"
           />
           <p v-if="errorMsg" class="text-red-500 text-xs mt-2 text-center">{{ errorMsg }}</p>

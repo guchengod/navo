@@ -404,6 +404,7 @@ export const useSaveStore = defineStore("save", () => {
     offlineQueueConflictState.value.show = false;
     const body = latestItem.data as Record<string, unknown>;
     const json = JSON.stringify(body);
+    const { gzip } = await import("pako");
     const compressed = gzip(json);
     try {
       const controller = new AbortController();
@@ -438,6 +439,7 @@ export const useSaveStore = defineStore("save", () => {
       fetchVersionOnly,
       async (data) => {
         try {
+          const { gzip } = await import("pako");
           const compressed = gzip(JSON.stringify(data));
           const c = new AbortController();
           const t = setTimeout(() => c.abort(), 5000);

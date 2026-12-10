@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   flatnas:
-    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.9
+    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.10
     container_name: flatnas
     restart: unless-stopped
     ports:

@@ -16,7 +16,7 @@ env:
   # github.repository as <account>/<repo>
   IMAGE_NAME: galvinsandan/navo
   # 分支构建时使用该值作为 Docker 镜像 tag；打 Git Tag 时不使用
-  VERSION: 1.2.8
+  VERSION: 1.2.9
 
 jobs:
   build:
@@ -75,6 +75,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           platforms: linux/amd64,linux/arm64,linux/arm/v7
+          provenance: false
+          sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |

@@ -43,16 +43,18 @@ jobs:
           # 1. 处理 AMD64：拉取、打Tag、导出、删除本地latest缓存
           echo "Processing amd64 image..."
           docker pull --platform linux/amd64 ${DOCKER_IMAGE}:latest
-          docker tag ${DOCKER_IMAGE}:latest ${DOCKER_IMAGE}:amd64
-          docker save -o docker_images/flatnas-amd64.tar ${DOCKER_IMAGE}:amd64
-          docker rmi ${DOCKER_IMAGE}:latest ${DOCKER_IMAGE}:amd64
+          AMD64_ID=$(docker images --format '{{.ID}}' ${DOCKER_IMAGE}:latest | head -1)
+          echo "amd64 image id: ${AMD64_ID}"
+          docker save -o docker_images/flatnas-amd64.tar ${AMD64_ID}
+          docker rmi ${AMD64_ID} ${DOCKER_IMAGE}:latest || true
           
           # 2. 处理 ARM64：拉取、打Tag、导出、删除本地缓存
           echo "Processing arm64 image..."
           docker pull --platform linux/arm64 ${DOCKER_IMAGE}:latest
-          docker tag ${DOCKER_IMAGE}:latest ${DOCKER_IMAGE}:arm64
-          docker save -o docker_images/flatnas-arm64.tar ${DOCKER_IMAGE}:arm64
-          docker rmi ${DOCKER_IMAGE}:latest ${DOCKER_IMAGE}:arm64
+          ARM64_ID=$(docker images --format '{{.ID}}' ${DOCKER_IMAGE}:latest | head -1)
+          echo "arm64 image id: ${ARM64_ID}"
+          docker save -o docker_images/flatnas-arm64.tar ${ARM64_ID}
+          docker rmi ${ARM64_ID} ${DOCKER_IMAGE}:latest || true
           
           # 3. 在根路径下直接压缩，保持相对路径正确
           echo "Compressing tar files..."

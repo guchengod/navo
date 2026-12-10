@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { overlayEnter, overlayLeave } from "@/utils/motion";
 import { computed, ref } from "vue";
 
 const props = withDefaults(
@@ -37,6 +38,9 @@ const emit = defineEmits<{
 }>();
 
 const startedOnPanel = ref(false);
+
+const onEnter = (el: Element, done: () => void) => overlayEnter(el, props.variant, done);
+const onLeave = (el: Element, done: () => void) => overlayLeave(el, props.variant, done);
 
 const handleOverlayClick = (event: MouseEvent) => {
   if (event.target !== event.currentTarget) return;
@@ -87,7 +91,7 @@ const panelRole = computed(() =>
 
 <template>
   <Teleport :to="teleportTo" :disabled="teleportDisabled">
-    <Transition name="overlay-motion-root" :appear="appear">
+    <Transition :css="false" :appear="appear" @enter="onEnter" @leave="onLeave">
       <div
         v-if="show"
         :style="{ zIndex }"

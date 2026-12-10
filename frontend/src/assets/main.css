@@ -27,44 +27,13 @@
   transform-origin: center center;
 }
 
-.overlay-motion-root-enter-active,
-.overlay-motion-root-leave-active {
-  transition-property: opacity;
-  transition-timing-function: linear;
-}
 
-.overlay-motion-root-enter-active {
-  transition-duration: var(--overlay-motion-overlay-enter-duration);
-}
 
-.overlay-motion-root-leave-active {
-  transition-duration: var(--overlay-motion-overlay-leave-duration);
-}
 
-.overlay-motion-root-enter-active .overlay-motion-panel,
-.overlay-motion-root-leave-active .overlay-motion-panel {
-  transition-property: opacity, transform;
-  transition-timing-function: var(--overlay-motion-ease-enter);
-}
 
-.overlay-motion-root-enter-active .overlay-motion-panel {
-  transition-duration: var(--overlay-motion-panel-enter-duration);
-}
 
-.overlay-motion-root-leave-active .overlay-motion-panel {
-  transition-duration: var(--overlay-motion-panel-leave-duration);
-  transition-timing-function: var(--overlay-motion-ease-leave);
-}
 
-.overlay-motion-root-enter-from,
-.overlay-motion-root-leave-to {
-  opacity: 0;
-}
 
-.overlay-motion-root-enter-from .overlay-motion-panel,
-.overlay-motion-root-leave-to .overlay-motion-panel {
-  opacity: 0;
-}
 
 .overlay-motion-root[data-motion-variant="dialog"] .overlay-motion-panel,
 .overlay-motion-root[data-motion-variant="sheet"] .overlay-motion-panel,
@@ -78,79 +47,17 @@
   width: auto;
 }
 
-.overlay-motion-root-enter-from[data-motion-variant="dialog"] .overlay-motion-panel,
-.overlay-motion-root-leave-to[data-motion-variant="dialog"] .overlay-motion-panel {
-  transform: translate3d(0, var(--overlay-motion-dialog-offset-y), 0)
-    scale(var(--overlay-motion-dialog-scale-from));
-}
 
-.overlay-motion-root-enter-active[data-motion-variant="context-menu"] .overlay-motion-panel {
-  transition-duration: var(--overlay-motion-context-enter-duration);
-}
 
-.overlay-motion-root-leave-active[data-motion-variant="context-menu"] .overlay-motion-panel {
-  transition-duration: var(--overlay-motion-context-leave-duration);
-}
 
-.overlay-motion-root-enter-from[data-motion-variant="context-menu"] .overlay-motion-panel,
-.overlay-motion-root-leave-to[data-motion-variant="context-menu"] .overlay-motion-panel {
-  transform: translate3d(0, 0, 0) scale(var(--overlay-motion-context-scale-from));
-}
 
-.overlay-motion-static-popover {
-  animation: overlayMotionStaticPopover 220ms var(--overlay-motion-ease-enter);
-  transform-origin: top right;
-  will-change: transform, opacity;
-}
 
-.animate-fade-in {
-  animation: overlayMotionFadeIn var(--overlay-motion-fade-in-duration) var(--overlay-motion-ease-enter);
-  will-change: transform, opacity;
-}
 
-@keyframes overlayMotionStaticPopover {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
 
-@keyframes overlayMotionFadeIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, var(--overlay-motion-fade-in-offset-y), 0)
-      scale(var(--overlay-motion-fade-in-scale-from));
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .overlay-motion-root-enter-active,
-  .overlay-motion-root-leave-active,
-  .overlay-motion-root-enter-active .overlay-motion-panel,
-  .overlay-motion-root-leave-active .overlay-motion-panel {
-    transition-duration: 1ms !important;
-  }
 
-  .overlay-motion-static-popover {
-    animation-duration: 1ms !important;
-  }
 
-  .animate-fade-in {
-    animation-duration: 1ms !important;
-  }
-
-  .overlay-motion-root-enter-from .overlay-motion-panel,
-  .overlay-motion-root-leave-to .overlay-motion-panel {
-    transform: none !important;
-  }
 }
 
 .scrollbar-glass {
@@ -313,4 +220,95 @@ html[data-input-modality="pointer"] :where(input, select, textarea):focus {
   outline: none;
   border-color: var(--focus-signal);
   box-shadow: 0 0 0 3px var(--focus-halo);
+}
+
+/* ---- Rim：有方向的边缘光 ----
+   替代四边等宽的 1px 描边。边框宽度保留、颜色转交给伪元素环，
+   所以不改变任何盒尺寸；不设置 box-shadow，避免覆盖既有的层级阴影。 */
+.rim {
+  /* 不设置 position：目标元素已定位（fixed/absolute/relative 由各自工具类决定），
+     在这里写 relative 会盖掉 fixed/absolute，把抽屉和侧栏拉开原位。 */
+  border-color: transparent;
+}
+.rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    163deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.26) 20%,
+    rgba(255, 255, 255, 0.08) 44%,
+    rgba(255, 255, 255, 0.02) 58%,
+    rgba(0, 0, 0, 0.26) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 白玻璃：顶光更实、底边用墨色压暗，避免白底发灰 */
+.rim-light::before {
+  background: linear-gradient(
+    163deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.62) 26%,
+    rgba(255, 255, 255, 0.22) 60%,
+    rgba(17, 24, 39, 0.12) 100%
+  );
+}
+
+/* 需要「厚度」而又没有其它阴影的表面：四向内阴影 */
+.rim-inset {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset -1px 0 0 rgba(0, 0, 0, 0.16);
+}
+.rim-light.rim-inset {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(17, 24, 39, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset -1px 0 0 rgba(17, 24, 39, 0.05);
+}
+
+/* 悬停只提亮顶边，不移动、不缩放 */
+.rim:hover::before {
+  background-image: linear-gradient(
+    163deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.34) 20%,
+    rgba(255, 255, 255, 0.12) 44%,
+    rgba(255, 255, 255, 0.04) 58%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+}
+.rim-light:hover::before {
+  background-image: linear-gradient(
+    163deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.78) 26%,
+    rgba(255, 255, 255, 0.34) 60%,
+    rgba(17, 24, 39, 0.12) 100%
+  );
+}
+
+/* 退化：不支持 mask-composite 的浏览器不画环，但仍保留原有的 1px 边 */
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .rim {
+    border-color: currentColor;
+  }
+  .rim::before {
+    display: none;
+  }
 }

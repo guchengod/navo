@@ -1968,7 +1968,7 @@ watch(activeTab, (val) => {
               activeTab === 'style'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.style') }}
@@ -1979,7 +1979,7 @@ watch(activeTab, (val) => {
               activeTab === 'widgets'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.widgets') }}
@@ -1991,7 +1991,7 @@ watch(activeTab, (val) => {
               activeTab === 'universal-window'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.universalWindow') }}
@@ -2002,7 +2002,7 @@ watch(activeTab, (val) => {
               activeTab === 'docker'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.docker') }}
@@ -2013,7 +2013,7 @@ watch(activeTab, (val) => {
               activeTab === 'account'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.account') }}
@@ -2025,7 +2025,7 @@ watch(activeTab, (val) => {
               activeTab === 'mcp'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.mcp') }}
@@ -2048,7 +2048,7 @@ watch(activeTab, (val) => {
               activeTab === 'lucky-stun'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.luckyStun') }}
@@ -2059,7 +2059,7 @@ watch(activeTab, (val) => {
               activeTab === 'about'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-red-500 hover:bg-red-50 font-medium'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.about') }}
@@ -2070,7 +2070,7 @@ watch(activeTab, (val) => {
               activeTab === 'language'
                 ? 'selected-outline text-gray-900'
                 : 'border border-transparent text-gray-600 hover:bg-gray-50'
-            "
+"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.language') }}
@@ -2249,7 +2249,7 @@ watch(activeTab, (val) => {
                       store.appConfig.titleAlign === 'left'
                         ? 'selected-outline text-gray-900'
                         : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
-                    "
+"
                   >
                     <span class="text-sm">{{ $t('settings.sections.standardLayout') }}</span>
                   </button>
@@ -2260,7 +2260,7 @@ watch(activeTab, (val) => {
                       store.appConfig.titleAlign === 'right'
                         ? 'selected-outline text-gray-900'
                         : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
-                    "
+"
                   >
                     <span class="text-sm">{{ $t('settings.sections.invertedLayout') }}</span>
                   </button>
@@ -2273,7 +2273,7 @@ watch(activeTab, (val) => {
                       store.appConfig.hideHeaderOnMobile
                         ? 'selected-outline text-gray-900'
                         : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
-                    "
+"
                   >
                     <span class="text-sm">{{ $t('settings.sections.hideHeaderOnMobile') }}</span>
                   </button>
@@ -2324,7 +2324,7 @@ watch(activeTab, (val) => {
                           store.appConfig.webGroupPagination
                             ? 'translate-x-[calc(100%+4px)]'
                             : 'translate-x-0'
-                        "
+"
                       ></div>
                       <button
                         type="button"
@@ -2333,7 +2333,7 @@ watch(activeTab, (val) => {
                           store.appConfig.webGroupPagination
                             ? 'text-gray-600 hover:text-gray-800'
                             : 'text-white'
-                        "
+"
                         @click="store.appConfig.webGroupPagination = false"
                       >
                         {{ $t('settings.sections.singleColumn') }}
@@ -2345,7 +2345,7 @@ watch(activeTab, (val) => {
                           store.appConfig.webGroupPagination
                             ? 'text-white'
                             : 'text-gray-600 hover:text-gray-800'
-                        "
+"
                         @click="store.appConfig.webGroupPagination = true"
                       >
                         {{ $t('settings.sections.pageByGroup') }}
@@ -2361,7 +2361,7 @@ watch(activeTab, (val) => {
                           : store.appConfig.webGroupPaginationDisableFlip
                             ? 'bg-red-500 text-white border-red-500 hover:bg-red-600'
                             : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-                      "
+"
                       @click="
                         store.appConfig.webGroupPaginationDisableFlip =
                           !store.appConfig.webGroupPaginationDisableFlip
@@ -3773,7 +3773,7 @@ watch(activeTab, (val) => {
                     whitelistLatencyEnabled
                       ? 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100'
                       : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-                  "
+"
                 >
                   {{ whitelistLatencyEnabled ? $t('settings.extraSections.whitelistLatencyEnabled') : $t('settings.extraSections.enableWhitelistLatency') }}
                 </button>
@@ -3794,7 +3794,7 @@ watch(activeTab, (val) => {
                     latencyThresholdTouched && !latencyThresholdValidation.ok
                       ? 'border-red-300'
                       : 'border-gray-200'
-                  "
+"
                 />
                 <span class="text-xs text-gray-500">ms</span>
                 <button
@@ -3806,7 +3806,7 @@ watch(activeTab, (val) => {
                     latencyThresholdValidation.ok
                       ? 'bg-blue-600 text-white hover:bg-blue-500'
                       : 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                  "
+"
                 >
                   {{ $t('settings.extraSections.confirmApplyDefaults') }}
                 </button>
@@ -3919,7 +3919,7 @@ watch(activeTab, (val) => {
                 </label>
               </div>
 
-              <div v-if="musicWidget && musicWidget.data" class="space-y-3 animate-fade-in">
+ <div v-if="musicWidget && musicWidget.data" class="space-y-3" v-fade-in>
                 <div>
                   <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.extraSections.apiAddress') }}</label>
                   <input
@@ -4075,7 +4075,7 @@ watch(activeTab, (val) => {
                         musicWidget.rowSpan !== selectedMusicSize.rows
                       "
                       @click="setMusicSize(selectedMusicSize.cols, selectedMusicSize.rows)"
-                      class="px-3 py-1 bg-gray-900 text-white text-xs rounded hover:bg-gray-800 transition-colors animate-fade-in"
+ class="px-3 py-1 bg-gray-900 text-white text-xs rounded hover:bg-gray-800 transition-colors" v-fade-in
                     >
                       确定
                     </button>
@@ -4220,7 +4220,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </div>
 
                   <!-- OpenMeteo Settings -->
-                  <div v-if="(!store.appConfig.weatherSource || store.appConfig.weatherSource === 'uapi')" class="animate-fade-in mt-2 mb-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+ <div v-if="(!store.appConfig.weatherSource || store.appConfig.weatherSource === 'uapi')" class=" mt-2 mb-4 p-3 bg-blue-50 rounded-lg border border-blue-100" v-fade-in>
                     <p class="text-xs text-blue-700 mb-2">
                       {{ $t('settings.extraSections.openMeteoDesc') }}
                     </p>
@@ -4244,7 +4244,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </div>
                 </div>
 
-                <div v-if="store.appConfig.weatherSource === 'amap'" class="animate-fade-in">
+ <div v-if="store.appConfig.weatherSource === 'amap'" v-fade-in>
                   <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.extraSections.amapApiKey') }}</label>
                   <input
                     v-model="store.appConfig.amapKey"
@@ -4266,7 +4266,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
 
                 <div
                   v-if="store.appConfig.weatherSource === 'qweather'"
-                  class="animate-fade-in space-y-2"
+ class=" space-y-2" v-fade-in
                 >
                   <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1">Project ID</label>
@@ -4398,7 +4398,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                         store.luckyStunData.data.stun === 'success'
                           ? 'text-gray-900'
                           : 'text-gray-500'
-                      "
+"
                     >
                       {{ store.luckyStunData.data.stun || "未知" }}
                     </div>

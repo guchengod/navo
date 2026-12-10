@@ -416,7 +416,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
     <div class="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-hide" @wheel="handleScrollIsolation">
       <div
         v-if="isAddingCategory"
-        class="mb-4 p-3 bg-white/5 rounded-xl border border-white/10 animate-fade-in min-w-0 w-full"
+ class="mb-4 p-3 bg-white/5 rounded-xl border border-white/10 min-w-0 w-full" v-fade-in
       >
         <div class="text-xs font-bold text-white/80 mb-2">添加新分类</div>
         <div class="flex gap-2 items-center">

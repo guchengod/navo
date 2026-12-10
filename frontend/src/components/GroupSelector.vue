@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { enterScale, leaveScale } from "@/utils/motion";
 import { ref, computed } from "vue";
 import { useMainStore } from "../stores/main";
 import { onClickOutside } from "@vueuse/core";
@@ -61,14 +62,7 @@ const toggle = () => {
       </svg>
     </button>
 
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="transform scale-95 opacity-0 -translate-y-2"
-      enter-to-class="transform scale-100 opacity-100 translate-y-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="transform scale-100 opacity-100 translate-y-0"
-      leave-to-class="transform scale-95 opacity-0 -translate-y-2"
-    >
+    <transition :css="false" @enter="enterScale" @leave="leaveScale">
       <div
         v-if="isOpen"
         class="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden origin-top-right"

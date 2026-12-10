@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { enterFade, leaveFade, enterSlideUp, leaveSlideUp } from "@/utils/motion";
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, toRef } from "vue";
 import type { WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
@@ -1121,7 +1122,7 @@ onUnmounted(() => {
 
     <!-- Content Area -->
     <div class="flex-1 min-h-0 relative">
-      <Transition name="page-tear" mode="out-in">
+      <Transition :css="false" mode="out-in" @enter="enterFade" @leave="leaveFade">
         <div :key="mode" class="w-full h-full">
           <textarea
             v-if="mode === 'simple'"
@@ -1240,14 +1241,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Triple Feedback 2: Toast (Overlay) -->
-    <Transition
-      enter-active-class="transition ease-out duration-300"
-      enter-from-class="transform opacity-0 translate-y-2"
-      enter-to-class="transform opacity-100 translate-y-0"
-      leave-active-class="transition ease-in duration-200"
-      leave-from-class="transform opacity-100 translate-y-0"
-      leave-to-class="transform opacity-0 translate-y-2"
-    >
+    <Transition :css="false" @enter="enterSlideUp" @leave="leaveSlideUp">
       <div 
         v-if="showToast"
         class="absolute top-12 right-4 z-30 bg-gray-800 text-white text-xs px-3 py-1.5 rounded shadow-lg flex items-center gap-2"

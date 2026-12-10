@@ -798,13 +798,13 @@ const toggle = () => {
               ? '-translate-x-full opacity-0 pointer-events-none'
               : 'translate-x-0 opacity-100',
             'top-0 left-0 bottom-24 w-64',
-            'bg-white/80 backdrop-blur-xl border-r border-b border-white/20 shadow-2xl rounded-br-2xl',
+            'bg-white/80 backdrop-blur-xl border-r border-b border-white/20 shadow-2xl rounded-br-2xl rim rim-light',
             'pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]',
           ]
         : [
             'z-50 rounded-xl left-4',
             'md:before:absolute md:before:-inset-10 md:before:content-[\'\'] md:before:bg-transparent md:before:z-[-1]',
-            'backdrop-blur-[12px] shadow-[0_4px_15px_rgba(0,0,0,0.1)] bg-white/20 border border-white/20',
+            'backdrop-blur-[12px] shadow-[0_4px_15px_rgba(0,0,0,0.1)] bg-white/20 border border-white/20 rim rim-light',
             isCollapsed ? (isHiddenMode ? 'w-[20px]' : 'w-[48px]') : 'w-64',
           ],
     ]"
@@ -867,7 +867,7 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="store.isLogged ? props.onOpenEdit() : null"
-          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border"
+          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border rim rim-light"
           :class="[
             store.isLogged
               ? 'hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black bg-white/10 border-white/15 cursor-pointer'
@@ -893,7 +893,7 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggleHiddenMode"
-          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
           :class="[
             isHiddenMode
               ? 'text-blue-500 bg-blue-50/10 border-blue-500/30'
@@ -924,7 +924,7 @@ const toggle = () => {
         <button
           v-if="store.isLogged && !isCollapsed && viewMode === 'bookmarks'"
           @click="handleImportClick"
-          class="p-1.5 rounded-xl transition-all group relative bg-white/10 backdrop-blur-[8px] border border-white/15 hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black"
+          class="p-1.5 rounded-xl transition-all group relative bg-white/10 backdrop-blur-[8px] border border-white/15 rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black"
           title="导入书签"
         >
           <svg
@@ -945,7 +945,7 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggle"
-          class="p-1.5 transition-all group relative backdrop-blur-[8px] border hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 transition-all group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
           :class="[
             isCollapsed
               ? 'w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg'
@@ -1202,7 +1202,7 @@ const toggle = () => {
         <div
           v-if="activeCategory && (!isCollapsed || isMobile)"
           @wheel.stop
-          class="bg-white/90 backdrop-blur-xl border-l border-white/20 shadow-2xl flex flex-col z-40 transition-all duration-300 animate-fade-in overflow-hidden"
+ class="bg-white/90 backdrop-blur-xl border-l border-white/20 shadow-2xl flex flex-col z-40 transition-all duration-300 overflow-hidden rim rim-light" v-fade-in
           :class="[
             isMobile
               ? 'fixed inset-x-4 top-24 bottom-24 rounded-xl border border-white/20'
@@ -1223,7 +1223,7 @@ const toggle = () => {
                     index === activePath.length - 1
                       ? 'text-black cursor-default no-underline'
                       : 'text-gray-500'
-                  "
+"
                 >
                   {{ cat.title }}
                 </button>
@@ -1552,7 +1552,7 @@ const toggle = () => {
           store.appConfig.background
             ? 'bg-white/60 border-white/40'
             : 'bg-white border-gray-100'
-        "
+"
       >
             <h3
               class="font-bold text-sm"
@@ -1576,7 +1576,7 @@ const toggle = () => {
                     store.appConfig.background
                       ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
                       : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                  "
+"
                   @keyup.enter="confirmAddBookmark()"
                 />
               </div>
@@ -1594,7 +1594,7 @@ const toggle = () => {
                     store.appConfig.background
                       ? 'bg-white/40 border-white/40 text-black focus:bg-white/60 focus:border-white/60'
                       : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                  "
+"
                 >
                   <option value="">默认 (未分组)</option>
                   <option
@@ -1616,7 +1616,7 @@ const toggle = () => {
                   store.appConfig.background
                     ? 'text-black/60 hover:bg-white/20 hover:text-black'
                     : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-                "
+"
               >
                 取消
               </button>
@@ -1643,7 +1643,7 @@ const toggle = () => {
           store.appConfig.background
             ? 'bg-white/60 border-white/40'
             : 'bg-white border-gray-100'
-        "
+"
       >
             <h3
               class="font-bold text-sm"
@@ -1667,7 +1667,7 @@ const toggle = () => {
                     store.appConfig.background
                       ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
                       : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                  "
+"
                   @keyup.enter="confirmEditBookmark"
                 />
               </div>
@@ -1685,7 +1685,7 @@ const toggle = () => {
                       store.appConfig.background
                         ? 'bg-white/40 border-white/40 text-black focus:bg-white/60 focus:border-white/60'
                         : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                    "
+"
                   >
                     <option
                       v-for="cat in allBookmarkCategories"
@@ -1710,7 +1710,7 @@ const toggle = () => {
                       store.appConfig.background
                         ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
                         : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                    "
+"
                     @keyup.enter="confirmEditBookmark"
                   />
                 </div>
@@ -1739,7 +1739,7 @@ const toggle = () => {
                         store.appConfig.background
                           ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
                           : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-                      "
+"
                       @keyup.enter="confirmEditBookmark"
                     />
                   </div>
@@ -1755,7 +1755,7 @@ const toggle = () => {
                   store.appConfig.background
                     ? 'text-black/60 hover:bg-white/20 hover:text-black'
                     : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-                "
+"
               >
                 取消
               </button>
@@ -1782,7 +1782,7 @@ const toggle = () => {
           store.appConfig.background
             ? 'bg-white/60 border-white/40'
             : 'bg-white border-gray-100'
-        "
+"
       >
             <h3
               class="font-bold text-sm"
@@ -1799,7 +1799,7 @@ const toggle = () => {
                 store.appConfig.background
                   ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
                   : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
-              "
+"
               @keyup.enter="confirmAddCategory"
             />
             <div class="flex justify-end gap-2">
@@ -1810,7 +1810,7 @@ const toggle = () => {
                   store.appConfig.background
                     ? 'text-black/60 hover:bg-white/20 hover:text-black'
                     : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
-                "
+"
               >
                 取消
               </button>

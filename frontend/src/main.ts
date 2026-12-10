@@ -10,6 +10,7 @@ import { attachErrorCapture, ensureOverlayHandled } from "./utils/overlay";
 import { installFetchUrlPatch } from "./utils/runtimeUrls";
 import { installNetworkFetchPatch } from "./utils/networkFetch";
 import { installFocusModality } from "./utils/focusModality";
+import { vFadeIn } from "./utils/motion";
 
 if (typeof document !== "undefined" && typeof navigator !== "undefined") {
   const ua = navigator.userAgent || "";
@@ -29,6 +30,7 @@ installNetworkFetchPatch();
 installFocusModality();
 
 const app = createApp(App);
+app.directive("fade-in", vFadeIn);
 const pinia = createPinia();
 const i18n = createAppI18n();
 

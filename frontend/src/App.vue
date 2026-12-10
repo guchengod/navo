@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { enterFade, leaveFade, enterSlideDown, leaveSlideDown, enterSlideUp, leaveSlideUp } from "@/utils/motion";
 import { onMounted, watch, computed, ref } from "vue";
 import GridPanel from "./components/GridPanel.vue";
 import StatusMonitor from "./components/StatusMonitor.vue";
@@ -459,7 +460,7 @@ onMounted(() => {
   </main>
 
   <!-- 冲突提示：居中模态框 -->
-  <Transition name="fade">
+  <Transition :css="false" @enter="enterFade" @leave="leaveFade">
     <div
       v-if="store.conflictState.show"
       class="fixed inset-0 z-[130] flex items-center justify-center p-4"
@@ -520,7 +521,7 @@ onMounted(() => {
     </div>
   </Transition>
   <!-- 心跳断过后再次激活且服务端版本不同时，确认是否同步 -->
-  <Transition name="fade">
+  <Transition :css="false" @enter="enterFade" @leave="leaveFade">
     <div
       v-if="store.syncConfirmModal.show"
       class="fixed inset-0 z-[130] flex items-center justify-center p-4"
@@ -559,7 +560,7 @@ onMounted(() => {
       </div>
     </div>
   </Transition>
-  <Transition name="slide-down">
+  <Transition :css="false" @enter="enterSlideDown" @leave="leaveSlideDown">
     <div
       v-if="saveErrorMessage && !store.conflictState.show"
       class="fixed top-0 inset-x-0 z-[111] bg-amber-500/95 text-white shadow-xl backdrop-blur-md border-b border-amber-400/50 pt-[env(safe-area-inset-top)]"
@@ -582,7 +583,7 @@ onMounted(() => {
     </div>
   </div>
 
-  <Transition name="fade-up">
+  <Transition :css="false" @enter="enterSlideUp" @leave="leaveSlideUp">
     <button
       v-if="showBackToTop"
       @click="scrollToTop"

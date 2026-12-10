@@ -36,33 +36,29 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # 导出镜像只是附赠产物；失败不应阻断 Release 生成
       - name: Pull and Export Docker Images
+        continue-on-error: true
         run: |
           mkdir -p docker_images
-          
-          # 1. 处理 AMD64：拉取、打Tag、导出、删除本地latest缓存
-          echo "Processing amd64 image..."
-          docker pull --platform linux/amd64 ${DOCKER_IMAGE}:latest
-          AMD64_ID=$(docker images --format '{{.ID}}' ${DOCKER_IMAGE}:latest | head -1)
-          echo "amd64 image id: ${AMD64_ID}"
-          docker save -o docker_images/flatnas-amd64.tar ${AMD64_ID}
-          docker rmi ${AMD64_ID} ${DOCKER_IMAGE}:latest || true
-          
-          # 2. 处理 ARM64：拉取、打Tag、导出、删除本地缓存
-          echo "Processing arm64 image..."
-          docker pull --platform linux/arm64 ${DOCKER_IMAGE}:latest
-          ARM64_ID=$(docker images --format '{{.ID}}' ${DOCKER_IMAGE}:latest | head -1)
-          echo "arm64 image id: ${ARM64_ID}"
-          docker save -o docker_images/flatnas-arm64.tar ${ARM64_ID}
-          docker rmi ${ARM64_ID} ${DOCKER_IMAGE}:latest || true
-          
-          # 3. 在根路径下直接压缩，保持相对路径正确
-          echo "Compressing tar files..."
-          gzip docker_images/flatnas-amd64.tar
-          gzip docker_images/flatnas-arm64.tar
-          
+          for ARCH in amd64 arm64; do
+            echo "Processing ${ARCH} image..."
+            DIGEST=$(docker buildx imagetools inspect ${DOCKER_IMAGE}:latest \
+              --format '{{json .Manifest}}' \
+              | jq -r --arg a "$ARCH" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$a) | .digest' \
+              | head -1)
+            echo "${ARCH} digest: ${DIGEST}"
+            if [ -z "${DIGEST}" ] || [ "${DIGEST}" = "null" ]; then
+              echo "skip ${ARCH}: digest not found"
+              continue
+            fi
+            # 按平台 digest 拉取与保存，避免多架构 manifest 缺层导致的 NotFound
+            docker pull --platform linux/${ARCH} ${DOCKER_IMAGE}@${DIGEST} || continue
+            docker save -o docker_images/flatnas-${ARCH}.tar ${DOCKER_IMAGE}@${DIGEST} || continue
+            gzip -f docker_images/flatnas-${ARCH}.tar || continue
+          done
           echo "Docker images exported:"
-          ls -lh docker_images
+          ls -lh docker_images || true
 
       # 1. Build Backend (Go)
       - name: Set up Go
@@ -130,7 +126,12 @@ jobs:
             flatnas-amd64.zip
             flatnas-arm64.zip
             deploy_debian.sh
-            docker_images/flatnas-amd64.tar.gz
-            docker_images/flatnas-arm64.tar.gz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Docker archives (best effort)
+        if: hashFiles('docker_images/*.tar.gz') != ''
+        continue-on-error: true
+        run: gh release upload "${GITHUB_REF_NAME}" docker_images/*.tar.gz --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

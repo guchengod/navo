@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { enterFade, leaveFade, trackSet, trackTo } from "@/utils/motion";
 import {
   ref,
   onMounted,
@@ -408,7 +409,7 @@ const activePaginationGroupId = computed<string>({
     store.webPaginationActiveGroupId = val;
   },
 });
-const isWebPaginationMode = computed(() => store.appConfig.webGroupPagination && !isMobile.value);
+const isWebPaginationMode = computed(() => store.appConfig.webGroupPagination);
 const mainContainerRef = ref<HTMLElement | null>(null);
 
 const isGridAlive = ref(true);
@@ -1005,6 +1006,232 @@ const movePaginationGroup = (step: number) => {
   const nextId = ids[(idx + step + ids.length) % ids.length];
   if (nextId) activePaginationGroupId.value = nextId;
 };
+
+/* ---- 真轮播：分组列表做成横向轨道，当前页与相邻页同时跟手 ---- */
+const paginationGroupsRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null);
+const paginationDeckRef = ref<HTMLElement | null>(null);
+const deckHeight = ref("");
+
+const paginationTrackEl = (): HTMLElement | null => {
+  const raw = paginationGroupsRef.value as { $el?: HTMLElement } | HTMLElement | null;
+  if (!raw) return null;
+  return (raw as { $el?: HTMLElement }).$el ?? (raw as HTMLElement);
+};
+
+let trackWidth = 0;
+let trackBaseX = 0;
+
+const paginationIndex = () =>
+  Math.max(0, displayGroups.value.findIndex((g) => g.id === activePaginationGroupId.value));
+
+const measureTrack = () => {
+  const deck = paginationDeckRef.value;
+  trackWidth = deck ? deck.clientWidth : 0;
+  const page = document.querySelector<HTMLElement>(
+    `.group-container[data-group-index="${paginationIndex()}"]`,
+  );
+  deckHeight.value = page ? `${Math.round(page.getBoundingClientRect().height)}px` : "";
+};
+
+const trackXFor = (index: number) => -index * trackWidth;
+
+const syncTrack = (instant: boolean) => {
+  if (!isWebPaginationMode.value) return;
+  const el = paginationTrackEl();
+  if (!el) return;
+  measureTrack();
+  trackBaseX = trackXFor(paginationIndex());
+  if (instant) trackSet(el, trackBaseX);
+  else trackTo(el, trackBaseX);
+};
+
+const runTrackTo = (index: number) => {
+  if (!isWebPaginationMode.value) return;
+  nextTick(() => {
+    const el = paginationTrackEl();
+    if (!el) return;
+    measureTrack();
+    trackBaseX = trackXFor(index);
+    trackTo(el, trackBaseX);
+  });
+};
+
+const selectPaginationGroup = (id: string) => {
+  const list = displayGroups.value;
+  const from = list.findIndex((g) => g.id === activePaginationGroupId.value);
+  const to = list.findIndex((g) => g.id === id);
+  if (to < 0 || to === from) return;
+  activePaginationGroupId.value = id;
+};
+
+// 分页模式切换时定位轨道；退出分页清掉位移与高度
+watch(isWebPaginationMode, (mode) => {
+  nextTick(() => {
+    if (mode) {
+      syncTrack(true);
+    } else {
+      deckHeight.value = "";
+      const el = paginationTrackEl();
+      if (el) el.style.transform = "";
+    }
+  });
+});
+
+/* ---- 分组翻页条：计数、吸顶、左右拖动切页 ---- */
+const pagerElRef = ref<HTMLElement | null>(null);
+const pagerStuck = ref(false);
+const paginationPreviewId = ref("");
+let pagerSuppressClickUntil = 0;
+
+const paginationPosition = computed(() => {
+  const idx = displayGroups.value.findIndex((g) => g.id === activePaginationGroupId.value);
+  return idx < 0 ? 1 : idx + 1;
+});
+
+// 页面外壳有 overflow:hidden，sticky 不会相对视口吸附，
+// 所以用「占位槽 + 吸顶时切 fixed」来固定标签条
+const pagerSlotRef = ref<HTMLElement | null>(null);
+
+const updatePagerStuck = () => {
+  if (!isWebPaginationMode.value) {
+    pagerStuck.value = false;
+    return;
+  }
+  const slot = pagerSlotRef.value;
+  const el = pagerElRef.value;
+  if (!slot || !el) {
+    pagerStuck.value = false;
+    return;
+  }
+  const rect = slot.getBoundingClientRect();
+  const next = rect.top <= 10;
+  pagerStuck.value = next;
+  if (next) {
+    el.style.left = `${Math.round(rect.left)}px`;
+    el.style.width = `${Math.round(rect.width)}px`;
+  } else {
+    el.style.left = "";
+    el.style.width = "";
+  }
+};
+
+type PagerDrag = {
+  x: number;
+  y: number;
+  pointerId: number;
+  locked: boolean;
+  dx: number;
+  lastX: number;
+  lastT: number;
+  v: number;
+};
+
+let pagerDrag: PagerDrag | null = null;
+
+const pagerSwipeThreshold = () => {
+  const w = typeof window === "undefined" ? 1024 : window.innerWidth;
+  return Math.min(140, Math.max(64, w * 0.18));
+};
+
+const onPagerPointerDown = (e: PointerEvent) => {
+  if (!isWebPaginationMode.value || isEditMode.value) return;
+  if (e.button !== 0) return;
+  const target = e.target as HTMLElement | null;
+  // 图标卡片本身是 <a>，允许从链接起手拖动；真正的控件（按钮、输入、分页条）不参与手势
+  if (target?.closest("button, input, select, textarea, .flatnas-group-pager")) return;
+  measureTrack();
+  trackBaseX = trackXFor(paginationIndex());
+  pagerDrag = {
+    x: e.clientX,
+    y: e.clientY,
+    pointerId: e.pointerId,
+    locked: false,
+    dx: 0,
+    lastX: e.clientX,
+    lastT: performance.now(),
+    v: 0,
+  };
+};
+
+const onPagerPointerMove = (e: PointerEvent) => {
+  if (!pagerDrag || e.pointerId !== pagerDrag.pointerId) return;
+  const dx = e.clientX - pagerDrag.x;
+  const dy = e.clientY - pagerDrag.y;
+  if (!pagerDrag.locked) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dx) <= Math.abs(dy)) {
+      pagerDrag = null;
+      paginationPreviewId.value = "";
+      return;
+    }
+    pagerDrag.locked = true;
+  }
+  pagerDrag.dx = dx;
+
+  const now = performance.now();
+  const dt = now - pagerDrag.lastT;
+  if (dt > 0) pagerDrag.v = (e.clientX - pagerDrag.lastX) / dt;
+  pagerDrag.lastX = e.clientX;
+  pagerDrag.lastT = now;
+
+  const list = displayGroups.value;
+  const idx = paginationIndex();
+  const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+  const atEdge = nextIdx < 0 || nextIdx >= list.length;
+  const applied = atEdge ? dx * 0.3 : dx;
+
+  const el = paginationTrackEl();
+  if (el) trackSet(el, trackBaseX + applied);
+
+  if (!atEdge) {
+    const deck = paginationDeckRef.value;
+    const a = document.querySelector<HTMLElement>(`.group-container[data-group-index="${idx}"]`);
+    const b = document.querySelector<HTMLElement>(`.group-container[data-group-index="${nextIdx}"]`);
+    if (deck && a && b) {
+      deckHeight.value = `${Math.round(
+        Math.max(a.getBoundingClientRect().height, b.getBoundingClientRect().height),
+      )}px`;
+    }
+  }
+
+  paginationPreviewId.value =
+    Math.abs(dx) > 24 && nextIdx >= 0 && nextIdx < list.length
+      ? (list[nextIdx]?.id as string) ?? ""
+      : "";
+};
+
+const onPagerPointerUp = () => {
+  if (!pagerDrag) return;
+  const { dx, locked, v } = pagerDrag;
+  pagerDrag = null;
+  paginationPreviewId.value = "";
+  if (!locked) return;
+  // 拖动过内容区后，抑制紧随其后的图标点击
+  pagerSuppressClickUntil = Date.now() + 320;
+
+  const list = displayGroups.value;
+  const idx = paginationIndex();
+  const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+  const inRange = nextIdx >= 0 && nextIdx < list.length;
+  const passed = inRange && (Math.abs(dx) >= pagerSwipeThreshold() || Math.abs(v) > 0.4);
+
+  if (passed) {
+    // 改状态后由 watcher 触发吸附，避免两段动画打架
+    activePaginationGroupId.value = (list[nextIdx] as { id: string }).id;
+    return;
+  }
+  const el = paginationTrackEl();
+  if (el) trackTo(el, trackBaseX);
+  measureTrack();
+};
+
+// 拖动结束后紧跟的 click 会落在卡片链接上，
+// 必须在捕获阶段截掉，否则原生 <a> 仍会跳转
+const suppressPagerClick = (e: MouseEvent) => {
+  if (Date.now() >= pagerSuppressClickUntil) return;
+  e.preventDefault();
+  e.stopPropagation();
+};
 const handleWebPaginationWheel = (e: WheelEvent) => {
   if (!isWebPaginationMode.value) return;
   if (isEditMode.value) return;
@@ -1038,14 +1265,46 @@ const handleWebPaginationWheel = (e: WheelEvent) => {
   movePaginationGroup(e.deltaY > 0 ? 1 : -1);
 };
 
+// 切组时保持翻页条在视口中的位置，不再把页面拉回顶部
+// （图标在组件卡片下面，回到顶部等于让用户重新滑下来）
+let pagerAnchorTop: number | null = null;
+
 watch(
-  [activePaginationGroupId, isWebPaginationMode],
-  ([, mode]) => {
-    if (!mode) return;
-    nextTick(() => {
-      const el = getScrollElement();
-      el?.scrollTo({ top: 0 });
-    });
+  () => activePaginationGroupId.value,
+  () => {
+    if (!isWebPaginationMode.value) {
+      pagerAnchorTop = null;
+      return;
+    }
+    const slot = pagerSlotRef.value;
+    pagerAnchorTop = slot ? slot.getBoundingClientRect().top : null;
+  },
+  { flush: "pre" },
+);
+
+watch(
+  () => activePaginationGroupId.value,
+  async (id, prevId) => {
+    const anchor = pagerAnchorTop;
+    pagerAnchorTop = null;
+    if (!isWebPaginationMode.value) return;
+
+    // 动效只在这里触发一次：不论用户点标签、点箭头、滚动还是从侧栏切组
+    const list = displayGroups.value;
+    const from = list.findIndex((g) => g.id === prevId);
+    const to = list.findIndex((g) => g.id === id);
+    if (from >= 0 && to >= 0 && from !== to) {
+      runTrackTo(to);
+    }
+
+    if (anchor === null) return;
+    await nextTick();
+    const slot = pagerSlotRef.value;
+    if (!slot) return;
+    const delta = slot.getBoundingClientRect().top - anchor;
+    if (Math.abs(delta) < 1) return;
+    getScrollElement()?.scrollBy({ top: delta, behavior: "auto" });
+    updatePagerStuck();
   },
   { flush: "post" },
 );
@@ -1056,10 +1315,27 @@ const sanitizedFooterHtml = computed(() => {
 
 onMounted(() => {
   mainContainerRef.value?.addEventListener("wheel", handleWebPaginationWheel, { passive: false });
+  mainContainerRef.value?.addEventListener("pointerdown", onPagerPointerDown, true);
+  window.addEventListener("pointermove", onPagerPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPagerPointerUp);
+  window.addEventListener("pointercancel", onPagerPointerUp);
+  window.addEventListener("scroll", updatePagerStuck, { passive: true });
+  mainContainerRef.value?.addEventListener("click", suppressPagerClick, true);
+  mainContainerRef.value?.addEventListener("click", suppressPagerClick, true);
+  window.addEventListener("resize", updatePagerStuck, { passive: true });
+  updatePagerStuck();
 });
 
 onUnmounted(() => {
   mainContainerRef.value?.removeEventListener("wheel", handleWebPaginationWheel);
+  mainContainerRef.value?.removeEventListener("pointerdown", onPagerPointerDown, true);
+  window.removeEventListener("pointermove", onPagerPointerMove);
+  window.removeEventListener("pointerup", onPagerPointerUp);
+  window.removeEventListener("pointercancel", onPagerPointerUp);
+  window.removeEventListener("scroll", updatePagerStuck);
+  mainContainerRef.value?.removeEventListener("click", suppressPagerClick, true);
+  mainContainerRef.value?.removeEventListener("click", suppressPagerClick, true);
+  window.removeEventListener("resize", updatePagerStuck);
 });
 
 const cycleWidgetSize = (widget: WidgetConfig) => {
@@ -1604,6 +1880,7 @@ const handleCardClick = (item: NavItem) => {
     skipNextCardClickId = null;
     return;
   }
+  if (Date.now() < pagerSuppressClickUntil) return;
   if (isEditMode.value) return;
 
   // 逻辑优化：
@@ -2861,14 +3138,7 @@ onUnmounted(() => {
     :class="{ 'empire-theme': store.appConfig.empireMode }"
   >
     <!-- Wallpaper Auto-Update Error Toast -->
-    <Transition
-      enter-active-class="transition-all duration-300 ease-out"
-      enter-from-class="opacity-0 -translate-y-4"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition-all duration-200 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-4"
-    >
+    <Transition :css="false" @enter="enterFade" @leave="leaveFade">
       <div
         v-if="apiUpdateError"
         class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500/90 backdrop-blur-sm text-white px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-[90vw]"
@@ -3223,30 +3493,6 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <VueDraggable
-          v-if="isWebPaginationMode"
-          v-model="store.groups"
-          class="mb-3 flex items-center gap-2 overflow-x-auto scrollbar-hide py-1"
-          :group="{ name: 'pagination-groups', pull: false, put: false }"
-          :sort="isEditMode && !searchText"
-          :disabled="!isEditMode || !!searchText"
-          @end="() => store.markDirty()"
-        >
-          <button
-            v-for="group in displayGroups"
-            :key="group.id"
-            type="button"
-            @click="activePaginationGroupId = group.id"
-            class="shrink-0 h-9 px-3.5 rounded-xl text-sm font-medium backdrop-blur-md transition-colors border shadow-sm bg-white/10 text-white/75 hover:bg-white/15 hover:text-white/90 active:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-black/30"
-            :class="
-              activePaginationGroupId === group.id
-                ? 'bg-white/22 border-white/35 text-white shadow-[0_6px_18px_rgba(0,0,0,0.18)] ring-1 ring-white/35'
-                : 'border-white/12'
-            "
-          >
-            {{ group.title }}
-          </button>
-        </VueDraggable>
 
         <div
           v-if="layoutData.length > 0"
@@ -3503,7 +3749,65 @@ onUnmounted(() => {
         </GridLayout>
         </div>
 
-        <Transition name="fade">
+        <!-- 分组翻页条：在组件卡片网格与分组图标之间，滚过时吸顶 -->
+        <div
+          v-if="isWebPaginationMode && displayGroups.length > 0"
+          ref="pagerSlotRef"
+          class="flatnas-group-pager-slot"
+        >
+          <div ref="pagerElRef" class="flatnas-group-pager" :class="{ 'is-stuck': pagerStuck }">
+          <VueDraggable
+            v-model="store.groups"
+            class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-hide py-0.5"
+            :group="{ name: 'pagination-groups', pull: false, put: false }"
+            :sort="isEditMode && !searchText"
+            :disabled="!isEditMode || !!searchText"
+            @end="() => store.markDirty()"
+          >
+            <button
+              v-for="group in displayGroups"
+              :key="group.id"
+              type="button"
+              class="shrink-0 h-9 px-3 rounded-lg text-sm font-medium backdrop-blur-md transition-colors border border-transparent text-white/75 hover:bg-white/12 hover:text-white/90 active:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
+              :class="[
+                activePaginationGroupId === group.id ? 'bg-white/20 border-white/35 text-white' : '',
+                paginationPreviewId === group.id
+                  ? 'border-dashed border-white/40 bg-white/10 text-white/90'
+                  : '',
+              ]"
+              @click="selectPaginationGroup(group.id)"
+            >
+              {{ group.title }}
+            </button>
+          </VueDraggable>
+
+          <span class="shrink-0 px-1 font-mono text-[11px] font-semibold text-white/55">
+            {{ paginationPosition }} / {{ displayGroups.length }}
+          </span>
+          <button
+            type="button"
+            class="flatnas-pager-arrow"
+            aria-label="上一组"
+            @click="movePaginationGroup(-1)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="flatnas-pager-arrow"
+            aria-label="下一组"
+            @click="movePaginationGroup(1)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          </div>
+        </div>
+
+        <Transition :css="false" @enter="enterFade" @leave="leaveFade">
           <div v-if="store.isLogged && isEditMode" class="flex justify-center mb-4 gap-4">
             <button
               data-testid="add-group-btn"
@@ -3515,6 +3819,11 @@ onUnmounted(() => {
           </div>
         </Transition>
 
+        <div
+          ref="paginationDeckRef"
+          :class="isWebPaginationMode ? 'overflow-hidden' : ''"
+          :style="isWebPaginationMode && deckHeight ? { height: deckHeight } : undefined"
+        >
         <VueDraggable
           :model-value="store.groups"
           handle=".group-handle"
@@ -3523,15 +3832,22 @@ onUnmounted(() => {
           :forceFallback="true"
           :disabled="!isEditMode || isWebPaginationMode"
           @end="onGroupDragEnd"
-          class="pb-20 flex flex-col transition-all"
-          :style="{ gap: (store.appConfig.groupGap ?? 30) + 'px' }"
+          ref="paginationGroupsRef"
+          :class="
+            isWebPaginationMode
+              ? 'flex flex-row items-start pb-6'
+              : 'pb-20 flex flex-col transition-all'
+          "
+          :style="isWebPaginationMode ? undefined : { gap: (store.appConfig.groupGap ?? 30) + 'px' }"
         >
           <div
-            v-for="group in displayGroups"
+            v-for="(group, gi) in displayGroups"
             :key="group.id"
-            class="group-container"
+            :class="
+              isWebPaginationMode ? 'group-container shrink-0 min-w-0 w-full' : 'group-container'
+            "
             :id="'group-' + group.id"
-            v-show="!isWebPaginationMode || group.id === activePaginationGroupId"
+            :data-group-index="gi"
           >
             <div
               class="flex items-center gap-3 mb-2 group-header relative transition-opacity duration-200"
@@ -4039,6 +4355,7 @@ onUnmounted(() => {
             </VueDraggable>
           </div>
         </VueDraggable>
+        </div>
       </div>
     </div>
 
@@ -4341,6 +4658,67 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* 分组翻页条：位于组件卡片与分组图标之间，滚过时切 fixed 吸顶 */
+.flatnas-group-pager-slot {
+  min-height: 48px;
+}
+
+.flatnas-group-pager {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 12px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background 240ms ease-out, border-color 240ms ease-out, box-shadow 240ms ease-out;
+}
+
+.flatnas-group-pager.is-stuck {
+  position: fixed;
+  top: 10px;
+  z-index: 40;
+  background: rgba(12, 17, 27, 0.46);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 44px -24px rgba(2, 6, 16, 0.7), 0 2px 8px rgba(2, 6, 16, 0.22);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.flatnas-pager-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: background 220ms ease-out, color 220ms ease-out;
+}
+
+.flatnas-pager-arrow:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.flatnas-pager-arrow:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .flatnas-group-pager {
+    top: 6px;
+  }
+  .flatnas-pager-arrow {
+    display: none;
+  }
+}
+
 .ghost {
   opacity: 0.4;
   background: rgba(255, 255, 255, 0.5);

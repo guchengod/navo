@@ -357,11 +357,12 @@ const saveToServer = async (immediate = false, keepalive = false) => {
       }
       const data = parsedBody.data as { data?: WidgetConfig["data"] } | null;
       if (res.status === 409) {
-        if (!data?.data) {
+        // 后端 409 的 data 直接是 {content, server_ts, mode}；兼容多包一层的旧形态
+        const remotePayload = (data?.data ?? data) as WidgetConfig["data"] | null;
+        if (!remotePayload) {
           markSaveError("保存失败：版本冲突数据无效", false);
           return;
         }
-        const remotePayload = data.data as WidgetConfig["data"];
         const remoteParsed = parsePayload(remotePayload);
         const sameContent = remoteParsed.content === localData.value;
         const sameMode = !remoteParsed.mode || remoteParsed.mode === mode.value;

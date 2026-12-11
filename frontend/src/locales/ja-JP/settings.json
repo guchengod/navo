@@ -323,7 +323,8 @@
     "countup": "カウントアップ",
     "iframe": "埋め込みページ",
     "player": "音楽プレーヤー",
-    "group": "グループ"
+    "group": "グループ",
+    "gallery": "ギャラリー"
   },
   "widgetAbbr": {
     "clock": "時",
@@ -350,7 +351,8 @@
     "countup": "正",
     "iframe": "埋",
     "player": "音",
-    "group": "組"
+    "group": "組",
+    "gallery": "ギ"
   },
   "about": {
     "thanks": "謝辞",

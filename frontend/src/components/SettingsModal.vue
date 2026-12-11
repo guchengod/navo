@@ -1253,6 +1253,7 @@ const isUnknownWidget = (type: string) => {
     "player",
     "hot",
     "rss",
+    "gallery",
     "sidebar",
     "iframe",
     "countdown",

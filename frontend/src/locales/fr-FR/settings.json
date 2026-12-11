@@ -323,7 +323,8 @@
     "countup": "Compteur ascendant",
     "iframe": "Page intégrée",
     "player": "Lecteur de musique",
-    "group": "Groupe"
+    "group": "Groupe",
+    "gallery": "Galerie"
   },
   "widgetAbbr": {
     "clock": "Hlo",
@@ -350,7 +351,8 @@
     "countup": "Comp",
     "iframe": "Int",
     "player": "Lec",
-    "group": "Grp"
+    "group": "Grp",
+    "gallery": "Gal"
   },
   "about": {
     "thanks": "Remerciements",

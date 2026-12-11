@@ -323,7 +323,8 @@
     "countup": "Contador ascendente",
     "iframe": "Página incrustada",
     "player": "Reproductor de música",
-    "group": "Grupo"
+    "group": "Grupo",
+    "gallery": "Galería"
   },
   "widgetAbbr": {
     "clock": "Rel",
@@ -350,7 +351,8 @@
     "countup": "Asc",
     "iframe": "Inc",
     "player": "Rep",
-    "group": "Grp"
+    "group": "Grp",
+    "gallery": "Gal"
   },
   "about": {
     "thanks": "Agradecimientos",

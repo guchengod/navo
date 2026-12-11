@@ -323,7 +323,8 @@
     "countup": "Hochzählen",
     "iframe": "Eingebettete Seite",
     "player": "Musik-Player",
-    "group": "Gruppe"
+    "group": "Gruppe",
+    "gallery": "Galerie"
   },
   "widgetAbbr": {
     "clock": "Uhr",
@@ -350,7 +351,8 @@
     "countup": "Hoch",
     "iframe": "Ein",
     "player": "Ply",
-    "group": "Grp"
+    "group": "Grp",
+    "gallery": "Gal"
   },
   "about": {
     "thanks": "Danksagung",

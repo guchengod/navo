@@ -323,7 +323,8 @@
     "countup": "正计时",
     "iframe": "内嵌页面",
     "player": "音乐播放器",
-    "group": "分组"
+    "group": "分组",
+    "gallery": "图库"
   },
   "widgetAbbr": {
     "clock": "时",
@@ -350,7 +351,8 @@
     "countup": "正",
     "iframe": "嵌",
     "player": "音",
-    "group": "组"
+    "group": "组",
+    "gallery": "图"
   },
   "about": {
     "thanks": "感谢",

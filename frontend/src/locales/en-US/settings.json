@@ -323,7 +323,8 @@
     "countup": "Count Up",
     "iframe": "Iframe",
     "player": "Music Player",
-    "group": "Group"
+    "group": "Group",
+    "gallery": "Gallery"
   },
   "widgetAbbr": {
     "clock": "Clk",
@@ -350,7 +351,8 @@
     "countup": "Cup",
     "iframe": "Ifr",
     "player": "Ply",
-    "group": "Grp"
+    "group": "Grp",
+    "gallery": "Gal"
   },
   "about": {
     "thanks": "Thanks",

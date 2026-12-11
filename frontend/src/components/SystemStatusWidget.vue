@@ -77,6 +77,9 @@ const useMock = computed(() => Boolean(props.widget?.data?.useMock));
 const columns = computed(() => props.widget?.w ?? 1);
 const rowsSpan = computed(() => props.widget?.h ?? 1);
 
+/** 与其它挂件一致：透明底，透明度取组件设置里的 opacity，默认 0.35。 */
+const surfaceAlpha = computed(() => Math.min(0.85, Math.max(0.15, props.widget?.opacity ?? 0.35)));
+
 /** 四档布局：宽度决定能不能并排，高度决定要不要明细。 */
 const tier = computed<Tier>(() => {
   if (columns.value >= 4 && rowsSpan.value >= 2) return "wide";
@@ -415,7 +418,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="sys" :class="[`layout-${tier}`, `tone-${verdictTone}`, { 'is-stale': stale }]">
+  <div
+    class="sys"
+    :class="[`layout-${tier}`, `tone-${verdictTone}`, { 'is-stale': stale }]"
+    :style="{ '--sys-alpha': surfaceAlpha }"
+  >
     <div class="head">
       <span class="id">
         <span class="host" :title="hostname">{{ hostname }}</span>
@@ -629,16 +636,15 @@ onUnmounted(() => {
 
 <style scoped>
 .sys {
-  --sys-bg: rgba(255, 255, 255, 0.8);
-  --sys-line: rgba(17, 24, 39, 0.1);
-  --sys-track: rgba(17, 24, 39, 0.1);
-  --sys-text: #111827;
-  --sys-text-2: #6b7280;
-  --sys-tone: #2563eb;
-  --sys-ok: #15803d;
-  --sys-warn: #b45309;
-  --sys-bad: #dc2626;
-  --sys-focus: #0052d9;
+  --sys-line: rgba(255, 255, 255, 0.14);
+  --sys-track: rgba(255, 255, 255, 0.1);
+  --sys-text: #f7fafc;
+  --sys-text-2: rgba(247, 250, 252, 0.66);
+  --sys-tone: #8ec0ff;
+  --sys-ok: #74e0a4;
+  --sys-warn: #fbcb62;
+  --sys-bad: #ff9d9d;
+  --sys-focus: #8ec0ff;
 
   display: flex;
   flex-direction: column;
@@ -649,28 +655,15 @@ onUnmounted(() => {
   overflow: hidden;
   border: 1px solid var(--sys-line);
   border-radius: 16px;
-  background: var(--sys-bg);
-  backdrop-filter: blur(12px) saturate(1.15);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  background: rgba(0, 0, 0, var(--sys-alpha, 0.35));
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
   color: var(--sys-text);
   font-family: inherit;
   line-height: 1.3;
-  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  .sys {
-    --sys-bg: rgba(31, 41, 55, 0.78);
-    --sys-line: rgba(255, 255, 255, 0.14);
-    --sys-track: rgba(255, 255, 255, 0.1);
-    --sys-text: #f9fafb;
-    --sys-text-2: rgba(249, 250, 251, 0.66);
-    --sys-tone: #8ec0ff;
-    --sys-ok: #74e0a4;
-    --sys-warn: #fbcb62;
-    --sys-bad: #ff9d9d;
-    --sys-focus: #8ec0ff;
-  }
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms linear;
 }
 
 /* 页眉 */

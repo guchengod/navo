@@ -288,12 +288,14 @@ const requestMemoSave = async (
 };
 
 const parseJsonBody = async (res: Response) => {
-  const contentType = res.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
+  const contentType = res.headers?.get?.("content-type") || "";
+  // 只有当响应头明确不是 JSON 时才当成异常页面；缺头时仍尝试解析，
+  // 否则一次异常会让本次保存的 server_ts 不被采纳，下一次带着旧版本号必然 409。
+  if (contentType && !contentType.toLowerCase().includes("application/json")) {
     return { isJson: false, data: null as unknown };
   }
   const data = await res.json().catch(() => null);
-  return { isJson: true, data };
+  return { isJson: data !== null, data };
 };
 
 const scheduleSaveRetry = () => {

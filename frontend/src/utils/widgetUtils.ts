@@ -34,6 +34,15 @@ export function createDefaultWidgetList(isLoggedIn: boolean): WidgetConfig[] {
       isPublic: true,
     },
     {
+      id: "gallery",
+      type: "gallery",
+      enable: false,
+      colSpan: 2,
+      rowSpan: 2,
+      isPublic: true,
+      data: { limit: 24, sort: "mtime-desc" },
+    },
+    {
       id: "system-status",
       type: "system-status",
       enable: false,
@@ -68,7 +77,7 @@ export function createDefaultWidgetList(isLoggedIn: boolean): WidgetConfig[] {
   // Filter out login-only widgets for guests
   if (!isLoggedIn) {
     return base.filter((w) => {
-      const loginOnly = ["docker", "file-transfer", "system-status", "sidebar", "status-monitor"];
+      const loginOnly = ["docker", "file-transfer", "system-status", "sidebar", "status-monitor", "gallery"];
       return !loginOnly.includes(w.id);
     });
   }

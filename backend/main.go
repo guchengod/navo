@@ -344,6 +344,8 @@ func main() {
 		api.GET("/transfer/thumb/:filename/:size", middleware.OptionalAuthMiddleware(), handlers.ServeThumb)
 		api.GET("/music-list", handlers.GetMusicList) // Added Music List
 		api.GET("/backgrounds", handlers.ListBackgrounds)
+		api.GET("/gallery/thumb", handlers.GalleryThumb)
+		api.GET("/gallery/file", handlers.GalleryFile)
 		api.GET("/mobile_backgrounds", handlers.ListMobileBackgrounds)
 
 		// Protected Routes
@@ -375,6 +377,19 @@ func main() {
 
 			// Wallpaper
 			authorized.GET("/wallpaper/proxy", handlers.ProxyWallpaper)
+
+			// Gallery
+			authorized.GET("/gallery/sources", handlers.GallerySourcesList)
+			authorized.POST("/gallery/sources", handlers.GallerySourceCreate)
+			authorized.PATCH("/gallery/sources/:id", handlers.GallerySourceUpdate)
+			authorized.DELETE("/gallery/sources/:id", handlers.GallerySourceDelete)
+			authorized.POST("/gallery/sources/:id/test", handlers.GallerySourceTest)
+			authorized.GET("/gallery/tags", handlers.GalleryTagsList)
+			authorized.POST("/gallery/tags", handlers.GalleryTagCreate)
+			authorized.PATCH("/gallery/tags/:id", handlers.GalleryTagUpdate)
+			authorized.DELETE("/gallery/tags/:id", handlers.GalleryTagDelete)
+			authorized.GET("/gallery/list", handlers.GalleryList)
+			authorized.POST("/gallery/upload", handlers.GalleryUpload)
 			authorized.POST("/wallpaper/resolve", handlers.ResolveWallpaper)
 			authorized.POST("/wallpaper/fetch", handlers.FetchWallpaper)
 

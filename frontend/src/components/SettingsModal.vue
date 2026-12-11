@@ -13,6 +13,7 @@ import ProxyToggle from "./ProxyToggle.vue";
 import SystemStatusWidget from "./SystemStatusWidget.vue";
 import RssSettings from "./RssSettings.vue";
 import SearchSettings from "./SearchSettings.vue";
+import GallerySettings from "./GallerySettings.vue";
 import ScriptManager from "./ScriptManager.vue";
 import McpSettingsPanel from "./settings/McpSettingsPanel.vue";
 import OverlayMotion from "@/components/base/OverlayMotion.vue";
@@ -2731,7 +2732,7 @@ watch(activeTab, (val) => {
                     <div
                       class="flex flex-col items-center gap-1.5 scale-100 cursor-pointer hover:bg-gray-50 rounded-lg transition-colors w-full py-1"
                       @click="
-                        w.type === 'rss' || w.type === 'search'
+                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery'
                           ? (widgetDetail = w.type)
                           : w.type === 'music'
                             ? scrollToMusicSettings()
@@ -2740,7 +2741,7 @@ watch(activeTab, (val) => {
                               : (editingOpacityId = w.id)
                       "
                       :title="
-                        w.type === 'rss' || w.type === 'search'
+                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery'
                           ? '打开高级设置'
                           : w.type === 'music' || w.type === 'system-status'
                             ? $t('settings.sections.clickToSettings')
@@ -2900,11 +2901,13 @@ watch(activeTab, (val) => {
                 </button>
                 <div class="min-w-0">
                   <h4 class="text-lg font-bold text-gray-900">
-                    {{ widgetDetail === 'rss' ? 'RSS 阅读器' : '搜索框' }}
+                    {{ widgetDetail === 'gallery' ? '图库' : widgetDetail === 'rss' ? 'RSS 阅读器' : '搜索框' }}
                   </h4>
                   <p class="mt-1 text-xs text-gray-400">
                     {{
-                      widgetDetail === 'rss'
+                      widgetDetail === 'gallery'
+                      ? '数据源、标签、上传与播放方式都在这里，改动即时保存。'
+                      : widgetDetail === 'rss'
                         ? '订阅源、分类与阅读方式都在这里，改动即时保存。'
                         : '搜索引擎的顺序、默认项与记忆行为都在这里。'
                     }}
@@ -2946,6 +2949,7 @@ watch(activeTab, (val) => {
 
               <RssSettings v-if="widgetDetail === 'rss'" embedded />
               <SearchSettings v-else-if="widgetDetail === 'search'" embedded />
+              <GallerySettings v-else-if="widgetDetail === 'gallery'" embedded />
             </div>
           </div>
 

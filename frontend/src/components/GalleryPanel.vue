@@ -1,0 +1,486 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import {
+  formatBytes,
+  galleryApi,
+  GalleryAuthError,
+  uploadGalleryFile,
+  type GalleryItem,
+  type GallerySource,
+  type GalleryTag,
+} from "@/utils/galleryApi";
+import GalleryViewer from "./GalleryViewer.vue";
+
+const props = defineProps<{
+  sources: GallerySource[];
+  tags: GalleryTag[];
+  initialSource: string;
+  initialTag: string;
+  limit: number;
+}>();
+const emit = defineEmits<{ (e: "close"): void; (e: "changed"): void }>();
+
+type Filter = "all" | "photo" | "video" | "unsupported";
+
+interface UploadTask {
+  file: File;
+  pct: number;
+  status: "wait" | "uploading" | "done" | "error";
+  error?: string;
+}
+
+const sourceId = ref(props.initialSource || props.sources[0]?.id || "");
+const tagId = ref(props.initialTag || "");
+const sort = ref("mtime-desc");
+const filter = ref<Filter>("all");
+const items = ref<GalleryItem[]>([]);
+const total = ref(0);
+const offset = ref(0);
+const loading = ref(false);
+const error = ref("");
+const needLogin = ref(false);
+const viewerIndex = ref(-1);
+const gridEl = ref<HTMLElement | null>(null);
+const fileInput = ref<HTMLInputElement | null>(null);
+const width = ref(0);
+const queue = ref<UploadTask[]>([]);
+const uploading = ref(false);
+let ro: ResizeObserver | null = null;
+const previousFocus = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+
+const currentSource = computed(() => props.sources.find((s) => s.id === sourceId.value) || null);
+const pathLabel = computed(() => {
+  const s = currentSource.value;
+  if (!s) return "未选择数据源";
+  if (s.type === "s3") return `${s.bucket || ""} / ${s.prefix || ""}`;
+  return s.root || "";
+});
+const filtered = computed(() => {
+  if (filter.value === "all") return items.value;
+  return items.value.filter((item) => item.kind === filter.value);
+});
+const counts = computed(() => ({
+  all: items.value.length,
+  photo: items.value.filter((i) => i.kind === "photo").length,
+  video: items.value.filter((i) => i.kind === "video").length,
+  unsupported: items.value.filter((i) => i.kind === "unsupported").length,
+}));
+const canUpload = computed(() => !!currentSource.value?.writeable);
+const filters: { key: Filter; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "photo", label: "照片" },
+  { key: "video", label: "视频" },
+  { key: "unsupported", label: "无法预览" },
+];
+function setFilter(value: Filter) {
+  filter.value = value;
+}
+function countFor(value: Filter): number {
+  return counts.value[value];
+}
+function onFileChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  void onFiles(input.files);
+  input.value = "";
+}
+const doneCount = computed(() => queue.value.filter((t) => t.status === "done").length);
+
+interface Cell {
+  item: GalleryItem;
+  w: number;
+  h: number;
+}
+
+function ratio(item: GalleryItem): number {
+  if (item.w && item.h) return Math.min(3.4, Math.max(0.45, item.w / item.h));
+  return 1.5;
+}
+
+function justifiedRows(list: GalleryItem[], containerWidth: number): Cell[][] {
+  const gap = 6;
+  const target = 220;
+  const tol = 0.22;
+  const targetAR = containerWidth / target;
+  const minAR = targetAR * (1 - tol);
+  const maxAR = targetAR * (1 + tol);
+  const rows: { items: GalleryItem[]; sum: number }[] = [];
+  let row: GalleryItem[] = [];
+  let sum = 0;
+
+  list.forEach((item) => {
+    const ar = ratio(item);
+    if (!row.length) {
+      row = [item];
+      sum = ar;
+      return;
+    }
+    const n = row.length + 1;
+    const next = sum + ar;
+    if (next < minAR) {
+      row.push(item);
+      sum = next;
+      return;
+    }
+    if (next > maxAR) {
+      const driftNew = Math.abs(next - (containerWidth - (n - 1) * gap) / target);
+      const driftOld = Math.abs(sum - (containerWidth - (row.length - 1) * gap) / target);
+      if (driftNew > driftOld) {
+        rows.push({ items: row, sum });
+        row = [item];
+        sum = ar;
+        return;
+      }
+    }
+    row.push(item);
+    sum = next;
+    rows.push({ items: row, sum });
+    row = [];
+    sum = 0;
+  });
+  if (row.length) rows.push({ items: row, sum });
+
+  return rows.map((r) => {
+    const n = r.items.length;
+    let h = (containerWidth - (n - 1) * gap) / r.sum;
+    h = Math.min(Math.max(h, target * 0.52), target * 2);
+    if (r.items.length === 1 && h > target * 1.5) h = target * 1.5;
+    const cells = r.items.map((item) => ({ item, w: ratio(item) * h, h }));
+    if (cells.length) cells[cells.length - 1].w = Math.max(24, cells[cells.length - 1].w - 0.6);
+    return cells;
+  });
+}
+
+function mosaicRows(list: GalleryItem[], containerWidth: number): Cell[][] {
+  const cols = 3;
+  const gap = 4;
+  const size = (containerWidth - (cols - 1) * gap) / cols;
+  const rows: Cell[][] = [];
+  for (let i = 0; i < list.length; i += cols) {
+    rows.push(
+      list.slice(i, i + cols).map((item) => ({ item, w: size - 0.6, h: size - 0.6 })),
+    );
+  }
+  return rows;
+}
+
+const rows = computed(() => {
+  if (!width.value) return [];
+  return width.value < 620
+    ? mosaicRows(filtered.value, width.value)
+    : justifiedRows(filtered.value, width.value);
+});
+
+async function load(reset = true) {
+  if (!sourceId.value) return;
+  loading.value = true;
+  error.value = "";
+  needLogin.value = false;
+  if (reset) {
+    items.value = [];
+    offset.value = 0;
+  }
+  try {
+    const res = await galleryApi.list({
+      source: sourceId.value,
+      tag: tagId.value || undefined,
+      sort: sort.value,
+      offset: offset.value,
+      limit: Math.max(24, props.limit || 60),
+    });
+    items.value = reset ? res.items : [...items.value, ...res.items];
+    total.value = res.total;
+    offset.value = res.nextOffset;
+  } catch (e: unknown) {
+    if (e instanceof GalleryAuthError) needLogin.value = true;
+    else error.value = e instanceof Error ? e.message : "加载失败";
+  } finally {
+    loading.value = false;
+  }
+}
+
+function selectSource(id: string) {
+  if (sourceId.value === id) return;
+  sourceId.value = id;
+  void load(true);
+}
+
+function selectTag(id: string) {
+  tagId.value = tagId.value === id ? "" : id;
+  void load(true);
+}
+
+function onThumbLoad(item: GalleryItem, event: Event) {
+  if (item.w && item.h) return;
+  const img = event.target as HTMLImageElement;
+  if (img.naturalWidth && img.naturalHeight) {
+    item.w = img.naturalWidth;
+    item.h = img.naturalHeight;
+  }
+}
+
+async function onFiles(list: FileList | null) {
+  if (!list || !canUpload.value) return;
+  for (const file of Array.from(list)) {
+    queue.value.push({ file, pct: 0, status: "wait" });
+  }
+  if (uploading.value) return;
+  uploading.value = true;
+  for (const task of queue.value) {
+    if (task.status !== "wait") continue;
+    task.status = "uploading";
+    try {
+      await uploadGalleryFile(task.file, sourceId.value, "", (pct) => {
+        task.pct = pct;
+      });
+      task.status = "done";
+    } catch (e: unknown) {
+      task.status = "error";
+      task.error = e instanceof Error ? e.message : "上传失败";
+    }
+  }
+  uploading.value = false;
+  await load(true);
+  emit("changed");
+}
+
+function clearQueue() {
+  queue.value = queue.value.filter((t) => t.status === "uploading");
+}
+
+onMounted(() => {
+  document.documentElement.style.overflow = "hidden";
+  if (gridEl.value) {
+    width.value = gridEl.value.clientWidth;
+    ro = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width ?? 0;
+      if (next > 0) width.value = next;
+    });
+    ro.observe(gridEl.value);
+  }
+  void load(true);
+});
+
+onBeforeUnmount(() => {
+  document.documentElement.style.overflow = "";
+  ro?.disconnect();
+  previousFocus?.focus?.();
+});
+</script>
+
+<template>
+  <Teleport to="body">
+    <div class="fixed inset-0 z-[110] flex flex-col bg-[#f8fafc] text-gray-900">
+      <header class="flex flex-wrap items-start gap-3 border-b border-gray-200 bg-white px-4 py-3">
+        <button
+          type="button"
+          class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+          @click="emit('close')"
+        >
+          ← 返回
+        </button>
+        <div class="min-w-0">
+          <h2 class="text-xl font-bold leading-tight">图库</h2>
+          <p class="truncate font-mono text-[11px] text-gray-500">{{ pathLabel }}</p>
+        </div>
+        <span class="pt-1 font-mono text-[11px] text-gray-500">{{ total }} 项</span>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          <select
+            v-model="sort"
+            class="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700"
+            aria-label="排序"
+            @change="load(true)"
+          >
+            <option value="mtime-desc">最新在前</option>
+            <option value="mtime-asc">最早在前</option>
+            <option value="name">文件名</option>
+          </select>
+          <button
+            type="button"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            :disabled="!canUpload"
+            :title="canUpload ? '上传图片' : '这个数据源是只读的'"
+            @click="fileInput?.click()"
+          >
+            上传
+          </button>
+          <button
+            type="button"
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+            aria-label="关闭图库"
+            @click="emit('close')"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-gray-200 bg-white px-4 py-2">
+        <button
+          v-for="item in filters"
+          :key="item.key"
+          type="button"
+          class="rounded-md px-2 py-1 text-xs font-semibold"
+          :class="
+            filter === item.key
+              ? 'bg-gray-900 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+          "
+          @click="setFilter(item.key)"
+        >
+          {{ item.label }}
+          <span class="ml-1 font-mono text-[10px] opacity-60">{{ countFor(item.key) }}</span>
+        </button>
+        <span class="mx-1 h-4 w-px bg-gray-200"></span>
+        <button
+          v-for="tag in tags"
+          :key="tag.id"
+          type="button"
+          class="rounded-md border px-2 py-1 text-xs"
+          :class="
+            tagId === tag.id
+              ? 'border-gray-900 bg-gray-900 text-white'
+              : 'border-gray-200 text-gray-500 hover:border-gray-300'
+          "
+          @click="selectTag(tag.id)"
+        >
+          {{ tag.name }}
+        </button>
+        <button
+          v-for="s in sources"
+          :key="s.id"
+          type="button"
+          class="rounded-md border px-2 py-1 text-xs"
+          :class="
+            sourceId === s.id
+              ? 'border-blue-500 bg-blue-50 text-blue-700'
+              : 'border-gray-200 text-gray-500 hover:border-gray-300'
+          "
+          :title="s.type === 's3' ? s.endpoint : s.root"
+          @click="selectSource(s.id)"
+        >
+          {{ s.name }}
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-4 py-3">
+        <div ref="gridEl" class="w-full">
+          <div v-if="needLogin" class="flex flex-col items-center gap-2 py-24 text-center">
+            <p class="text-sm font-semibold">登录后查看图库</p>
+            <p class="text-xs text-gray-500">图库读取需要账号权限</p>
+          </div>
+          <div v-else-if="error" class="flex flex-col items-center gap-2 py-24 text-center">
+            <p class="text-sm text-gray-600">{{ error }}</p>
+            <button class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="load(true)">
+              重试
+            </button>
+          </div>
+          <div
+            v-else-if="loading && !items.length"
+            class="grid grid-cols-4 gap-1.5"
+            aria-label="加载中"
+          >
+            <span v-for="n in 12" :key="n" class="aspect-square animate-pulse rounded-sm bg-gray-200"></span>
+          </div>
+          <div v-else-if="!sources.length" class="flex flex-col items-center gap-2 py-24 text-center">
+            <p class="text-sm font-semibold">还没有数据源</p>
+            <p class="text-xs text-gray-500">在设置 → 组件 → 图库 里添加本地目录或 S3</p>
+          </div>
+          <div v-else-if="!filtered.length" class="flex flex-col items-center gap-2 py-24 text-center">
+            <p class="text-sm font-semibold">这里还没有照片</p>
+            <p class="text-xs text-gray-500">切换筛选，或点击上传</p>
+          </div>
+          <div v-else class="flex flex-col gap-1.5">
+            <div v-for="(row, ri) in rows" :key="ri" class="flex gap-1.5">
+              <button
+                v-for="cell in row"
+                :key="cell.item.key"
+                type="button"
+                class="group relative shrink-0 overflow-hidden rounded-sm bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                :style="{ width: `${cell.w}px`, height: `${cell.h}px` }"
+                :aria-label="`${cell.item.name}，${formatBytes(cell.item.size)}`"
+                @click="viewerIndex = filtered.indexOf(cell.item)"
+              >
+                <img
+                  v-if="cell.item.kind === 'photo' && cell.item.thumb"
+                  :src="cell.item.thumb"
+                  :alt="cell.item.name"
+                  class="h-full w-full object-cover transition-opacity"
+                  loading="lazy"
+                  decoding="async"
+                  @load="onThumbLoad(cell.item, $event)"
+                />
+                <span v-else class="flex h-full w-full items-center justify-center font-mono text-[11px] text-gray-400">
+                  {{ cell.item.kind === "video" ? "▶" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
+                </span>
+                <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
+                <span
+                  class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-[10px] text-white group-hover:block"
+                >
+                  {{ cell.item.name }}
+                </span>
+                <span
+                  v-if="cell.item.kind === 'video'"
+                  class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[9px] text-white"
+                >
+                  ▶
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="items.length && offset < total" class="flex justify-center py-4">
+          <button
+            type="button"
+            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            :disabled="loading"
+            @click="load(false)"
+          >
+            {{ loading ? "加载中…" : `加载更多（${offset} / ${total}）` }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="queue.length" class="border-t border-gray-200 bg-white px-4 py-2">
+        <div class="flex items-center gap-2 text-[11px] text-gray-500">
+          <span>上传 {{ doneCount }} / {{ queue.length }}</span>
+          <button type="button" class="ml-auto hover:text-gray-800" @click="clearQueue">
+            清除已完成
+          </button>
+        </div>
+        <div
+          v-for="task in queue.slice(-3)"
+          :key="task.file.name + task.status"
+          class="mt-1 flex items-center gap-2 text-[11px]"
+        >
+          <span class="w-40 truncate text-gray-700">{{ task.file.name }}</span>
+          <span class="h-1 flex-1 overflow-hidden rounded bg-gray-100">
+            <span
+              class="block h-full bg-gray-800 transition-[width]"
+              :style="{ width: `${task.pct}%` }"
+            ></span>
+          </span>
+          <span class="w-16 text-right font-mono" :class="task.status === 'error' ? 'text-red-500' : 'text-gray-500'">
+            {{ task.status === "error" ? task.error : task.status === "done" ? "已上传" : `${task.pct}%` }}
+          </span>
+        </div>
+      </div>
+
+      <input
+        ref="fileInput"
+        class="sr-only"
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        @change="onFileChange"
+      />
+
+      <GalleryViewer
+        v-if="viewerIndex >= 0"
+        v-model:index="viewerIndex"
+        :items="filtered"
+        @close="viewerIndex = -1"
+      />
+    </div>
+  </Teleport>
+</template>

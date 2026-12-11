@@ -16,6 +16,10 @@ const props = defineProps<{
   tags: GalleryTag[];
   initialSource: string;
   initialTag: string;
+  initialSort?: "mtime-desc" | "mtime-asc" | "name";
+  thumbWidth?: number;
+  showNames?: boolean;
+  groupByDate?: boolean;
   limit: number;
 }>();
 const emit = defineEmits<{ (e: "close"): void; (e: "changed"): void }>();
@@ -31,7 +35,7 @@ interface UploadTask {
 
 const sourceId = ref(props.initialSource || props.sources[0]?.id || "");
 const tagId = ref(props.initialTag || "");
-const sort = ref("mtime-desc");
+const sort = ref(props.initialSort || "mtime-desc");
 const filter = ref<Filter>("all");
 const items = ref<GalleryItem[]>([]);
 const total = ref(0);
@@ -163,11 +167,48 @@ function mosaicRows(list: GalleryItem[], containerWidth: number): Cell[][] {
   return rows;
 }
 
-const rows = computed(() => {
-  if (!width.value) return [];
-  return width.value < 620
-    ? mosaicRows(filtered.value, width.value)
-    : justifiedRows(filtered.value, width.value);
+function buildRows(list: GalleryItem[], containerWidth: number): Cell[][] {
+  if (!containerWidth) return [];
+  return containerWidth < 620 ? mosaicRows(list, containerWidth) : justifiedRows(list, containerWidth);
+}
+
+const rows = computed(() => buildRows(filtered.value, width.value));
+
+function dayLabel(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+/** 缩略图宽度写进 thumb URL 的 w 参数，后端按该宽度生成/命中缓存 */
+function thumbSrc(item: GalleryItem): string {
+  const url = item.thumb || "";
+  const w = props.thumbWidth ?? 440;
+  if (!url) return url;
+  if (/[?&]w=\d+/.test(url)) return url.replace(/([?&]w=)\d+/, `$1${w}`);
+  return `${url}${url.includes("?") ? "&" : "?"}w=${w}`;
+}
+
+const groups = computed<{ label: string; rows: Cell[][] }[]>(() => {
+  if (!props.groupByDate) return [{ label: "", rows: rows.value }];
+  const out: { label: string; rows: Cell[][] }[] = [];
+  let bucket: GalleryItem[] = [];
+  let label = "";
+  const flush = () => {
+    if (!bucket.length) return;
+    out.push({ label, rows: buildRows(bucket, width.value) });
+    bucket = [];
+  };
+  for (const item of filtered.value) {
+    const day = dayLabel(item.mtime);
+    if (day !== label) {
+      flush();
+      label = day;
+    }
+    bucket.push(item);
+  }
+  flush();
+  return out;
 });
 
 async function load(reset = true) {
@@ -187,9 +228,10 @@ async function load(reset = true) {
       offset: offset.value,
       limit: Math.max(24, props.limit || 60),
     });
-    items.value = reset ? res.items : [...items.value, ...res.items];
-    total.value = res.total;
-    offset.value = res.nextOffset;
+    const incoming = res.items ?? [];
+    items.value = reset ? incoming : [...items.value, ...incoming];
+    total.value = res.total ?? 0;
+    offset.value = res.nextOffset ?? 0;
   } catch (e: unknown) {
     if (e instanceof GalleryAuthError) needLogin.value = true;
     else error.value = e instanceof Error ? e.message : "加载失败";
@@ -390,42 +432,46 @@ onBeforeUnmount(() => {
             <p class="text-xs text-gray-500">切换筛选，或点击上传</p>
           </div>
           <div v-else class="flex flex-col gap-1.5">
-            <div v-for="(row, ri) in rows" :key="ri" class="flex gap-1.5">
-              <button
-                v-for="cell in row"
-                :key="cell.item.key"
-                type="button"
-                class="group relative shrink-0 overflow-hidden rounded-sm bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                :style="{ width: `${cell.w}px`, height: `${cell.h}px` }"
-                :aria-label="`${cell.item.name}，${formatBytes(cell.item.size)}`"
-                @click="viewerIndex = filtered.indexOf(cell.item)"
-              >
-                <img
-                  v-if="cell.item.kind === 'photo' && cell.item.thumb"
-                  :src="cell.item.thumb"
-                  :alt="cell.item.name"
-                  class="h-full w-full object-cover transition-opacity"
-                  loading="lazy"
-                  decoding="async"
-                  @load="onThumbLoad(cell.item, $event)"
-                />
-                <span v-else class="flex h-full w-full items-center justify-center font-mono text-[11px] text-gray-400">
-                  {{ cell.item.kind === "video" ? "▶" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
-                </span>
-                <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
-                <span
-                  class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-[10px] text-white group-hover:block"
+            <template v-for="(group, gi) in groups" :key="gi">
+              <p v-if="group.label" class="mt-2 px-1 text-[11px] font-medium text-gray-500">{{ group.label }}</p>
+              <div v-for="(row, ri) in group.rows" :key="ri" class="flex gap-1.5">
+                <button
+                  v-for="cell in row"
+                  :key="cell.item.key"
+                  type="button"
+                  class="group relative shrink-0 overflow-hidden rounded-sm bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :style="{ width: `${cell.w}px`, height: `${cell.h}px` }"
+                  :aria-label="`${cell.item.name}，${formatBytes(cell.item.size)}`"
+                  @click="viewerIndex = filtered.indexOf(cell.item)"
                 >
-                  {{ cell.item.name }}
-                </span>
-                <span
-                  v-if="cell.item.kind === 'video'"
-                  class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[9px] text-white"
-                >
-                  ▶
-                </span>
-              </button>
-            </div>
+                  <img
+                    v-if="cell.item.kind === 'photo' && cell.item.thumb"
+                    :src="thumbSrc(cell.item)"
+                    :alt="cell.item.name"
+                    class="h-full w-full object-cover transition-opacity"
+                    loading="lazy"
+                    decoding="async"
+                    @load="onThumbLoad(cell.item, $event)"
+                  />
+                  <span v-else class="flex h-full w-full items-center justify-center font-mono text-[11px] text-gray-400">
+                    {{ cell.item.kind === "video" ? "▶" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
+                  </span>
+                  <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
+                  <span
+                    v-if="showNames !== false"
+                    class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-[10px] text-white group-hover:block"
+                  >
+                    {{ cell.item.name }}
+                  </span>
+                  <span
+                    v-if="cell.item.kind === 'video'"
+                    class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[9px] text-white"
+                  >
+                    ▶
+                  </span>
+                </button>
+              </div>
+            </template>
           </div>
         </div>
 

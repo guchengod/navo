@@ -106,6 +106,15 @@ func galleryMediaURL(kind, sourceID, key string, width int) string {
 	return "/api/gallery/" + kind + "?" + q.Encode()
 }
 
+// galleryOrEmpty 把 nil 切片变成空切片，保证 JSON 里是 [] 而不是 null，
+// 前端可直接当数组用（避免 tags.length 之类在 null 上崩溃）。
+func galleryOrEmpty[T any](in []T) []T {
+	if in == nil {
+		return []T{}
+	}
+	return in
+}
+
 // GallerySourcesList returns sources without secrets.
 func GallerySourcesList(c *gin.Context) {
 	cfg, err := gallery.Load()
@@ -117,7 +126,7 @@ func GallerySourcesList(c *gin.Context) {
 	for _, s := range cfg.Sources {
 		out = append(out, s.Sanitized())
 	}
-	c.JSON(http.StatusOK, gin.H{"sources": out, "tags": cfg.Tags})
+	c.JSON(http.StatusOK, gin.H{"sources": out, "tags": galleryOrEmpty(cfg.Tags)})
 }
 
 func GallerySourceCreate(c *gin.Context) {
@@ -235,7 +244,7 @@ func GalleryTagsList(c *gin.Context) {
 		galleryMapError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"tags": cfg.Tags})
+	c.JSON(http.StatusOK, gin.H{"tags": galleryOrEmpty(cfg.Tags)})
 }
 
 type galleryTagRequest struct {

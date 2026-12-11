@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { formatTime, type GalleryItem } from "@/utils/galleryApi";
+import { MOTION, trackTo } from "@/utils/motion";
 
 const props = defineProps<{
   items: GalleryItem[];
@@ -8,6 +9,10 @@ const props = defineProps<{
   interval?: number;
   loop?: boolean;
   shuffle?: boolean;
+  transition?: "fade" | "slide";
+  showProgress?: boolean;
+  pauseOnHover?: boolean;
+  reducedMode?: "pause" | "keep";
 }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 
@@ -56,13 +61,14 @@ function go(delta: number) {
   if (next >= order.value.length) next = props.loop ? 0 : order.value.length - 1;
   if (next === index.value) return;
   index.value = next;
+  slideDir.value = delta >= 0 ? 1 : -1;
   progress.value = 0;
   loaded.value = false;
   preload(order.value[(next + 1) % order.value.length]);
 }
 
 function tick() {
-  if (!playing.value || reduced) return;
+  if (!playing.value || (reduced && (props.reducedMode ?? "pause") !== "keep")) return;
   progress.value = Math.min(100, progress.value + (100 * 100) / speed.value);
   if (progress.value >= 100) {
     if (!props.loop && index.value >= order.value.length - 1) {
@@ -74,8 +80,19 @@ function tick() {
   }
 }
 
+const slideDir = ref(1);
+
 function togglePlay() {
   playing.value = !playing.value;
+}
+
+function onImageLoad() {
+  loaded.value = true;
+  if ((props.transition ?? "fade") !== "slide") return;
+  const img = document.querySelector<HTMLImageElement>("[data-carousel-img]");
+  if (!img) return;
+  img.style.transform = `translate3d(${slideDir.value * 60}px,0,0)`;
+  trackTo(img, 0, MOTION.base);
 }
 
 function setSpeed(value: number) {
@@ -84,6 +101,7 @@ function setSpeed(value: number) {
 }
 
 function onEnter() {
+  if (props.pauseOnHover === false) return;
   if (Date.now() - openedAt < 600) return;
   pausedByHover = playing.value;
   playing.value = false;
@@ -124,7 +142,7 @@ watch(index, () => {
 
 onMounted(() => {
   buildOrder();
-  playing.value = !reduced;
+  playing.value = !(reduced && (props.reducedMode ?? "pause") !== "keep");
   ticker = window.setInterval(tick, 100);
   document.documentElement.style.overflow = "hidden";
   window.addEventListener("keydown", onKey);
@@ -180,7 +198,8 @@ onBeforeUnmount(() => {
           class="max-h-full max-w-full select-none object-contain transition-opacity duration-300"
           :class="loaded ? 'opacity-100' : 'opacity-0'"
           draggable="false"
-          @load="loaded = true"
+          data-carousel-img
+          @load="onImageLoad"
         />
         <button
           v-if="canPrev"
@@ -207,7 +226,7 @@ onBeforeUnmount(() => {
       </div>
 
       <footer class="border-t border-white/10 px-4 pb-3.5 pt-2.5">
-        <div class="h-0.5 overflow-hidden rounded bg-white/10">
+        <div v-if="showProgress !== false" class="h-0.5 overflow-hidden rounded bg-white/10">
           <span
             class="block h-full bg-white/80"
             :style="{ width: `${progress}%`, transition: playing ? 'width 100ms linear' : 'none' }"

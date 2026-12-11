@@ -15,9 +15,16 @@ interface WidgetData {
   tagId?: string;
   limit?: number;
   sort?: "mtime-desc" | "mtime-asc" | "name";
+  thumbWidth?: number;
+  groupByDate?: boolean;
+  showNames?: boolean;
   carouselInterval?: number;
+  carouselTransition?: "fade" | "slide";
   carouselLoop?: boolean;
   carouselShuffle?: boolean;
+  carouselProgress?: boolean;
+  carouselPause?: boolean;
+  carouselReduced?: "pause" | "keep";
 }
 
 interface SourceDraft {
@@ -76,10 +83,10 @@ async function refresh() {
   error.value = "";
   try {
     const res = await galleryApi.sources();
-    sources.value = res.sources;
-    tags.value = res.tags;
+    sources.value = res.sources ?? [];
+    tags.value = res.tags ?? [];
     if (!uploadSourceId.value) {
-      uploadSourceId.value = res.sources.find((s) => s.writeable)?.id || "";
+      uploadSourceId.value = (res.sources ?? []).find((s) => s.writeable)?.id || "";
     }
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : "加载失败";
@@ -97,9 +104,16 @@ function patchWidget(patch: Partial<WidgetData>) {
 function setWidgetValue(key: keyof WidgetData, event: Event) {
   const target = event.target as HTMLInputElement | HTMLSelectElement;
   const value = target.type === "checkbox" ? (target as HTMLInputElement).checked : target.value;
-  if (key === "limit" || key === "carouselInterval") {
+  if (key === "limit" || key === "carouselInterval" || key === "thumbWidth") {
     patchWidget({ [key]: Number(value) } as Partial<WidgetData>);
-  } else if (key === "carouselLoop" || key === "carouselShuffle") {
+  } else if (
+    key === "carouselLoop" ||
+    key === "carouselShuffle" ||
+    key === "carouselProgress" ||
+    key === "carouselPause" ||
+    key === "groupByDate" ||
+    key === "showNames"
+  ) {
     patchWidget({ [key]: Boolean(value) } as Partial<WidgetData>);
   } else {
     patchWidget({ [key]: value } as Partial<WidgetData>);
@@ -541,9 +555,9 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- 显示与轮播 -->
+    <!-- 显示 -->
     <section class="space-y-2">
-      <h4 class="text-sm font-bold text-gray-900">显示与轮播</h4>
+      <h4 class="text-sm font-bold text-gray-900">显示</h4>
       <div class="grid gap-3 md:grid-cols-2">
         <label class="flex flex-col gap-1 text-[11px] text-gray-500">
           默认数据源
@@ -591,7 +605,36 @@ onMounted(() => {
           </select>
         </label>
         <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-          轮播间隔
+          缩略图宽度
+          <select
+            :value="String(widgetData.thumbWidth ?? 440)"
+            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900"
+            @change="setWidgetValue('thumbWidth', $event)"
+          >
+            <option value="320">320 px</option>
+            <option value="440">440 px</option>
+            <option value="720">720 px</option>
+          </select>
+        </label>
+        <div class="flex items-end gap-4 pb-1 text-xs text-gray-600">
+          <label class="flex items-center gap-1.5">
+            <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.groupByDate ?? false" @change="setWidgetValue('groupByDate', $event)" />
+            日期分组
+          </label>
+          <label class="flex items-center gap-1.5">
+            <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.showNames ?? true" @change="setWidgetValue('showNames', $event)" />
+            显示文件名
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 轮播 -->
+    <section class="space-y-2">
+      <h4 class="text-sm font-bold text-gray-900">轮播</h4>
+      <div class="grid gap-3 md:grid-cols-2">
+        <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          间隔
           <select
             :value="String(widgetData.carouselInterval ?? 5000)"
             class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900"
@@ -602,6 +645,28 @@ onMounted(() => {
             <option value="8000">8 秒</option>
           </select>
         </label>
+        <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          过渡
+          <select
+            :value="widgetData.carouselTransition || 'fade'"
+            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900"
+            @change="setWidgetValue('carouselTransition', $event)"
+          >
+            <option value="fade">淡入</option>
+            <option value="slide">横向滑动</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          减少动效
+          <select
+            :value="widgetData.carouselReduced || 'pause'"
+            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900"
+            @change="setWidgetValue('carouselReduced', $event)"
+          >
+            <option value="pause">暂停</option>
+            <option value="keep">仍然播放</option>
+          </select>
+        </label>
         <div class="flex items-end gap-4 pb-1 text-xs text-gray-600">
           <label class="flex items-center gap-1.5">
             <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.carouselLoop ?? true" @change="setWidgetValue('carouselLoop', $event)" />
@@ -610,6 +675,14 @@ onMounted(() => {
           <label class="flex items-center gap-1.5">
             <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.carouselShuffle ?? false" @change="setWidgetValue('carouselShuffle', $event)" />
             随机
+          </label>
+          <label class="flex items-center gap-1.5">
+            <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.carouselProgress ?? true" @change="setWidgetValue('carouselProgress', $event)" />
+            进度条
+          </label>
+          <label class="flex items-center gap-1.5">
+            <input type="checkbox" class="h-4 w-4 rounded border-gray-300" :checked="widgetData.carouselPause ?? true" @change="setWidgetValue('carouselPause', $event)" />
+            悬停暂停
           </label>
         </div>
       </div>

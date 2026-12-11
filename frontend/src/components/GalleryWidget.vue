@@ -18,9 +18,16 @@ interface GalleryWidgetData {
   tagId?: string;
   sort?: "mtime-desc" | "mtime-asc" | "name";
   limit?: number;
+  thumbWidth?: number;
+  groupByDate?: boolean;
+  showNames?: boolean;
   carouselInterval?: number;
+  carouselTransition?: "fade" | "slide";
   carouselLoop?: boolean;
   carouselShuffle?: boolean;
+  carouselProgress?: boolean;
+  carouselPause?: boolean;
+  carouselReduced?: "pause" | "keep";
 }
 
 const props = defineProps<{ widget: WidgetConfig }>();
@@ -64,9 +71,9 @@ async function load() {
   needLogin.value = false;
   try {
     const res = await galleryApi.sources();
-    sources.value = res.sources;
-    tags.value = res.tags;
-    const sourceId = widgetData.value.sourceId || res.sources[0]?.id;
+    sources.value = res.sources ?? [];
+    tags.value = res.tags ?? [];
+    const sourceId = widgetData.value.sourceId || (res.sources ?? [])[0]?.id;
     if (!sourceId) {
       items.value = [];
       total.value = 0;
@@ -245,6 +252,10 @@ watch(
       :interval="widgetData.carouselInterval ?? 5000"
       :loop="widgetData.carouselLoop ?? true"
       :shuffle="widgetData.carouselShuffle ?? false"
+      :transition="widgetData.carouselTransition || 'fade'"
+      :show-progress="widgetData.carouselProgress ?? true"
+      :pause-on-hover="widgetData.carouselPause ?? true"
+      :reduced-mode="widgetData.carouselReduced || 'pause'"
       @close="carouselOpen = false"
     />
     <GalleryPanel
@@ -253,6 +264,10 @@ watch(
       :tags="tags"
       :initial-source="source?.id || ''"
       :initial-tag="widgetData.tagId || ''"
+      :initial-sort="widgetData.sort || 'mtime-desc'"
+      :thumb-width="widgetData.thumbWidth ?? 440"
+      :show-names="widgetData.showNames ?? true"
+      :group-by-date="widgetData.groupByDate ?? false"
       :limit="widgetData.limit ?? 60"
       @close="onPanelClosed(false)"
       @changed="onPanelClosed(true)"

@@ -1,5 +1,5 @@
 # Stage 1: Build Frontend
-FROM node:20.19-bookworm-slim AS frontend-builder
+FROM node:26-bookworm-slim AS frontend-builder
 
 # 1. 接收构建参数（代理地址 + 镜像源）
 ARG HTTP_PROXY
@@ -9,7 +9,7 @@ ARG NPM_REGISTRY
 # 2. 设置环境变量
 ENV HTTP_PROXY=$HTTP_PROXY \
     HTTPS_PROXY=$HTTPS_PROXY \
-    NPM_CONFIG_REGISTRY=${NPM_REGISTRY:-https://registry.npmjs.org}
+    NPM_CONFIG_REGISTRY=${NPM_REGISTRY:-https://registry.npmmirror.com}
 
 WORKDIR /app
 

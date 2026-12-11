@@ -223,7 +223,7 @@ export function trackSet(el: HTMLElement, x: number) {
 }
 
 /** 轨道吸附：补间到目标位移，结束后写死内联值 */
-export function trackTo(el: HTMLElement, x: number, duration = MOTION.slow) {
+export function trackTo(el: HTMLElement, x: number, duration: number = MOTION.slow) {
   animate(el, {
     translateX: x,
     duration: dur(duration),

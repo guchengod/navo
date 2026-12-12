@@ -43,6 +43,15 @@ export function createDefaultWidgetList(isLoggedIn: boolean): WidgetConfig[] {
       data: { limit: 24, sort: "mtime-desc" },
     },
     {
+      id: "books",
+      type: "books",
+      enable: false,
+      // 1 列 × 3 行：窄而高的书架卡片
+      colSpan: 1,
+      rowSpan: 3,
+      isPublic: true,
+    },
+    {
       id: "system-status",
       type: "system-status",
       enable: false,
@@ -77,7 +86,7 @@ export function createDefaultWidgetList(isLoggedIn: boolean): WidgetConfig[] {
   // Filter out login-only widgets for guests
   if (!isLoggedIn) {
     return base.filter((w) => {
-      const loginOnly = ["docker", "file-transfer", "system-status", "sidebar", "status-monitor", "gallery"];
+      const loginOnly = ["docker", "file-transfer", "system-status", "sidebar", "status-monitor", "gallery", "books"];
       return !loginOnly.includes(w.id);
     });
   }
@@ -102,6 +111,25 @@ export function normalizeIncomingWidgets(
   const memoW = nextWidgets.find((widget) => widget.id === "memo");
   if (memoW && memoW.type !== "memo") {
     memoW.type = "memo";
+  }
+
+  // Books shipped first as a 2x2 card; the owner wants a 1 column by 3 row
+  // shelf instead. Only rewrite layouts that still carry the old default.
+  for (const booksW of nextWidgets.filter((widget) => widget.type === "books")) {
+    if (booksW.colSpan === 2 && booksW.rowSpan === 2) {
+      booksW.colSpan = 1;
+      booksW.rowSpan = 3;
+      if (booksW.w === 2) booksW.w = 1;
+      if (booksW.h === 2) booksW.h = 3;
+      const desktop = booksW.layouts?.desktop;
+      if (desktop && desktop.w === 2 && desktop.h === 2) {
+        booksW.layouts = { ...booksW.layouts, desktop: { ...desktop, w: 1, h: 3 } };
+      }
+      const mobile = booksW.layouts?.mobile;
+      if (mobile && mobile.w === 2 && mobile.h === 2) {
+        booksW.layouts = { ...booksW.layouts, mobile: { ...mobile, w: 1, h: 3 } };
+      }
+    }
   }
 
   // Normalize Docker widget

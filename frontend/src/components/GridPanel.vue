@@ -81,6 +81,7 @@ const CustomCssWidget = loadAsync(() => import("./CustomCssWidget.vue"));
 const AmapWeatherWidget = loadAsync(() => import("./AmapWeatherWidget.vue"));
 const FileTransferWidget = loadAsync(() => import("./FileTransferWidget.vue"));
 const GalleryWidget = loadAsync(() => import("./GalleryWidget.vue"));
+const BooksWidget = loadAsync(() => import("./BooksWidget.vue"));
 const SizeSelector = loadAsync(() => import("./SizeSelector.vue"));
 
 const store = useMainStore();
@@ -111,6 +112,7 @@ const gridWidgetTypes = new Set([
   "custom-css",
   "file-transfer",
   "gallery",
+  "books",
 ]);
 
 const currentHour = ref(new Date().getHours());
@@ -3748,6 +3750,7 @@ onUnmounted(() => {
             <CustomCssWidget v-else-if="widget.type === 'custom-css'" :widget="widget" />
             <FileTransferWidget v-else-if="widget.type === 'file-transfer'" :widget="widget" />
             <GalleryWidget v-else-if="widget.type === 'gallery'" :widget="widget" />
+            <BooksWidget v-else-if="widget.type === 'books'" :widget="widget" />
           </GridItem>
         </GridLayout>
         </div>

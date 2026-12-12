@@ -346,6 +346,9 @@ func main() {
 		api.GET("/backgrounds", handlers.ListBackgrounds)
 		api.GET("/gallery/thumb", handlers.GalleryThumb)
 		api.GET("/gallery/file", handlers.GalleryFile)
+		// Books: covers, chapters and pages ride on signed URLs so <img> and
+		// <iframe> can load them without an Authorization header.
+		api.GET("/books/media", handlers.BooksMedia)
 		api.GET("/mobile_backgrounds", handlers.ListMobileBackgrounds)
 
 		// Protected Routes
@@ -390,6 +393,22 @@ func main() {
 			authorized.DELETE("/gallery/tags/:id", handlers.GalleryTagDelete)
 			authorized.GET("/gallery/list", handlers.GalleryList)
 			authorized.POST("/gallery/upload", handlers.GalleryUpload)
+
+			// Books
+			authorized.GET("/books/summary", handlers.BooksSummary)
+			authorized.GET("/books/list", handlers.BooksList)
+			authorized.GET("/books/item/:id", handlers.BooksGet)
+			authorized.POST("/books/item/:id/progress", handlers.BooksSaveProgress)
+			authorized.GET("/books/sources", handlers.BooksSourcesList)
+			authorized.POST("/books/sources", handlers.BooksSourceCreate)
+			authorized.PATCH("/books/sources/:id", handlers.BooksSourceUpdate)
+			authorized.DELETE("/books/sources/:id", handlers.BooksSourceDelete)
+			authorized.POST("/books/sources/:id/test", handlers.BooksSourceTest)
+			authorized.PATCH("/books/settings", handlers.BooksUpdateSettings)
+			authorized.POST("/books/scan", handlers.BooksScanStart)
+			authorized.GET("/books/scan", handlers.BooksScanStatus)
+			authorized.POST("/books/upload", handlers.BooksUpload)
+			authorized.POST("/books/index/clear", handlers.BooksClearIndex)
 			authorized.POST("/wallpaper/resolve", handlers.ResolveWallpaper)
 			authorized.POST("/wallpaper/fetch", handlers.FetchWallpaper)
 

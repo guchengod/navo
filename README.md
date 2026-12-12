@@ -1,6 +1,6 @@
 # Navo
 
-[![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.7-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas)
+[![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas)
 
 Navo 是一个轻量级、高度可定制的个人导航页与仪表盘系统。它基于 Vue 3 与 Go(Gin) 构建，为 NAS 用户、极客和开发者提供一个优雅的浏览器起始页，服务与容器状态、常用入口都在同一屏里。
 
@@ -198,7 +198,7 @@ docker run -d \
   -v $(pwd)/APP:/app/server/APP \
   -v /var/run/docker.sock:/var/run/docker.sock \
   --name flatnas \
-  crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.7
+  crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11
 ```
 
 ### 4. Docker Compose 部署
@@ -208,7 +208,7 @@ version: '3.8'
 
 services:
   flatnas:
-    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.7
+    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11
     container_name: flatnas
     restart: unless-stopped
     ports:

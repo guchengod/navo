@@ -1,6 +1,6 @@
 # Navo
 
-[![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas)
+[![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas) [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-galvinsandan%2Fnavo%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://hub.docker.com/r/galvinsandan/navo)
 
 Navo 是一个轻量级、高度可定制的个人导航页与仪表盘系统。它基于 Vue 3 与 Go(Gin) 构建，为 NAS 用户、极客和开发者提供一个优雅的浏览器起始页，服务与容器状态、常用入口都在同一屏里。
 
@@ -200,6 +200,8 @@ docker run -d \
   --name flatnas \
   crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11
 ```
+
+镜像同时发布到 Docker Hub 与阿里云 ACR，两处标签均为 GitHub Release 版本号（如 `1.2.11`）：ACR 为 `crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11`，Docker Hub 为 `galvinsandan/navo:1.2.11`（等价 `docker.io/galvinsandan/navo:1.2.11`）。把示例中的 ACR 地址替换为 Docker Hub 地址即可互换使用，`latest` 同步更新。
 
 ### 4. Docker Compose 部署
 

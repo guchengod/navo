@@ -1,5 +1,5 @@
 # Stage 1: Build Frontend
-FROM node:26-bookworm-slim AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS frontend-builder
 
 # 1. 接收构建参数（代理地址 + 镜像源）
 ARG HTTP_PROXY

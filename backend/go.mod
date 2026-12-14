@@ -4,6 +4,7 @@ go 1.27.3
 
 require (
 	github.com/deepteams/webp v1.2.9
+	github.com/dhowden/tag v0.0.0-20240417053706-3d75831295e8
 	github.com/docker/docker v28.5.2+incompatible
 	github.com/gin-contrib/cors v1.7.11
 	github.com/gin-contrib/gzip v1.2.10

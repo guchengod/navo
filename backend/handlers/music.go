@@ -27,6 +27,7 @@ func UploadMusic(c *gin.Context) {
 	files := form.File["files"]
 	var count int
 	var errors []string
+	var savedKeys []string
 	username := c.GetString("username")
 	if username == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -55,8 +56,10 @@ func UploadMusic(c *gin.Context) {
 			continue
 		}
 		owner := username
-		store.Music[normalizeAssetKey(filename)] = assetMetaEntry{Owner: &owner}
+		key := normalizeAssetKey(filename)
+		store.Music[key] = assetMetaEntry{Owner: &owner}
 		count++
+		savedKeys = append(savedKeys, key)
 	}
 
 	if count > 0 {
@@ -70,6 +73,12 @@ func UploadMusic(c *gin.Context) {
 		}
 	}
 	assetMetaMu.Unlock()
+
+	// Best-effort completion (embedded tags first, then online sources) for
+	// each newly uploaded file; failures surface later via the batch job.
+	for _, key := range savedKeys {
+		go func(k string) { _, _ = completeOneMusicFile(k) }(key)
+	}
 
 	if count == 0 && len(errors) > 0 {
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -156,6 +165,15 @@ func DeleteMusic(c *gin.Context) {
 		return
 	}
 	delete(store.Music, normalizedPath)
+	_ = os.Remove(lrcSidecarPath(absPath))
+	musicMetaMu.Lock()
+	if metaStore, metaErr := loadMusicMetaUnlocked(); metaErr == nil {
+		if _, exists := metaStore[normalizedPath]; exists {
+			delete(metaStore, normalizedPath)
+			_ = saveMusicMetaUnlocked(metaStore)
+		}
+	}
+	musicMetaMu.Unlock()
 	if err := saveAssetMetaStoreUnlocked(store); err != nil {
 		assetMetaMu.Unlock()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save metadata"})

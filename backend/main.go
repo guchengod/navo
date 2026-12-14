@@ -342,7 +342,10 @@ func main() {
 		api.POST("/visitor/track", handlers.TrackVisitor)                                                // Public endpoint
 		api.GET("/transfer/file/:filename", middleware.OptionalAuthMiddleware(), handlers.ServeFile)
 		api.GET("/transfer/thumb/:filename/:size", middleware.OptionalAuthMiddleware(), handlers.ServeThumb)
-		api.GET("/music-list", handlers.GetMusicList) // Added Music List
+		api.GET("/music-list", middleware.OptionalAuthMiddleware(), handlers.GetMusicList) // Added Music List
+		api.GET("/music/meta-list", middleware.OptionalAuthMiddleware(), handlers.GetMusicMetaList)
+		api.GET("/music/cover", middleware.OptionalAuthMiddleware(), handlers.GetMusicCover)
+		api.GET("/music/lyrics", middleware.OptionalAuthMiddleware(), handlers.GetMusicLyrics)
 		api.GET("/backgrounds", handlers.ListBackgrounds)
 		api.GET("/gallery/thumb", handlers.GalleryThumb)
 		api.GET("/gallery/file", handlers.GalleryFile)
@@ -419,6 +422,12 @@ func main() {
 			authorized.POST("/mobile_backgrounds/upload", handlers.UploadMobileBackground)
 			authorized.POST("/music/upload", handlers.UploadMusic) // Added Music Upload
 			authorized.DELETE("/music", handlers.DeleteMusic)      // Added Music Delete
+			authorized.POST("/music/meta/search", handlers.SearchMusicMeta)
+			authorized.POST("/music/meta/apply", handlers.ApplyMusicMeta)
+			authorized.POST("/music/lyrics/fetch", handlers.FetchMusicLyrics)
+			authorized.POST("/music/meta/batch", handlers.StartMusicMetaBatch)
+			authorized.POST("/music/meta/batch/cancel", handlers.CancelMusicMetaBatch)
+			authorized.GET("/music/meta/batch/status", handlers.GetMusicMetaBatchStatus)
 
 			// Transfer
 			authorized.GET("/transfer/items", handlers.GetTransferItems)

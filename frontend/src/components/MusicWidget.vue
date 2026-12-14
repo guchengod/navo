@@ -176,6 +176,15 @@ const getHeaders = () => {
   return headers;
 };
 
+const getLocalHeaders = () => {
+  const headers: Record<string, string> = {};
+  const token = localStorage.getItem("flat-nas-token") || "";
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+};
+
 const login = async () => {
   if (!props.widget.data?.username || !props.widget.data?.password) return;
   try {
@@ -554,17 +563,47 @@ const authedJson = async (url: string, init?: RequestInit) => {
   });
 };
 
+const fetchLocalTracks = async (): Promise<Track[]> => {
+  const isDefaultApi = API_BASE.value === "/api" || API_BASE.value === "/api/";
+  if (!isDefaultApi) return [];
+  const res = await fetch(`${API_BASE.value}/music-list`, {
+    headers: getLocalHeaders(),
+  });
+  if (!res.ok) return [];
+  const files = await res.json().catch(() => []);
+  if (!Array.isArray(files)) return [];
+  return files.map((file: unknown) => {
+    const path = String(file);
+    return {
+      id: path,
+      title: path.split("/").pop() || path,
+      artist: "Unknown Artist",
+      album: "Unknown Album",
+      duration: 0,
+      coverUrl: undefined,
+    };
+  });
+};
+
 const fetchBrowseTracks = async () => {
   miniLoading.value = true;
   miniError.value = "";
   try {
     let res = await authedJson(`${API_BASE.value}/songs?take=1000`);
     if (!res.ok) res = await authedJson(`${API_BASE.value}/tracks?take=1000`);
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) {
+      const localTracks = await fetchLocalTracks().catch(() => [] as Track[]);
+      if (localTracks.length > 0) {
+        browseTracks.value = localTracks;
+        return;
+      }
+      throw new Error(await res.text());
+    }
     const data = await res.json();
     const list = normalizeList(data);
     const next = list.map(normalizeTrack).filter(Boolean) as Track[];
-    browseTracks.value = next;
+    browseTracks.value =
+      next.length > 0 ? next : await fetchLocalTracks().catch(() => next);
   } catch (e) {
     browseTracks.value = [];
     miniError.value = (e as Error).message || "加载失败";
@@ -814,22 +853,7 @@ const fetchTracks = async () => {
 
     if (tracks.value.length === 0 && allowMusicListFallback) {
       try {
-        const res = await fetch(`${API_BASE.value}/music-list`, {
-          headers: getHeaders(),
-        });
-        if (res.ok) {
-          const files = await res.json();
-          if (Array.isArray(files)) {
-            tracks.value = files.map((file: string) => ({
-              id: file,
-              title: file.split("/").pop() || file,
-              artist: "Unknown Artist",
-              album: "Unknown Album",
-              duration: 0,
-              coverUrl: undefined,
-            }));
-          }
-        }
+        tracks.value = await fetchLocalTracks();
       } catch (e) {
         console.error("FlatNas music-list fallback failed", e);
       }

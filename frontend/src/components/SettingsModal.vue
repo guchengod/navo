@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { useMainStore } from "../stores/main";
 import { useI18nStore, type SupportedLocale } from "@/stores/i18n";
 import type { WidgetConfig, NavGroup, NavItem } from "@/types";
+import type { MusicMetaCandidate } from "@/utils/musicMeta";
 import IconUploader from "./IconUploader.vue";
 import WallpaperLibrary from "./WallpaperLibrary.vue";
 import PasswordConfirmModal from "./PasswordConfirmModal.vue";
@@ -436,6 +437,11 @@ watch(
   { immediate: true },
 );
 
+const openPlayerDetail = () => {
+  widgetDetail.value = "player";
+  void fetchMusicFiles();
+};
+
 const scrollToMusicSettings = () => {
   activeTab.value = "lucky-stun";
   setTimeout(() => {
@@ -723,7 +729,6 @@ const confirmRemoveWidget = () => {
 };
 const fileInput = ref<HTMLInputElement | null>(null);
 const uploadStatus = ref("");
-const musicManagerOpen = ref(false);
 const isMusicListLoading = ref(false);
 const musicFiles = ref<string[]>([]);
 const musicManagerStatus = ref("");
@@ -732,7 +737,10 @@ const fetchMusicFiles = async () => {
   isMusicListLoading.value = true;
   musicManagerStatus.value = "";
   try {
-    const res = await fetch("/api/music-list");
+    const token = localStorage.getItem("flat-nas-token") || "";
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch("/api/music-list", { headers });
     if (!res.ok) throw new Error(String(res.status));
     const list = (await res.json()) as unknown;
     musicFiles.value = Array.isArray(list) ? list.map((x) => String(x)) : [];
@@ -744,12 +752,6 @@ const fetchMusicFiles = async () => {
   }
 };
 
-const toggleMusicManager = async () => {
-  musicManagerOpen.value = !musicManagerOpen.value;
-  if (musicManagerOpen.value) {
-    await fetchMusicFiles();
-  }
-};
 
 const deleteMusicFile = async (filePath: string) => {
   if (!filePath) return;
@@ -775,6 +777,165 @@ const deleteMusicFile = async (filePath: string) => {
     alert(`${t('settings.messages.deleteFailed')}: ${msg}`);
   }
 };
+
+const metaBusyFile = ref("");
+const metaPickerFile = ref("");
+const metaCandidates = ref<MusicMetaCandidate[]>([]);
+const metaSelectedMbid = ref("");
+const metaPickerLoading = ref(false);
+const metaPickerError = ref("");
+function musicTokenHeaders(): Record<string, string> {
+  const token = localStorage.getItem("flat-nas-token");
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
+}
+const searchMusicMeta = async (filePath: string) => {
+  metaBusyFile.value = filePath;
+  metaPickerFile.value = filePath;
+  metaCandidates.value = [];
+  metaSelectedMbid.value = "";
+  metaPickerLoading.value = true;
+  metaPickerError.value = "";
+  try {
+    const res = await fetch("/api/music/meta/search", {
+      method: "POST",
+      headers: musicTokenHeaders(),
+      body: JSON.stringify({ path: filePath }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.error || String(res.status));
+    metaCandidates.value = data.candidates || [];
+    if (metaCandidates.value.length) metaSelectedMbid.value = metaCandidates.value[0].mbid;
+  } catch (e: unknown) {
+    metaPickerError.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    metaPickerLoading.value = false;
+    metaBusyFile.value = "";
+  }
+};
+const applyMusicMeta = async () => {
+  if (!metaPickerFile.value || !metaSelectedMbid.value) return;
+  metaBusyFile.value = metaPickerFile.value;
+  try {
+    const res = await fetch("/api/music/meta/apply", {
+      method: "POST",
+      headers: musicTokenHeaders(),
+      body: JSON.stringify({ path: metaPickerFile.value, mbid: metaSelectedMbid.value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.error || String(res.status));
+    metaPickerFile.value = "";
+    alert("歌曲信息已补全");
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e);
+    alert(`补全失败：${msg}`);
+  } finally {
+    metaBusyFile.value = "";
+  }
+};
+const fetchMusicLyricsFile = async (filePath: string) => {
+  metaBusyFile.value = filePath;
+  try {
+    const res = await fetch("/api/music/lyrics/fetch", {
+      method: "POST",
+      headers: musicTokenHeaders(),
+      body: JSON.stringify({ path: filePath }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.error || String(res.status));
+    if (data.found) alert(`歌词已保存为同名 .lrc 文件${data.file ? `（${data.file}）` : ""}`);
+    else alert("未找到匹配歌词，可手动放入同名 .lrc 文件");
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e);
+    alert(`补全歌词失败：${msg}`);
+  } finally {
+    metaBusyFile.value = "";
+  }
+};
+
+const metaBatchRunning = ref(false);
+const metaBatchStatus = ref<{
+  running: boolean;
+  cancelled: boolean;
+  done: number;
+  total: number;
+  succeeded: number;
+  failed: number;
+  skipped: number;
+  current: string;
+  errors: string[];
+} | null>(null);
+const metaBatchProgress = computed(() =>
+  metaBatchStatus.value?.total ? Math.round((metaBatchStatus.value.done / metaBatchStatus.value.total) * 100) : 0,
+);
+const metaBatchStatusText = computed(() => {
+  const s = metaBatchStatus.value;
+  if (!s) return "";
+  if (s.running) return `补全中 ${s.done}/${s.total} · 成功 ${s.succeeded} · 失败 ${s.failed} · 跳过 ${s.skipped}`;
+  if (s.cancelled) return `补全已取消 ${s.done}/${s.total} · 成功 ${s.succeeded} · 失败 ${s.failed} · 跳过 ${s.skipped}`;
+  return `补全完成：成功 ${s.succeeded} · 失败 ${s.failed} · 跳过 ${s.skipped}`;
+});
+let metaBatchTimer: number | undefined;
+const fetchMetaBatchStatus = async () => {
+  try {
+    const res = await fetch("/api/music/meta/batch/status", { headers: musicTokenHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    metaBatchStatus.value = data;
+    metaBatchRunning.value = !!data.running;
+    if (!data.running && metaBatchTimer !== undefined) {
+      window.clearInterval(metaBatchTimer);
+      metaBatchTimer = undefined;
+      if (data.total > 0) {
+        alert(
+          data.cancelled
+            ? `补全已取消：成功 ${data.succeeded}，失败 ${data.failed}，跳过 ${data.skipped}`
+            : `一键补全完成：成功 ${data.succeeded}，失败 ${data.failed}，跳过 ${data.skipped}`,
+        );
+        await fetchMusicFiles();
+      }
+    }
+  } catch {
+    // keep polling; next tick retries
+  }
+};
+const startMetaBatch = async () => {
+  if (metaBatchRunning.value) return;
+  metaBatchStatus.value = null;
+  try {
+    const res = await fetch("/api/music/meta/batch", {
+      method: "POST",
+      headers: musicTokenHeaders(),
+      body: JSON.stringify({}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.error || String(res.status));
+    metaBatchRunning.value = true;
+    await fetchMetaBatchStatus();
+    if (metaBatchRunning.value && metaBatchTimer === undefined) {
+      metaBatchTimer = window.setInterval(fetchMetaBatchStatus, 2000);
+    }
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e);
+    alert(`一键补全失败：${msg}`);
+  }
+};
+const cancelMetaBatch = async () => {
+  try {
+    await fetch("/api/music/meta/batch/cancel", {
+      method: "POST",
+      headers: musicTokenHeaders(),
+      body: JSON.stringify({}),
+    });
+    await fetchMetaBatchStatus();
+  } catch {
+    // status polling will surface the cancelled state
+  }
+};
+onUnmounted(() => {
+  if (metaBatchTimer !== undefined) window.clearInterval(metaBatchTimer);
+});
 
 const uploadMusic = async (event: Event) => {
   const files = (event.target as HTMLInputElement).files;
@@ -802,9 +963,7 @@ const uploadMusic = async (event: Event) => {
     const data = await res.json();
     if (data.success) {
       uploadStatus.value = `${t('settings.messages.uploadSuccess')} ${data.count} ${t('settings.messages.files')}`;
-      if (musicManagerOpen.value) {
-        await fetchMusicFiles();
-      }
+      await fetchMusicFiles();
       setTimeout(() => {
         uploadStatus.value = "";
       }, 3000);
@@ -2565,12 +2724,7 @@ watch(activeTab, (val) => {
             <div v-if="!widgetDetail" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               <template v-for="w in singleOpenWidgets" :key="w.id">
                 <div
-                  :class="[
-                    'border border-gray-100 rounded-xl bg-white/60 hover:shadow-md transition-all relative',
-                    w.type === 'player'
-                      ? 'col-span-2 md:col-span-4 flex flex-col gap-3 p-4 md:grid md:grid-cols-[auto_1fr_auto] md:items-center md:gap-4'
-                      : 'flex flex-col items-stretch gap-2 p-3',
-                  ]"
+                  class="border border-gray-100 rounded-xl bg-white/60 hover:shadow-md transition-all relative flex flex-col items-stretch gap-2 p-3"
                 >
                   <button
                     v-if="isUnknownWidget(w.type)"
@@ -2580,171 +2734,21 @@ watch(activeTab, (val) => {
                   >
                     ✕
                   </button>
-                  <template v-if="w.type === 'player'">
-                    <div class="flex items-center gap-3 flex-shrink-0">
-                      <div
-                        class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-sm font-medium text-gray-700 shadow-sm"
-                      >
-                        {{ $t('settings.widgetAbbr.player') }}
-                      </div>
-                      <span class="font-bold text-gray-700 text-sm">{{ $t('settings.sections.randomMusic') }}</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <label
-                        class="px-3 py-1.5 text-gray-700 text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline"
-                      >
-                        <span>{{ $t('settings.sections.uploadMusic') }}</span>
-                        <input
-                          type="file"
-                          accept="audio/*"
-                          class="hidden"
-                          multiple
-                          @change="uploadMusic"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        @click="toggleMusicManager"
-                        class="px-3 py-1.5 text-gray-700 text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline"
-                      >
-                        {{ musicManagerOpen ? $t('settings.sections.collapseFiles') : $t('settings.sections.fileManagement') }} ({{ musicFiles.length }})
-                      </button>
-                      <span
-                        v-if="uploadStatus"
-                        class="text-xs"
-                        :class="(uploadStatus.includes(t('settings.messages.uploadFailed')) || uploadStatus.includes('失败')) ? 'text-red-500' : 'text-green-500'"
-                        >{{ uploadStatus }}</span
-                      >
-                    </div>
-                    <div class="flex flex-col items-stretch gap-2 md:items-end">
-                      <div class="flex items-center gap-2 justify-end">
-                        <span class="text-xs text-gray-500 whitespace-nowrap">{{ $t('settings.sections.musicVolume') }}</span>
-                        <input
-                          v-model.number="musicVolumePercent"
-                          type="range"
-                          min="0"
-                          max="100"
-                          step="1"
-                          class="w-28 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
-                        />
-                      </div>
-                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div class="flex flex-col items-center gap-0.5">
-                          <span class="text-[10px] text-gray-400 scale-90">{{ $t('settings.sections.publicAccess') }}</span>
-                          <label
-                            class="relative inline-flex items-center cursor-pointer"
-                            :title="$t('settings.sections.publicAccess')"
-                            ><input type="checkbox" v-model="w.isPublic" class="sr-only peer" @change="store.saveData()" />
-                            <div
-                              class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-500"
-                            ></div
-                          ></label>
-                        </div>
-                        <div class="flex flex-col items-center gap-0.5">
-                          <span class="text-[10px] text-gray-400 scale-90">{{ $t('settings.sections.enabled') }}</span>
-                          <label
-                            class="relative inline-flex items-center cursor-pointer"
-                            :title="$t('settings.sections.enabled')"
-                            ><input type="checkbox" v-model="w.enable" class="sr-only peer" @change="store.saveData()" />
-                            <div
-                              class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"
-                            ></div
-                          ></label>
-                        </div>
-                        <div class="flex flex-col items-center gap-0.5">
-                          <span class="text-[10px] text-gray-400 scale-90">{{ $t('settings.sections.mobileAccess') }}</span>
-                          <label
-                            class="relative inline-flex items-center cursor-pointer"
-                            :title="$t('settings.sections.mobileAccess')"
-                            ><input
-                              type="checkbox"
-                              :checked="!w.hideOnMobile"
-                              class="sr-only peer"
-                              @change="
-                                (e) => {
-                                  w.hideOnMobile = !(e.target as HTMLInputElement).checked;
-                                  store.markDirty();
-                                }
-                              " />
-                            <div
-                              class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-orange-500"
-                            ></div
-                          ></label>
-                        </div>
-                        <div class="flex flex-col items-center gap-0.5">
-                          <span class="text-[10px] text-gray-400 scale-90">{{ $t('settings.sections.autoPlay') }}</span>
-                          <label
-                            class="relative inline-flex items-center cursor-pointer"
-                            :title="$t('settings.sections.autoPlayTitle')"
-                            ><input
-                              type="checkbox"
-                              v-model="store.appConfig.autoPlayMusic"
-                              @change="store.markDirty()"
-                              class="sr-only peer" />
-                            <div
-                              class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"
-                            ></div
-                          ></label>
-                        </div>
-                      </div>
-                    </div>
-                    <div v-if="musicManagerOpen" class="md:col-start-1 md:col-span-3 space-y-2">
-                      <div class="flex items-center gap-2">
-                        <button
-                          type="button"
-                          @click="fetchMusicFiles"
-                          class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-lg cursor-pointer hover:bg-gray-200 transition-colors flex items-center gap-1 whitespace-nowrap"
-                          :disabled="isMusicListLoading"
-                        >
-                          {{ isMusicListLoading ? $t('settings.sections.refreshing') : $t('settings.sections.refreshList') }}
-                        </button>
-                        <span v-if="musicManagerStatus" class="text-xs text-red-500">{{
-                          musicManagerStatus
-                        }}</span>
-                        <span v-else class="text-xs text-gray-500"
-                          >{{ $t('settings.sections.totalFiles', { count: musicFiles.length }) }}</span
-                        >
-                      </div>
-                      <div
-                        class="border border-gray-100 rounded-xl bg-gray-50 p-3 max-h-44 overflow-auto"
-                      >
-                        <div v-if="isMusicListLoading" class="text-xs text-gray-500">{{ $t('settings.extraSections.loadingVersions') }}</div>
-                        <div v-else-if="musicFiles.length === 0" class="text-xs text-gray-500">
-                          {{ $t('settings.sections.noMusicFiles') }}
-                        </div>
-                        <div v-else class="space-y-1">
-                          <div
-                            v-for="f in musicFiles"
-                            :key="f"
-                            class="flex items-center gap-2 text-xs"
-                          >
-                            <span class="flex-1 truncate text-gray-700" :title="f">{{ f }}</span>
-                            <button
-                              type="button"
-                              class="px-2 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                              @click="deleteMusicFile(f)"
-                            >
-                              {{ $t('settings.sections.delete') }}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <template v-else>
                     <div
                       class="flex flex-col items-center gap-1.5 scale-100 cursor-pointer hover:bg-gray-50 rounded-lg transition-colors w-full py-1"
                       @click="
-                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books'
-                          ? (widgetDetail = w.type)
-                          : w.type === 'music'
-                            ? scrollToMusicSettings()
-                            : w.type === 'system-status'
-                              ? (activeTab = 'docker')
-                              : (editingOpacityId = w.id)
+                        w.type === 'player'
+                          ? openPlayerDetail()
+                          : w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books'
+                            ? (widgetDetail = w.type)
+                            : w.type === 'music'
+                              ? scrollToMusicSettings()
+                              : w.type === 'system-status'
+                                ? (activeTab = 'docker')
+                                : (editingOpacityId = w.id)
                       "
                       :title="
-                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books'
+                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books' || w.type === 'player'
                           ? '打开高级设置'
                           : w.type === 'music' || w.type === 'system-status'
                             ? $t('settings.sections.clickToSettings')
@@ -2873,23 +2877,7 @@ watch(activeTab, (val) => {
                           ></div
                         ></label>
                       </div>
-                      <div v-if="w.type === 'player'" class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">自动</span>
-                        <label
-                          class="relative inline-flex items-center cursor-pointer"
-                          title="自动播放"
-                          ><input
-                            type="checkbox"
-                            v-model="store.appConfig.autoPlayMusic"
-                            @change="store.markDirty()"
-                            class="sr-only peer" />
-                          <div
-                            class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"
-                          ></div
-                        ></label>
-                      </div>
                     </div>
-                  </template>
                 </div>
               </template>
             </div>
@@ -2911,7 +2899,9 @@ watch(activeTab, (val) => {
                           ? '书库'
                           : widgetDetail === 'rss'
                             ? 'RSS 阅读器'
-                            : '搜索框'
+                            : widgetDetail === 'player'
+                              ? '随机音乐'
+                              : '搜索框'
                     }}
                   </h4>
                   <p class="mt-1 text-xs text-gray-400">
@@ -2922,7 +2912,9 @@ watch(activeTab, (val) => {
                           ? '本地目录或 S3 桶、扫描与阅读方式都在这里，图书文件留在你原来的位置。'
                           : widgetDetail === 'rss'
                             ? '订阅源、分类与阅读方式都在这里，改动即时保存。'
-                            : '搜索引擎的顺序、默认项与记忆行为都在这里。'
+                            : widgetDetail === 'player'
+                              ? '音量、自动播放、上传与文件管理都在这里，改动即时保存。'
+                              : '搜索引擎的顺序、默认项与记忆行为都在这里。'
                     }}
                   </p>
                 </div>
@@ -2964,6 +2956,164 @@ watch(activeTab, (val) => {
               <SearchSettings v-else-if="widgetDetail === 'search'" embedded />
               <GallerySettings v-else-if="widgetDetail === 'gallery'" embedded />
               <BooksSettings v-else-if="widgetDetail === 'books'" embedded />
+              <div v-else-if="widgetDetail === 'player'" class="space-y-4">
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-gray-50 px-4 py-3">
+                  <label class="flex items-center gap-2 text-xs font-medium text-gray-600">
+                    {{ $t('settings.sections.musicVolume') }}
+                    <input
+                      v-model.number="musicVolumePercent"
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      class="h-1 w-32 cursor-pointer accent-blue-500"
+                    />
+                    <span class="w-9 tabular-nums text-gray-800">{{ musicVolumePercent }}%</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-xs font-medium text-gray-600" :title="$t('settings.sections.autoPlayTitle')">
+                    {{ $t('settings.sections.autoPlay') }}
+                    <span class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
+                      <div class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                    </span>
+                  </label>
+                  <label class="px-3 py-1.5 text-gray-700 text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline">
+                    <span>{{ $t('settings.sections.uploadMusic') }}</span>
+                    <input type="file" accept="audio/*" class="hidden" multiple @change="uploadMusic" />
+                  </label>
+                  <span
+                    v-if="uploadStatus"
+                    class="text-xs"
+                    :class="(uploadStatus.includes(t('settings.messages.uploadFailed')) || uploadStatus.includes('失败')) ? 'text-red-500' : 'text-green-500'"
+                    >{{ uploadStatus }}</span
+                  >
+                </div>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      @click="fetchMusicFiles"
+                      class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-lg cursor-pointer hover:bg-gray-200 transition-colors flex items-center gap-1 whitespace-nowrap"
+                      :disabled="isMusicListLoading"
+                    >
+                      {{ isMusicListLoading ? $t('settings.sections.refreshing') : $t('settings.sections.refreshList') }}
+                    </button>
+                    <button
+                      type="button"
+                      class="px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg cursor-pointer hover:bg-blue-700 transition-colors disabled:opacity-40"
+                      :disabled="metaBatchRunning || metaBusyFile !== ''"
+                      @click="startMetaBatch"
+                    >
+                      {{ $t('settings.sections.completeAll') }}
+                    </button>
+                    <button
+                      v-if="metaBatchRunning"
+                      type="button"
+                      class="px-3 py-1.5 border border-red-200 text-red-600 text-xs rounded-lg cursor-pointer hover:bg-red-50 transition-colors"
+                      @click="cancelMetaBatch"
+                    >
+                      取消补全
+                    </button>
+                    <span v-if="musicManagerStatus" class="text-xs text-red-500">{{ musicManagerStatus }}</span>
+                    <span v-else class="text-xs text-gray-500">{{ $t('settings.sections.totalFiles', { count: musicFiles.length }) }}</span>
+                  </div>
+                  <div v-if="metaBatchStatus" class="space-y-1 pt-1">
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                      <span class="flex-1 truncate">{{ metaBatchStatusText }}</span>
+                      <button v-if="!metaBatchRunning" type="button" class="text-gray-400 hover:text-gray-600" @click="metaBatchStatus = null">✕</button>
+                    </div>
+                    <div class="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
+                      <div class="h-full bg-blue-500 transition-all" :style="{ width: `${metaBatchProgress}%` }" />
+                    </div>
+                  </div>
+                  <div class="border border-gray-100 rounded-xl bg-gray-50 p-3 max-h-56 overflow-auto">
+                    <div v-if="isMusicListLoading" class="text-xs text-gray-500">{{ $t('settings.extraSections.loadingVersions') }}</div>
+                    <div v-else-if="musicFiles.length === 0" class="text-xs text-gray-500">
+                      {{ $t('settings.sections.noMusicFiles') }}
+                    </div>
+                    <div v-else class="space-y-1">
+                      <div v-for="f in musicFiles" :key="f" class="flex items-center gap-2 text-xs">
+                        <span class="flex-1 truncate text-gray-700" :title="f">{{ f }}</span>
+                        <button
+                          type="button"
+                          class="px-2 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors disabled:opacity-40"
+                          :disabled="metaBusyFile === f"
+                          @click="searchMusicMeta(f)"
+                        >
+                          {{ $t('settings.sections.completeInfo') }}
+                        </button>
+                        <button
+                          type="button"
+                          class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors disabled:opacity-40"
+                          :disabled="metaBusyFile === f"
+                          @click="fetchMusicLyricsFile(f)"
+                        >
+                          {{ $t('settings.sections.completeLyrics') }}
+                        </button>
+                        <button
+                          type="button"
+                          class="px-2 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                          @click="deleteMusicFile(f)"
+                        >
+                          {{ $t('settings.sections.delete') }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    v-if="metaPickerFile"
+                    class="mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/40 dark:bg-blue-950/30"
+                  >
+                    <div class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
+                      <span class="flex-1 truncate" :title="metaPickerFile">补全歌曲信息：{{ metaPickerFile }}</span>
+                      <button type="button" class="rounded-md px-2 py-1 text-gray-500 hover:bg-black/5 dark:text-gray-400" @click="metaPickerFile = ''">✕</button>
+                    </div>
+                    <div v-if="metaPickerLoading" class="mt-2 text-xs text-gray-500">正在搜索 MusicBrainz…</div>
+                    <div v-else-if="metaPickerError" class="mt-2 text-xs text-red-500">{{ metaPickerError }}</div>
+                    <div v-else-if="!metaCandidates.length" class="mt-2 text-xs text-gray-500">
+                      未找到候选，可尝试将文件重命名为「歌手 - 歌名」后重试
+                    </div>
+                    <div v-else class="mt-2 space-y-1">
+                      <button
+                        v-for="cand in metaCandidates"
+                        :key="cand.mbid"
+                        type="button"
+                        class="flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors"
+                        :class="metaSelectedMbid === cand.mbid ? 'border-blue-400 bg-white dark:bg-white/10' : 'border-transparent hover:bg-white/70 dark:hover:bg-white/5'"
+                        @click="metaSelectedMbid = cand.mbid"
+                      >
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate font-semibold text-gray-800 dark:text-gray-100"
+                            >{{ cand.title }} <span class="font-normal text-gray-500">· {{ cand.artist }}</span></span
+                          >
+                          <span class="block truncate text-gray-500 dark:text-gray-400"
+                            >{{ [cand.album, cand.date].filter(Boolean).join(' · ') || '未知专辑' }}
+                            <span v-if="cand.durationSec">· {{ Math.floor(cand.durationSec / 60) }}:{{ String(cand.durationSec % 60).padStart(2, '0') }}</span></span
+                          >
+                        </span>
+                        <span class="shrink-0 tabular-nums text-gray-400">{{ cand.score }}%</span>
+                      </button>
+                      <div class="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                          :disabled="!metaSelectedMbid || metaBusyFile === metaPickerFile"
+                          @click="applyMusicMeta"
+                        >
+                          应用补全
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded-md px-3 py-1.5 text-xs font-semibold text-gray-500 hover:bg-black/5 dark:text-gray-400"
+                          @click="metaPickerFile = ''"
+                        >
+                          取消
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 

@@ -3285,11 +3285,11 @@ onUnmounted(() => {
           :class="isWebPaginationMode ? 'mb-4' : 'mb-4'"
         >
           <div
-            class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 flex-shrink-0 relative z-[60] transition-all duration-500"
+            class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 flex-shrink-0 relative z-[60] transition-all duration-500 pointer-events-none"
             :style="{ order: isHeaderRowLayout && store.appConfig.titleAlign === 'right' ? 2 : 0 }"
           >
             <h1
-              class="font-bold transition-all duration-300 whitespace-nowrap"
+              class="font-bold transition-all duration-300 whitespace-nowrap pointer-events-none"
               :style="{
                 fontSize: store.appConfig.titleSize + 'px',
                 color: store.appConfig.titleColor,
@@ -3299,7 +3299,7 @@ onUnmounted(() => {
               {{ store.appConfig.customTitle }}
             </h1>
             <div
-              class="items-center bg-white/90 backdrop-blur border border-gray-200 shadow-sm rounded-full p-1 gap-1 h-8"
+              class="items-center bg-white/90 backdrop-blur border border-gray-200 shadow-sm rounded-full p-1 gap-1 h-8 pointer-events-auto"
               :class="store.appConfig.hideHeaderOnMobile ? 'hidden xl:flex' : 'flex'"
             >
               <button

@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, nextTick } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch, nextTick } from "vue";
 import { useStorage } from "@vueuse/core";
 import { useMainStore } from "../stores/main";
+import MiniPlayerPanel from "./MiniPlayerPanel.vue";
+import MusicDisc from "./MusicDisc.vue";
+import type { MusicMetaMap } from "../utils/musicMeta";
+
+type PlaybackMode = "sequence" | "random" | "single";
 
 const store = useMainStore();
 const isPlaying = ref(false);
@@ -9,13 +14,16 @@ const audioRef = ref<HTMLAudioElement | null>(null);
 const musicVolume = useStorage<number>("flat-nas-music-volume", 0.7);
 const musicList = ref<string[]>([]);
 const currentSongName = ref("加载中...");
-const titleWrapRef = ref<HTMLElement | null>(null);
-const titleTextRef = ref<HTMLElement | null>(null);
-const marqueeEnabled = ref(false);
-const marqueeDuration = ref("3s");
-const marqueeTo = ref("0px");
+const currentTime = ref(0);
+const duration = ref(0);
+const panelOpen = ref(false);
+// 待播放列表：只存文件名，加载列表时自动剪掉已不存在的条目
+const upNext = useStorage<string[]>("flat-nas-music-upnext", []);
+const playbackMode = useStorage<PlaybackMode>("flat-nas-music-mode", "random");
+const musicMeta = ref<MusicMetaMap>({});
+const lyricsRaw = ref("");
 
-// 🎶 同步全局播放状态
+// 同步全局播放状态
 watch(
   () => store.activeMusicPlayer,
   (val) => {
@@ -26,14 +34,13 @@ watch(
   },
 );
 
-// 📜 播放历史管理
+// 播放历史管理
 const history = ref<string[]>([]);
 const historyIndex = ref(-1);
 
-// 🎶 智能 URL 处理
+// 智能 URL 处理
 const getMusicUrl = (fileName: string) => {
-  if (!fileName || fileName === "加载中..." || fileName === "无音乐")
-    return undefined;
+  if (!fileName || fileName === "加载中..." || fileName === "无音乐") return undefined;
   // Support nested paths by encoding each segment separately
   const url = `/music/${fileName
     .split("/")
@@ -42,13 +49,86 @@ const getMusicUrl = (fileName: string) => {
   return store.getAssetUrl(url);
 };
 
-// 📥 获取列表
+const hasTrack = computed(() => musicList.value.includes(currentSongName.value));
+const baseName = computed(() => currentSongName.value.split("/").pop() || currentSongName.value);
+const displayTitle = computed(() =>
+  hasTrack.value
+    ? baseName.value.replace(/\.(mp3|flac|wav|m4a|ogg|aac|opus|webm)$/i, "")
+    : currentSongName.value,
+);
+const fileExt = computed(() => {
+  if (!hasTrack.value) return "";
+  const m = baseName.value.match(/\.([^.]+)$/);
+  return m ? m[1].toUpperCase() : "";
+});
+const discInitial = computed(() => {
+  if (!hasTrack.value) return "♪";
+  const s = displayTitle.value.trim();
+  return s ? [...s][0] || "♪" : "♪";
+});
+const currentCoverUrl = computed(() => {
+  const u = musicMeta.value[currentSongName.value]?.coverUrl || "";
+  if (u) return u;
+  if (!currentSongName.value) return "";
+  const token = localStorage.getItem("flat-nas-token") || "";
+  return `/api/music-cover?file=${encodeURIComponent(currentSongName.value)}${token ? `&token=${encodeURIComponent(token)}` : "`"}`;
+});
+async function fetchMusicMeta() {
+  try {
+    const token = localStorage.getItem("flat-nas-token") || "";
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch("/api/music/meta-list", { headers });
+    if (!res.ok) return;
+    musicMeta.value = await res.json();
+  } catch {
+    // Completed metadata is an optional enhancement.
+  }
+}
+async function fetchCurrentLyrics() {
+  if (!hasTrack.value) {
+    lyricsRaw.value = "";
+    return;
+  }
+  try {
+    const token = localStorage.getItem("flat-nas-token") || "";
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`/api/music/lyrics?file=${encodeURIComponent(currentSongName.value)}`, { headers });
+    if (!res.ok) {
+      lyricsRaw.value = "";
+      return;
+    }
+    const data = await res.json();
+    lyricsRaw.value = typeof data.text === "string" ? data.text : "";
+  } catch {
+    lyricsRaw.value = "";
+  }
+}
+const ART_PALETTE = ["art--clay", "art--slate", "art--teal", "art--moss", "art--plum", "art--rust"];
+const discArtClass = computed(() => {
+  if (!hasTrack.value) return "art--idle";
+  const name = currentSongName.value;
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return ART_PALETTE[h % ART_PALETTE.length];
+});
+const progress = computed(() =>
+  duration.value > 0 ? Math.min(1, Math.max(0, currentTime.value / duration.value)) : 0,
+);
+
+// 获取列表
 const fetchMusicList = async () => {
   try {
-    const res = await fetch("/api/music-list");
+    const token = localStorage.getItem("flat-nas-token") || "";
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch("/api/music-list", { headers });
     const files = await res.json();
     if (files.length > 0) {
       musicList.value = files;
+      upNext.value = upNext.value.filter((n) => files.includes(n));
+      void fetchMusicMeta();
       // 初始化播放第一首
       const firstSong = files[Math.floor(Math.random() * files.length)];
       currentSongName.value = firstSong;
@@ -77,9 +157,36 @@ const scheduleSwitch = (fn: () => void | Promise<void>) => {
   }, 120);
 };
 
-// ⏭️ 切歌 (下一首)
+// 按文件名播放（面板点选、待播播放、播放全部共用）
+const playName = (name: string) => {
+  if (!name) return;
+  if (history.value[historyIndex.value] !== name) {
+    history.value = history.value.slice(0, historyIndex.value + 1);
+    history.value.push(name);
+    historyIndex.value++;
+  }
+  currentSongName.value = name;
+  scheduleSwitch(async () => {
+    await nextTick();
+    playAudio();
+  });
+};
+
+// 切歌 (下一首)：优先消费待播放列表
 const playNext = () => {
+  if (upNext.value.length) {
+    const name = upNext.value[0];
+    upNext.value = upNext.value.slice(1);
+    if (name) playName(name);
+    return;
+  }
   if (musicList.value.length <= 1) return;
+  if (playbackMode.value === "sequence") {
+    const i = musicList.value.indexOf(currentSongName.value);
+    const next = musicList.value[(i + 1) % musicList.value.length];
+    if (next) playName(next);
+    return;
+  }
 
   scheduleSwitch(async () => {
     if (historyIndex.value < history.value.length - 1) {
@@ -89,8 +196,7 @@ const playNext = () => {
       let nextSong = currentSongName.value;
       while (nextSong === currentSongName.value) {
         nextSong =
-          musicList.value[Math.floor(Math.random() * musicList.value.length)] ||
-          "";
+          musicList.value[Math.floor(Math.random() * musicList.value.length)] || "";
       }
       currentSongName.value = nextSong;
       history.value.push(nextSong);
@@ -102,7 +208,7 @@ const playNext = () => {
   });
 };
 
-// ⏮️ 上一首
+// 上一首
 const playPrev = () => {
   if (historyIndex.value > 0) {
     scheduleSwitch(async () => {
@@ -114,7 +220,7 @@ const playPrev = () => {
   }
 };
 
-// 🔊 播放逻辑封装
+// 播放逻辑封装
 const playAudio = async () => {
   const player = audioRef.value;
   if (!player) return;
@@ -147,7 +253,7 @@ const handleError = (e: Event) => {
   isPlaying.value = false;
 };
 
-// ⏯️ 播放控制
+// 播放控制
 const toggleMusic = async () => {
   const player = audioRef.value;
   if (!player) return;
@@ -156,17 +262,18 @@ const toggleMusic = async () => {
     isPlaying.value = false;
     playRequestId++;
   } else {
-    // if (player.readyState === 0 || player.error) player.load() // playAudio/toggle already handles loading implicitly via play or manual load
+    // 如果是暂停状态直接 play，如果是出错状态可能需要 load
+    let requestId = 0;
     try {
-      // 如果是暂停状态直接 play，如果是出错状态可能需要 load
       if (player.error) player.load();
-      const requestId = ++playRequestId;
+      requestId = ++playRequestId;
       const promise = player.play();
       if (promise !== undefined) await promise;
       if (requestId !== playRequestId) return;
       isPlaying.value = true;
       store.activeMusicPlayer = "mini-player";
     } catch (e) {
+      if (requestId !== playRequestId) return;
       const msg = (e as Error)?.message || "";
       if (
         msg.includes("interrupted by a new load request") ||
@@ -181,28 +288,97 @@ const toggleMusic = async () => {
   }
 };
 
-const setupMarquee = () => {
-  const wrap = titleWrapRef.value;
-  const text = titleTextRef.value;
-  if (!wrap || !text) {
-    marqueeEnabled.value = false;
-    return;
-  }
-  const overflow = text.scrollWidth - wrap.clientWidth;
-  if (overflow > 0 && isPlaying.value) {
-    marqueeEnabled.value = true;
-    const seconds = Math.max(overflow / 50, 2);
-    marqueeDuration.value = seconds + "s";
-    marqueeTo.value = "-" + overflow + "px";
-  } else {
-    marqueeEnabled.value = false;
+// 进度同步（进度环与面板进度条共用）
+const onTimeUpdate = () => {
+  const player = audioRef.value;
+  if (!player) return;
+  currentTime.value = player.currentTime;
+  if (Number.isFinite(player.duration) && player.duration > 0) duration.value = player.duration;
+};
+const onLoadedMetadata = () => {
+  const player = audioRef.value;
+  if (player && Number.isFinite(player.duration) && player.duration > 0) {
+    duration.value = player.duration;
   }
 };
+const onEnded = () => {
+  if (playbackMode.value === "single") {
+    void playAudio();
+    return;
+  }
+  playNext();
+};
+const seekTo = (pct: number) => {
+  const player = audioRef.value;
+  if (!player || duration.value <= 0) return;
+  const t = Math.min(1, Math.max(0, pct)) * duration.value;
+  player.currentTime = t;
+  currentTime.value = t;
+};
+const setVolumeValue = (v: number) => {
+  musicVolume.value = Math.min(1, Math.max(0, v));
+};
+const cycleMode = () => {
+  const order: PlaybackMode[] = ["sequence", "random", "single"];
+  const i = order.indexOf(playbackMode.value);
+  playbackMode.value = order[(i + 1) % order.length];
+};
 
-// 监听歌曲变化和播放状态，更新跑马灯
-watch([currentSongName, isPlaying], async () => {
-  await nextTick();
-  setupMarquee();
+// 待播放列表操作
+const addToUpNext = (i: number) => {
+  const name = musicList.value[i];
+  if (name) upNext.value = [...upNext.value, name];
+};
+const playUpNext = (pos: number) => {
+  const name = upNext.value[pos];
+  if (!name) return;
+  upNext.value = upNext.value.filter((_, p) => p !== pos);
+  playName(name);
+};
+const moveUpNext = (pos: number, dir: number) => {
+  const to = pos + dir;
+  if (to < 0 || to >= upNext.value.length) return;
+  const next = [...upNext.value];
+  const tmp = next[pos];
+  next[pos] = next[to];
+  next[to] = tmp;
+  upNext.value = next;
+};
+const clearUpNext = () => {
+  upNext.value = [];
+};
+const playByIndex = (i: number) => {
+  const name = musicList.value[i];
+  if (name) playName(name);
+};
+const playAll = () => {
+  const first = musicList.value[0];
+  if (first) playName(first);
+};
+const shuffleAll = () => {
+  if (!musicList.value.length) return;
+  let name = currentSongName.value;
+  if (musicList.value.length > 1) {
+    while (name === currentSongName.value) {
+      name = musicList.value[Math.floor(Math.random() * musicList.value.length)] || "";
+    }
+  }
+  playName(name);
+};
+
+// 歌曲切换时重置进度
+watch(currentSongName, () => {
+  currentTime.value = 0;
+  duration.value = 0;
+  void fetchCurrentLyrics();
+});
+
+// 面板打开时刷新补全元数据与当前歌词（设置页可能刚完成一键补全）
+watch(panelOpen, (v) => {
+  if (v) {
+    void fetchMusicMeta();
+    void fetchCurrentLyrics();
+  }
 });
 
 // 监听音量变化
@@ -256,7 +432,6 @@ onMounted(() => {
   // 延迟加载，避免因父组件重渲染导致的快速卸载重挂引发的请求 Abort
   mountTimer = setTimeout(() => {
     fetchMusicList();
-    setTimeout(setupMarquee, 200);
   }, 500);
   if (store.appConfig.autoPlayMusic) attachGestureAutoplay();
 });
@@ -276,124 +451,147 @@ watch(
 </script>
 
 <template>
-  <div
-    class="h-10 w-10 xl:w-[160px] px-0 rounded-full bg-transparent flex items-center gap-2 transition-all group select-none relative left-0 xl:-left-[5px]"
-  >
+  <div class="relative flex select-none items-center">
     <audio
       ref="audioRef"
       preload="none"
       :src="getMusicUrl(currentSongName)"
-      @ended="playNext"
+      @ended="onEnded"
       @error="handleError"
+      @timeupdate="onTimeUpdate"
+      @loadedmetadata="onLoadedMetadata"
     ></audio>
 
-    <button
-      @click="toggleMusic"
-      class="w-10 h-10 flex-shrink-0 rounded-full bg-white/20 flex items-center justify-center hover:bg-white/40 hover:text-white transition-all active:scale-95 text-white backdrop-blur border border-white/20 shadow-sm"
-    >
-      <svg
-        v-if="isPlaying"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        class="w-6 h-6"
-      >
-        <path
-          fill-rule="evenodd"
-          d="M6.75 5.25a.75.75 0 01.75-.75H9a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H7.5a.75.75 0 01-.75-.75V5.25zm7.5 0A.75.75 0 0115 4.5h1.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H15a.75.75 0 01-.75-.75V5.25z"
-          clip-rule="evenodd"
-        />
-      </svg>
-      <svg
-        v-else
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        class="w-6 h-6 pl-0.5"
-      >
-        <path
-          fill-rule="evenodd"
-          d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z"
-          clip-rule="evenodd"
-        />
-      </svg>
-    </button>
-
     <div
-      ref="titleWrapRef"
-      class="flex-1 overflow-hidden text-xs font-medium text-white text-shadow hidden xl:flex flex-col justify-center min-w-0 h-full py-0.5"
-      :title="currentSongName"
+      class="flex items-center gap-2 px-1 py-1 text-white 2xl:gap-2.5"
+      role="group"
+      aria-label="音乐迷你播放器"
     >
-      <span
-        ref="titleTextRef"
-        class=""
-        :style="
-          marqueeEnabled
-            ? {
-                '--marquee-to': marqueeTo,
-                animation: `marqueeX ${marqueeDuration} linear infinite alternate`,
-                display: 'inline-block',
-                whiteSpace: 'nowrap',
-              }
-            : { whiteSpace: 'nowrap' }
-        "
-        >{{ currentSongName.replace(/\.(mp3|flac|wav|m4a)$/i, "") }}</span
+      <button
+        type="button"
+        class="relative shrink-0 rounded-full"
+        aria-label="展开播放面板"
+        title="展开面板"
+        @click="panelOpen = true"
       >
-      <div class="flex items-center w-full pr-0">
+        <MusicDisc
+          class="h-10 w-10 2xl:h-[52px] 2xl:w-[52px]"
+          :initial="discInitial"
+          :art-class="discArtClass"
+          :is-playing="isPlaying && hasTrack"
+          :cover-url="currentCoverUrl || undefined"
+          :progress="hasTrack ? progress : null"
+        />
+      </button>
+
+      <div class="hidden w-[104px] min-w-0 flex-col 2xl:flex">
+        <span class="truncate text-[13px] font-bold leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]" :title="displayTitle">{{
+          displayTitle
+        }}</span>
         <span
-          class="text-[12px] opacity-70 origin-left truncate w-auto mr-auto"
-          >{{ isPlaying ? "正在播放" : "已暂停" }}</span
+          v-if="fileExt"
+          class="truncate text-[11px] leading-tight text-white/70 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
+          >{{ fileExt }}</span
         >
-        <div class="flex items-center gap-0.5 flex-shrink-0 origin-right">
-          <button
-            @click="playPrev"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/20 transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
-            title="上一首"
-            :disabled="historyIndex <= 0"
+      </div>
+
+      <div class="flex items-center gap-0.5">
+        <button
+          type="button"
+          class="hidden h-8 w-8 place-items-center rounded-full text-current/70 transition hover:bg-white/20 disabled:opacity-30 2xl:grid"
+          title="上一首"
+          aria-label="上一首"
+          :disabled="!hasTrack || historyIndex <= 0"
+          @click="playPrev"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M9.195 18.44c1.25.713 2.805-.19 2.805-1.629v-2.81l7.82 4.466c1.25.713 2.805-.19 2.805-1.629V7.162c0-1.44-1.555-2.342-2.805-1.628l-7.82 4.466v-2.81c0-1.44-1.555-2.343-2.805-1.629l-7.108 4.062c-1.26.72-1.26 2.536 0 3.256l7.108 4.061z"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/30 bg-transparent text-white transition hover:bg-white/20 active:scale-95 disabled:opacity-40"
+          aria-label="播放或暂停"
+          title="播放 / 暂停"
+          :disabled="!hasTrack"
+          @click="toggleMusic"
+        >
+          <svg
+            v-if="isPlaying"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="h-6 w-6"
+            aria-hidden="true"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              class="w-4 h-4"
-            >
-              <path
-                d="M9.195 18.44c1.25.713 2.805-.19 2.805-1.629v-2.81l7.82 4.466c1.25.713 2.805-.19 2.805-1.629V7.162c0-1.44-1.555-2.342-2.805-1.628l-7.82 4.466v-2.81c0-1.44-1.555-2.343-2.805-1.629l-7.108 4.062c-1.26.72-1.26 2.536 0 3.256l7.108 4.061z"
-              />
-            </svg>
-          </button>
-          <button
-            @click="playNext"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/20 transition-all"
-            title="下一首"
+            <path
+              fill-rule="evenodd"
+              d="M6.75 5.25a.75.75 0 01.75-.75H9a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H7.5a.75.75 0 01-.75-.75V5.25zm7.5 0A.75.75 0 0115 4.5h1.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H15a.75.75 0 01-.75-.75V5.25z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <svg
+            v-else
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="h-6 w-6 pl-0.5"
+            aria-hidden="true"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              class="w-4 h-4"
-            >
-              <path
-                d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.342 2.805 1.628L12.875 14v2.81c0 1.44 1.555 2.343 2.805 1.629l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.062c-1.25-.713-2.805.19-2.805 1.629V11.5L5.055 7.06z"
-              />
-            </svg>
-          </button>
-        </div>
+            <path
+              fill-rule="evenodd"
+              d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="hidden h-8 w-8 place-items-center rounded-full text-current/70 transition hover:bg-white/20 disabled:opacity-30 2xl:grid"
+          title="下一首"
+          aria-label="下一首"
+          :disabled="!hasTrack"
+          @click="playNext"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.342 2.805 1.628L12.875 14v2.81c0 1.44 1.555 2.343 2.805 1.629l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.062c-1.25-.713-2.805.19-2.805 1.629V11.5L5.055 7.06z"
+            />
+          </svg>
+        </button>
       </div>
     </div>
+
+    <MiniPlayerPanel
+      :open="panelOpen"
+      :tracks="musicList"
+      :current-name="currentSongName"
+      :is-playing="isPlaying"
+      :current-time="currentTime"
+      :duration="duration"
+      :volume="musicVolume"
+      :up-next="upNext"
+      :playback-mode="playbackMode"
+      :art-class="discArtClass"
+      :disc-initial="discInitial"
+      :music-meta="musicMeta"
+      :lyrics-raw="lyricsRaw"
+      @close="panelOpen = false"
+      @toggle="toggleMusic"
+      @prev="playPrev"
+      @next="playNext"
+      @seek="seekTo"
+      @set-volume="setVolumeValue"
+      @play-index="playByIndex"
+      @add-up-next="addToUpNext"
+      @up-play="playUpNext"
+      @up-move="moveUpNext"
+      @up-clear="clearUpNext"
+      @play-all="playAll"
+      @shuffle-all="shuffleAll"
+      @cycle-mode="cycleMode"
+    />
   </div>
 </template>
-
-<style scoped>
-.text-shadow {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-@keyframes marqueeX {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(var(--marquee-to));
-  }
-}
-</style>

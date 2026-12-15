@@ -1130,7 +1130,7 @@ onUnmounted(() => {
           <textarea
             v-if="mode === 'simple'"
             v-model="localData"
-            class="w-full h-full bg-transparent resize-none outline-none text-sm placeholder-gray-600 font-medium p-4 pt-4"
+            class="w-full h-full bg-transparent resize-none outline-none text-sm placeholder-gray-600 font-medium p-4 pt-4 text-gray-800"
             :placeholder="store.isLogged ? '写点什么...' : '请先登录'"
             :readonly="!store.isLogged"
             @focus="handleFocus"

@@ -151,7 +151,7 @@ describe("MiniPlayerPanel redesign", () => {
     const imgs = queueSection(w).findAll("img[data-cover]");
     expect(imgs.length).toBe(2);
     expect(imgs[0].attributes("src")).toContain("example.com/q.jpg");
-    expect(imgs[1].attributes("src")).toContain("/api/music-cover?file=");
+    expect(imgs[1].attributes("src")).toContain("/api/music/cover?file=");
   });
 
   it("shows covers in song rows", async () => {

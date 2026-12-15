@@ -73,8 +73,8 @@ async function load() {
     const res = await galleryApi.sources();
     sources.value = res.sources ?? [];
     tags.value = res.tags ?? [];
-    const sourceId = widgetData.value.sourceId || (res.sources ?? [])[0]?.id;
-    if (!sourceId) {
+    const sourceId = widgetData.value.sourceId || "";
+    if (!(res.sources ?? []).length) {
       items.value = [];
       total.value = 0;
       source.value = null;

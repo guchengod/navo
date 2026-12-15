@@ -150,6 +150,9 @@ export interface AppConfig {
   groupTitleColor: string;
   groupGap?: number;
   autoPlayMusic?: boolean;
+  transferChunkSizeMb?: number;
+  transferMaxConcurrency?: number;
+  transferUploadMountId?: string;
   iconSize?: number;
   showFooterStats?: boolean;
   footerHtml?: string;

@@ -39,6 +39,7 @@ func Load() (Config, error) {
 	if loaded {
 		c := cloneConfig(store)
 		storeMu.RUnlock()
+		applyStorageMounts(&c)
 		return c, nil
 	}
 	storeMu.RUnlock()
@@ -46,7 +47,9 @@ func Load() (Config, error) {
 	storeMu.Lock()
 	defer storeMu.Unlock()
 	if loaded {
-		return cloneConfig(store), nil
+		c := cloneConfig(store)
+		applyStorageMounts(&c)
+		return c, nil
 	}
 	var c Config
 	data, err := os.ReadFile(configPath())
@@ -75,6 +78,7 @@ func Load() (Config, error) {
 	} else {
 		c.Settings = normalizeSettings(c.Settings)
 	}
+	applyStorageMounts(&c)
 	store = c
 	loaded = true
 	return cloneConfig(store), nil

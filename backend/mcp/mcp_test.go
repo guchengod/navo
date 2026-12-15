@@ -41,7 +41,7 @@ func TestMCPInitializeAndToolsList(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &initResponse); err != nil {
 		t.Fatalf("decode initialize: %v", err)
 	}
-	if initResponse.Result.ServerInfo.Name != "flatnas" {
+	if initResponse.Result.ServerInfo.Name != "navo" {
 		t.Fatalf("server name = %q", initResponse.Result.ServerInfo.Name)
 	}
 

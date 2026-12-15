@@ -28,6 +28,8 @@ export interface GalleryItem {
   size: number;
   mtime: string;
   kind: "photo" | "video" | "unsupported";
+  sourceId?: string;
+  sourceName?: string;
   w?: number;
   h?: number;
   thumb?: string;
@@ -105,7 +107,7 @@ export const galleryApi = {
   }) => {
     const q = new URLSearchParams();
     q.set("source", params.source);
-    if (params.tag) q.set("tag", params.tag);
+    if (params.source) q.set("source", params.source);
     if (params.sort) q.set("sort", params.sort);
     if (params.offset) q.set("offset", String(params.offset));
     if (params.limit) q.set("limit", String(params.limit));

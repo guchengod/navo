@@ -5,6 +5,12 @@ import { useDebounceFn } from "@vueuse/core";
 import type { WidgetConfig } from "@/types";
 import { acquireObjectUrl, releaseObjectUrl } from "@/utils/objectUrlRuntime";
 import daoliyuLogo from "@/assets/daoliyu.svg";
+import {
+  buildMusicStreamUrl,
+  musicDisplayName,
+  musicMountIdFromKey,
+  stripMusicMountPrefix,
+} from "@/utils/musicMeta";
 
 interface LyricLine {
   time: number;
@@ -31,6 +37,8 @@ interface Track {
   duration?: number;
   coverUrl?: string; // Derived or direct
   coverId?: string;
+  streamUrl?: string; // Non-builtin storage mount stream (/api/music/file)
+  mountId?: string;
   lyrics?: string;
 }
 
@@ -433,6 +441,9 @@ const normalizeTrack = (t: unknown): Track | null => {
                 ? (obj.songName as string)
                 : null;
 
+  const cleanTitle =
+    title && stripMusicMountPrefix(title) !== title ? musicDisplayName(title) : title;
+
   if (!id || !title) return null;
 
   const albumObj =
@@ -547,7 +558,20 @@ const normalizeTrack = (t: unknown): Track | null => {
         ? obj.lyrics
         : undefined;
 
-  return { id, title, artist, album, duration, coverUrl, coverId, lyrics };
+  const streamUrl =
+    typeof trackObj.streamUrl === "string"
+      ? trackObj.streamUrl
+      : typeof obj.streamUrl === "string"
+        ? obj.streamUrl
+        : undefined;
+  const mountId =
+    typeof trackObj.mountId === "string"
+      ? trackObj.mountId
+      : typeof obj.mountId === "string"
+        ? obj.mountId
+        : undefined;
+
+  return { id, title: cleanTitle, artist, album, duration, coverUrl, coverId, lyrics, streamUrl, mountId };
 };
 
 const authedJson = async (url: string, init?: RequestInit) => {
@@ -573,14 +597,30 @@ const fetchLocalTracks = async (): Promise<Track[]> => {
   const files = await res.json().catch(() => []);
   if (!Array.isArray(files)) return [];
   return files.map((file: unknown) => {
+    if (file && typeof file === "object") {
+      const e = file as { path?: unknown; mountId?: string; streamUrl?: string; builtin?: boolean };
+      const p = String(e.path || "");
+      return {
+        id: e.builtin || !e.mountId ? p : `${e.mountId}:${p}`,
+        title: musicDisplayName(p),
+        artist: "Unknown Artist",
+        album: "Unknown Album",
+        duration: 0,
+        coverUrl: undefined,
+        streamUrl: e.streamUrl,
+        mountId: e.mountId,
+      };
+    }
     const path = String(file);
     return {
       id: path,
-      title: path.split("/").pop() || path,
+      title: musicDisplayName(path),
       artist: "Unknown Artist",
       album: "Unknown Album",
       duration: 0,
       coverUrl: undefined,
+      streamUrl: buildMusicStreamUrl(path),
+      mountId: musicMountIdFromKey(path),
     };
   });
 };
@@ -855,7 +895,7 @@ const fetchTracks = async () => {
       try {
         tracks.value = await fetchLocalTracks();
       } catch (e) {
-        console.error("FlatNas music-list fallback failed", e);
+        console.error("Navo music-list fallback failed", e);
       }
     }
 
@@ -1245,15 +1285,18 @@ const playTrack = async (
         .join("/");
     };
 
-    // If we are using the default API (FlatNas) and the ID looks like a file path
+    // If we are using the default API (Navo) and the ID looks like a file path
     const isDefaultApi =
       API_BASE.value === "/api" || API_BASE.value === "/api/";
     // Simple check if it looks like a file (has extension)
     const isFile = /\.[a-zA-Z0-9]{2,4}$/.test(track.id);
 
-    if (isDefaultApi && isFile) {
-      // Use the static /music endpoint which is much faster
-      url = `/music/${encodePath(track.id)}`;
+    if (isDefaultApi && track.streamUrl) {
+      url = track.streamUrl;
+    } else if (isDefaultApi && isFile) {
+      // Mount-qualified ids (persisted tracks can lose streamUrl) must go
+      // through the mount stream endpoint, not the builtin-only static route.
+      url = buildMusicStreamUrl(track.id, track.mountId) ?? `/music/${encodePath(track.id)}`;
     } else {
       // Fallback to API stream for external services (e.g. Navidrome/Subsonic)
       // Note: This requires the backend to support /stream with token

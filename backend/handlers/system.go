@@ -9,7 +9,6 @@ import (
 	"log"
 	stdnet "net"
 	"net/http"
-	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -845,45 +844,11 @@ func Ping(c *gin.Context) {
 	})
 }
 
-// GetMusicList returns list of music files
+// GetMusicList returns the merged music library across storage mounts.
+// Builtin-mount tracks keep legacy relative paths; other mounts carry
+// mountId + streamUrl. See getMusicListMerged in music_mounts.go.
 func GetMusicList(c *gin.Context) {
-	username := c.GetString("username")
-	var files []string
-	assetMetaMu.Lock()
-	store, metaErr := loadAssetMetaStoreUnlocked()
-	if metaErr != nil {
-		assetMetaMu.Unlock()
-		c.JSON(http.StatusInternalServerError, []string{})
-		return
-	}
-	err := filepath.Walk(config.MusicDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		if !info.IsDir() {
-			if isSupportedMusicFile(path) {
-				rel, _ := filepath.Rel(config.MusicDir, path)
-				// Convert windows path separator to forward slash for web url
-				rel = normalizeAssetKey(rel)
-				if _, ok := store.Music[rel]; !ok {
-					store.Music[rel] = assetMetaEntry{Owner: nil}
-				}
-				if canAccessOwnedAsset(store.Music[rel].Owner, username) {
-					files = append(files, rel)
-				}
-			}
-		}
-		return nil
-	})
-	saveErr := saveAssetMetaStoreUnlocked(store)
-	assetMetaMu.Unlock()
-
-	if err != nil || saveErr != nil {
-		c.JSON(http.StatusInternalServerError, []string{})
-		return
-	}
-
-	c.JSON(http.StatusOK, files)
+	getMusicListMerged(c)
 }
 
 // RTT handles simple round-trip time check

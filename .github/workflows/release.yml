@@ -54,8 +54,8 @@ jobs:
             fi
             # 按平台 digest 拉取与保存，避免多架构 manifest 缺层导致的 NotFound
             docker pull --platform linux/${ARCH} ${DOCKER_IMAGE}@${DIGEST} || continue
-            docker save -o docker_images/flatnas-${ARCH}.tar ${DOCKER_IMAGE}@${DIGEST} || continue
-            gzip -f docker_images/flatnas-${ARCH}.tar || continue
+            docker save -o docker_images/navo-${ARCH}.tar ${DOCKER_IMAGE}@${DIGEST} || continue
+            gzip -f docker_images/navo-${ARCH}.tar || continue
           done
           echo "Docker images exported:"
           ls -lh docker_images || true
@@ -70,8 +70,8 @@ jobs:
       - name: Build Backend
         run: |
           cd backend
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o flatnas-server-amd64 .
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o flatnas-server-arm64 .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o navo-server-amd64 .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o navo-server-arm64 .
 
       # 2. Build Frontend (Vue)
       - name: Set up Node.js
@@ -94,14 +94,14 @@ jobs:
           mkdir -p release_pack_arm64/server
           
           # AMD64 版本
-          cp backend/flatnas-server-amd64 release_pack_amd64/flatnas-server
+          cp backend/navo-server-amd64 release_pack_amd64/navo-server
           cp -r server/* release_pack_amd64/server/
           mkdir -p release_pack_amd64/server/public
           cp -r frontend/dist/* release_pack_amd64/server/public/
           cp deploy_debian.sh release_pack_amd64/
           
           # ARM64 版本
-          cp backend/flatnas-server-arm64 release_pack_arm64/flatnas-server
+          cp backend/navo-server-arm64 release_pack_arm64/navo-server
           cp -r server/* release_pack_arm64/server/
           mkdir -p release_pack_arm64/server/public
           cp -r frontend/dist/* release_pack_arm64/server/public/
@@ -111,9 +111,9 @@ jobs:
       - name: Create ZIP Archives
         run: |
           cd release_pack_amd64
-          zip -r ../flatnas-amd64.zip ./*
+          zip -r ../navo-amd64.zip ./*
           cd ../release_pack_arm64
-          zip -r ../flatnas-arm64.zip ./*
+          zip -r ../navo-arm64.zip ./*
 
       # 5. Upload to Release (增加了手动触发时的默认 Tag 兼容)
       - name: Upload Release Assets
@@ -123,8 +123,8 @@ jobs:
           name: ${{ github.ref_type == 'tag' && github.ref_name || 'Manual Build' }}
           generate_release_notes: true
           files: |
-            flatnas-amd64.zip
-            flatnas-arm64.zip
+            navo-amd64.zip
+            navo-arm64.zip
             deploy_debian.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

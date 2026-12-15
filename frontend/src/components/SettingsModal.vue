@@ -6,6 +6,7 @@ import { useMainStore } from "../stores/main";
 import { useI18nStore, type SupportedLocale } from "@/stores/i18n";
 import type { WidgetConfig, NavGroup, NavItem } from "@/types";
 import type { MusicMetaCandidate } from "@/utils/musicMeta";
+import { musicDisplayName } from "@/utils/musicMeta";
 import IconUploader from "./IconUploader.vue";
 import WallpaperLibrary from "./WallpaperLibrary.vue";
 import PasswordConfirmModal from "./PasswordConfirmModal.vue";
@@ -16,6 +17,10 @@ import RssSettings from "./RssSettings.vue";
 import SearchSettings from "./SearchSettings.vue";
 import GallerySettings from "./GallerySettings.vue";
 import BooksSettings from "./BooksSettings.vue";
+import FileTransferSettings from "./FileTransferSettings.vue";
+import { storageApi, type StorageMountView } from "@/utils/storageApi";
+import StorageSettings from "./settings/StorageSettings.vue";
+import MusicMountsSettings from "./settings/MusicMountsSettings.vue";
 import ScriptManager from "./ScriptManager.vue";
 import McpSettingsPanel from "./settings/McpSettingsPanel.vue";
 import OverlayMotion from "@/components/base/OverlayMotion.vue";
@@ -732,8 +737,23 @@ const uploadStatus = ref("");
 const isMusicListLoading = ref(false);
 const musicFiles = ref<string[]>([]);
 const musicManagerStatus = ref("");
+const musicUploadMounts = ref<StorageMountView[]>([]);
+const musicUploadMountId = ref("");
 
+const loadMusicUploadMounts = async () => {
+  try {
+    const m = await storageApi.mounts("music");
+    const writable = (m.mounts ?? []).filter((x) => x.writeable);
+    musicUploadMounts.value = writable;
+    if (!writable.some((x) => x.id === musicUploadMountId.value)) {
+      musicUploadMountId.value = writable.find((x) => x.isDefault)?.id || writable[0]?.id || "";
+    }
+  } catch {
+    // best effort; upload falls back to the backend default mount
+  }
+};
 const fetchMusicFiles = async () => {
+  void loadMusicUploadMounts();
   isMusicListLoading.value = true;
   musicManagerStatus.value = "";
   try {
@@ -743,7 +763,16 @@ const fetchMusicFiles = async () => {
     const res = await fetch("/api/music-list", { headers });
     if (!res.ok) throw new Error(String(res.status));
     const list = (await res.json()) as unknown;
-    musicFiles.value = Array.isArray(list) ? list.map((x) => String(x)) : [];
+    musicFiles.value = Array.isArray(list)
+      ? list.map((x) => {
+          if (x && typeof x === "object") {
+            const e = x as { path?: unknown; mountId?: string; builtin?: boolean };
+            const p = String(e.path || "");
+            return e.builtin || !e.mountId ? p : `${e.mountId}:${p}`;
+          }
+          return String(x);
+        }).filter(Boolean)
+      : [];
   } catch {
     musicFiles.value = [];
     musicManagerStatus.value = t('settings.messages.fetchFailed');
@@ -761,10 +790,13 @@ const deleteMusicFile = async (filePath: string) => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
+    const colon = filePath.indexOf(":");
+    const mountId = colon > 8 ? filePath.slice(0, colon) : "";
+    const relPath = mountId ? filePath.slice(colon + 1) : filePath;
     const res = await fetch("/api/music", {
       method: "DELETE",
       headers,
-      body: JSON.stringify({ path: filePath }),
+      body: JSON.stringify(mountId ? { path: relPath, mountId } : { path: filePath }),
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
@@ -948,6 +980,7 @@ const uploadMusic = async (event: Event) => {
       formData.append("files", file);
     }
   }
+  if (musicUploadMountId.value) formData.append("mountId", musicUploadMountId.value);
 
   uploadStatus.value = `${t('settings.messages.uploading')} ${files.length} ${t('settings.messages.files')}`;
   try {
@@ -1217,43 +1250,6 @@ const findNavItemByIdInStore = (id: string): NavItem | null => {
   return null;
 };
 
-// 文件传输：缩略图管理
-const isRegeneratingThumbs = ref(false);
-const thumbRegenerationStats = ref<{ processed: number; generated: number; errors: string[] } | null>(null);
-
-const regenerateAllThumbs = async () => {
-  if (!confirm(t('settings.messages.confirmRegenerateThumbs'))) return;
-  
-  isRegeneratingThumbs.value = true;
-  thumbRegenerationStats.value = null;
-  
-  try {
-    const token = localStorage.getItem("flat-nas-token");
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    
-    const response = await fetch("/api/transfer/regenerate-thumbs", {
-      method: "POST",
-      headers,
-    });
-    
-    if (response.ok) {
-      const stats = await response.json();
-      thumbRegenerationStats.value = {
-        processed: stats.processed || 0,
-        generated: stats.generated || 0,
-        errors: stats.errors || [],
-      };
-    } else {
-      alert(t('settings.messages.thumbRegenFailed'));
-    }
-  } catch (err) {
-    console.error("Failed to regenerate thumbnails:", err);
-    alert(t('settings.messages.thumbRegenFailed'));
-  } finally {
-    isRegeneratingThumbs.value = false;
-  }
-};
 
 const fetchVersions = async () => {
   try {
@@ -1347,40 +1343,6 @@ const getWebhookUrl = () => {
   return toApiUrl("/api/webhook/lucky/stun");
 };
 
-const browserHelperHandshakeLink = computed(() => {
-  if (typeof window === "undefined") return "";
-  const token = localStorage.getItem("flat-nas-token") || "";
-  if (!token) return "";
-
-  const origin = window.location.origin;
-  const url = new URL(`${origin}/`);
-  const params = new URLSearchParams();
-  params.set("flatnas-helper-handshake", "1");
-  params.set("origin", origin);
-  params.set("token", token);
-  params.set("source", "open-center");
-  url.hash = params.toString();
-  return url.toString();
-});
-
-const copyBrowserHelperHandshakeLink = async () => {
-  const link = browserHelperHandshakeLink.value;
-  if (!link) {
-    alert(t('settings.messages.loginFirst'));
-    return;
-  }
-  await navigator.clipboard.writeText(link);
-  alert(t('settings.messages.copiedHandshake'));
-};
-
-const openBrowserHelperHandshakeLink = () => {
-  const link = browserHelperHandshakeLink.value;
-  if (!link) {
-    alert(t('settings.messages.loginFirst'));
-    return;
-  }
-  window.open(link, "_blank", "noopener,noreferrer");
-};
 
 const copyWebhookUrl = () => {
   navigator.clipboard.writeText(getWebhookUrl()).then(() => {
@@ -2147,6 +2109,17 @@ watch(activeTab, (val) => {
           >
             {{ $t('settings.tabs.widgets') }}
           </button>
+          <button
+            @click="activeTab = 'storage'"
+            :class="
+              activeTab === 'storage'
+                ? 'selected-outline text-gray-900'
+                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+            "
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
+          >
+            存储中心
+          </button>
 
           <button
             @click="activeTab = 'universal-window'"
@@ -2158,17 +2131,6 @@ watch(activeTab, (val) => {
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.universalWindow') }}
-          </button>
-          <button
-            @click="activeTab = 'docker'"
-            :class="
-              activeTab === 'docker'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
-"
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-1.5 rounded-lg text-sm transition-colors"
-          >
-            {{ $t('settings.tabs.docker') }}
           </button>
           <button
             @click="activeTab = 'account'"
@@ -2739,18 +2701,16 @@ watch(activeTab, (val) => {
                       @click="
                         w.type === 'player'
                           ? openPlayerDetail()
-                          : w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books'
-                            ? (widgetDetail = w.type)
-                            : w.type === 'music'
-                              ? scrollToMusicSettings()
-                              : w.type === 'system-status'
-                                ? (activeTab = 'docker')
+                            : w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books' || w.type === 'file-transfer' || w.type === 'docker' || w.type === 'system-status'
+                              ? (widgetDetail = w.type)
+                              : w.type === 'music'
+                                ? scrollToMusicSettings()
                                 : (editingOpacityId = w.id)
                       "
                       :title="
-                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books' || w.type === 'player'
+                        w.type === 'rss' || w.type === 'search' || w.type === 'gallery' || w.type === 'books' || w.type === 'player' || w.type === 'file-transfer' || w.type === 'docker' || w.type === 'system-status'
                           ? '打开高级设置'
-                          : w.type === 'music' || w.type === 'system-status'
+                          : w.type === 'music'
                             ? $t('settings.sections.clickToSettings')
                             : $t('settings.sections.clickToStyle')
                       "
@@ -2901,7 +2861,11 @@ watch(activeTab, (val) => {
                             ? 'RSS 阅读器'
                             : widgetDetail === 'player'
                               ? '随机音乐'
-                              : '搜索框'
+                              : widgetDetail === 'docker' || widgetDetail === 'system-status'
+                                ? 'Docker 管理'
+                                : widgetDetail === 'file-transfer'
+                                  ? '文件传输助手'
+                                : '搜索框'
                     }}
                   </h4>
                   <p class="mt-1 text-xs text-gray-400">
@@ -2914,7 +2878,11 @@ watch(activeTab, (val) => {
                             ? '订阅源、分类与阅读方式都在这里，改动即时保存。'
                             : widgetDetail === 'player'
                               ? '音量、自动播放、上传与文件管理都在这里，改动即时保存。'
-                              : '搜索引擎的顺序、默认项与记忆行为都在这里。'
+                              : widgetDetail === 'docker' || widgetDetail === 'system-status'
+                                ? '服务连接、组件显示与升级策略都在这里，改动即时保存。'
+                                : widgetDetail === 'file-transfer'
+                                  ? '本地目录或 S3 数据源、上传目标与文件列表都在这里，多个来源会聚合显示。'
+                                : '搜索引擎的顺序、默认项与记忆行为都在这里。'
                     }}
                   </p>
                 </div>
@@ -2956,7 +2924,12 @@ watch(activeTab, (val) => {
               <SearchSettings v-else-if="widgetDetail === 'search'" embedded />
               <GallerySettings v-else-if="widgetDetail === 'gallery'" embedded />
               <BooksSettings v-else-if="widgetDetail === 'books'" embedded />
+              <div v-else-if="widgetDetail === 'file-transfer'" class="space-y-4">
+                <MusicMountsSettings component="transfer" title="文件传输数据源" hint="挂载本地目录或 S3 后，文件传输助手的上传与列表会使用这些数据源，多个来源会聚合显示；连接在存储中心统一维护。" empty-text="还没有文件传输数据源。先到存储中心建一条连接，再在这里添加。" target-label="默认上传目标" />
+                <FileTransferSettings embedded />
+              </div>
               <div v-else-if="widgetDetail === 'player'" class="space-y-4">
+                <MusicMountsSettings />
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-gray-50 px-4 py-3">
                   <label class="flex items-center gap-2 text-xs font-medium text-gray-600">
                     {{ $t('settings.sections.musicVolume') }}
@@ -2976,6 +2949,12 @@ watch(activeTab, (val) => {
                       <input type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
                       <div class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
                     </span>
+                  </label>
+                  <label v-if="musicUploadMounts.length" class="flex items-center gap-2 text-xs font-medium text-gray-600">
+                    上传到
+                    <select v-model="musicUploadMountId" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700">
+                      <option v-for="m in musicUploadMounts" :key="m.id" :value="m.id">{{ m.name }}{{ m.isDefault ? "（默认）" : "" }}</option>
+                    </select>
                   </label>
                   <label class="px-3 py-1.5 text-gray-700 text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline">
                     <span>{{ $t('settings.sections.uploadMusic') }}</span>
@@ -3033,7 +3012,7 @@ watch(activeTab, (val) => {
                     </div>
                     <div v-else class="space-y-1">
                       <div v-for="f in musicFiles" :key="f" class="flex items-center gap-2 text-xs">
-                        <span class="flex-1 truncate text-gray-700" :title="f">{{ f }}</span>
+                        <span class="flex-1 truncate text-gray-700" :title="f">{{ musicDisplayName(f) }}</span>
                         <button
                           type="button"
                           class="px-2 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors disabled:opacity-40"
@@ -3065,7 +3044,7 @@ watch(activeTab, (val) => {
                     class="mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/40 dark:bg-blue-950/30"
                   >
                     <div class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
-                      <span class="flex-1 truncate" :title="metaPickerFile">补全歌曲信息：{{ metaPickerFile }}</span>
+                      <span class="flex-1 truncate" :title="metaPickerFile">补全歌曲信息：{{ musicDisplayName(metaPickerFile) }}</span>
                       <button type="button" class="rounded-md px-2 py-1 text-gray-500 hover:bg-black/5 dark:text-gray-400" @click="metaPickerFile = ''">✕</button>
                     </div>
                     <div v-if="metaPickerLoading" class="mt-2 text-xs text-gray-500">正在搜索 MusicBrainz…</div>
@@ -3117,7 +3096,10 @@ watch(activeTab, (val) => {
             </div>
           </div>
 
-          <div v-if="activeTab === 'docker'" class="docker-settings">
+          <div v-if="activeTab === 'storage'">
+            <StorageSettings @goto-component="(c: string) => { activeTab = 'widgets'; widgetDetail = c === 'music' ? 'player' : c === 'transfer' ? 'file-transfer' : c; }" />
+          </div>
+          <div v-if="activeTab === 'widgets' && (widgetDetail === 'docker' || widgetDetail === 'system-status')" class="docker-settings">
             <header class="ds-head">
               <div>
                 <h3>Docker 管理</h3>
@@ -3573,8 +3555,8 @@ watch(activeTab, (val) => {
                   </div>
                   <p class="text-[10px] text-gray-500 mt-1">
                     点击<a
-                      href="/flatnas-helper.zip"
-                      download="flatnas-helper.zip"
+                      href="/navo-helper.zip"
+                      download="navo-helper.zip"
                       target="_blank"
                       class="text-blue-500 underline mx-1"
                       >{{ $t('settings.extraSections.downloadBrowserPlugin') }}</a
@@ -4011,56 +3993,6 @@ watch(activeTab, (val) => {
               </h4>
             </div>
 
-            <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 mb-6 space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <h4 class="text-base font-bold text-gray-900">{{ $t('settings.extraSections.browserHelperComms') }}</h4>
-                  <p class="text-xs text-gray-500 mt-1">
-                    {{ $t('settings.extraSections.browserHelperDesc') }}
-                  </p>
-                </div>
-              </div>
-
-              <template v-if="browserHelperHandshakeLink">
-                <a
-                  :href="browserHelperHandshakeLink"
-                  :data-flatnas-helper-link="browserHelperHandshakeLink"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="block w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-[11px] text-blue-600 break-all hover:border-blue-300 transition-colors"
-                >
-                  {{ browserHelperHandshakeLink }}
-                </a>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    @click="copyBrowserHelperHandshakeLink"
-                    class="px-3 py-1.5 bg-gray-900 hover:bg-black text-white text-xs rounded-lg transition-colors"
-                  >
-                    复制握手链接
-                  </button>
-                  <button
-                    @click="openBrowserHelperHandshakeLink"
-                    class="px-3 py-1.5 bg-white border border-gray-200 hover:border-gray-300 text-gray-700 text-xs rounded-lg transition-colors"
-                  >
-                    打开握手页
-                  </button>
-                  <a
-                    href="https://qdnas.icu/c/8/g/14"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-lg transition-colors inline-block"
-                  >
-                    下载浏览器助手
-                  </a>
-                </div>
-                <p class="text-[11px] text-gray-500">
-                  {{ $t('settings.extraSections.helperNotDetected') }}
-                </p>
-              </template>
-              <p v-else class="text-[11px] text-amber-600">
-                {{ $t('settings.extraSections.noLoginToken') }}
-              </p>
-            </div>
 
 
             <!-- Music Widget Settings -->
@@ -4904,169 +4836,13 @@ document.querySelector('.card-item').addEventListener('click', () => {
             </div>
           </div>
           <div v-if="activeTab === 'about'" class="min-h-full flex flex-col p-8 -mt-4">
-            <div class="bg-white/60 border border-gray-100 rounded-xl p-4">
-              <h5 class="text-sm font-bold text-gray-900 mb-2">{{ $t('settings.about.thanks') }}</h5>
-              <div class="text-xs text-gray-600 leading-relaxed">
-                <div class="text-sm">
-                  <span class="font-medium text-gray-800">{{ $t('settings.about.feeders') }}：</span>
-                  <span class="font-bold text-base text-gray-900">你应爱</span>；小浣熊；*俊；*牛社区主理人；*a；*甜蜜主理人；*坤；T*t;*O；*陈等
-                </div>
-                <div class="mt-2">
-                  <span class="font-medium text-gray-800">{{ $t('settings.about.specialThanks') }}：</span>
-                  Excel;徐大大;时也,命也;大星;友人A;汪仔饭;Assassin;多度;Wheezer;苍蝇炖粉条等
-                </div>
-              </div>
-            </div>
-            <div
-              class="mt-4 bg-white/60 border border-gray-100 rounded-xl p-4 flex flex-row items-center justify-center gap-6"
-            >
-              <div
-                class="text-lg font-bold text-gray-700"
-                style="writing-mode: vertical-rl; text-orientation: mixed"
-              >
-                {{ $t('settings.about.feedAuthor') }}
-              </div>
-              <div class="flex flex-row flex-wrap items-start justify-center gap-6">
-                <div class="flex flex-col items-center gap-2">
-                  <img
-                    src="/public/alipay.jpg"
-                    class="w-36 h-36 rounded-lg shadow-sm border border-gray-100 object-contain transition-all"
-                    alt="Alipay"
-                  />
-                  <span class="text-sm text-gray-500">{{ $t('settings.about.alipay') }}</span>
-                </div>
-                <div class="flex flex-col items-center gap-2">
-                  <img
-                    src="/public/wechat.jpg"
-                    class="w-36 h-36 rounded-lg shadow-sm border border-gray-100 object-contain transition-all"
-                    alt="WeChat"
-                  />
-                  <span class="text-sm text-gray-500">{{ $t('settings.about.wechat') }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-4">
-              <div class="bg-white/60 border border-gray-100 rounded-xl p-4">
-                <div class="flex items-center justify-between gap-4">
-                  <div class="flex items-baseline gap-2">
-                    <span class="text-xs text-gray-500">{{ $t('settings.about.qqGroup') }}</span>
-                    <span class="text-lg text-gray-700 font-mono">613835409</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-lg text-gray-400 font-mono">v{{ store.currentVersion }}</span>
-                  </div>
-                </div>
-
-                <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-                  <div class="text-xs text-gray-500">
-                    {{ $t('settings.about.officialSite') }}：
-                    <a
-                      href="https://flatnas.top/"
-                      target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
-                    >
-                      https://flatnas.top/
-                    </a>
-                  </div>
-                  <div class="text-xs text-gray-500">
-                    {{ $t('settings.about.wiki') }}：
-                    <a
-                      href="http://qdnas.icu/"
-                      target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
-                    >
-                      http://qdnas.icu/
-                    </a>
-                  </div>
-                  <div class="text-xs text-gray-500">
-                    {{ $t('settings.about.iconLibrary') }}：
-                    <a
-                      href="https://nasicon.top/"
-                      target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
-                    >
-                      https://nasicon.top/
-                    </a>
-                  </div>
-                  <div class="text-xs text-gray-500">
-                    {{ $t('settings.about.iconLibrary2') }}：
-                    <a
-                      href="https://2.nasicon.top/"
-                      target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
-                    >
-                      https://2.nasicon.top/
-                    </a>
-                  </div>
-                  <div class="text-xs text-gray-500">
-                    {{ $t('settings.about.iconLibrary3') }}：
-                    <a
-                      href="https://4.nasicon.top/"
-                      target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
-                    >
-                      https://4.nasicon.top/
-                    </a>
-                  </div>
-                </div>
-
-                <div class="mt-4 flex items-center justify-end gap-6">
-                  <a
-                    href="https://github.com/Garry-QD/FlatNas"
-                    target="_blank"
-                    class="text-gray-700 hover:text-gray-900 hover:opacity-80 transition-opacity"
-                    title="GitHub"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      class="w-6 h-6"
-                    >
-                      <path
-                        d="M12 .296c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.332-1.754-1.332-1.754-1.09-.744.084-.729.084-.729 1.205.084 1.84 1.236 1.84 1.236 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.604-2.665-.305-5.467-1.335-5.467-5.932 0-1.31.465-2.38 1.235-3.22-.135-.304-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.52 11.52 0 013.003-.405c1.02.006 2.045.138 3.003.405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.872.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.922.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.296c0-6.627-5.373-12-12-12"
-                      />
-                    </svg>
-                  </a>
-                  <a
-                    href="https://gitee.com/gjx0808/FlatNas"
-                    target="_blank"
-                    class="text-gray-700 hover:text-gray-900 hover:opacity-80 transition-opacity"
-                    title="Gitee"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      class="w-6 h-6"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M11.984 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.811 17.914l-.943-.896c-.342-.325-.92-.332-1.19-.026l-2.72 3.067a.772.772 0 0 1-1.05.09l-6.55-5.314a.775.775 0 0 1 .1-1.267l6.894-4.003a.775.775 0 0 1  1.03.22l2.214 3.285a.775.775 0 0 0 1.19.12l1.024-.967a.775.775 0 0 0 .08-1.02l-3.65-5.504a.775.775 0 0 0-1.17-.14l-8.78 7.32a.775.775 0 0 0-.15 1.08l7.87 6.38a.775.775 0 0 0 1.05-.09l3.58-4.034a.775.775 0 0 0 .02-1.08z"
-                      />
-                    </svg>
-                  </a>
-                  <a
-                    href="https://hub.docker.com/r/qdnas/flatnas"
-                    target="_blank"
-                    class="text-blue-600 hover:text-blue-700 hover:opacity-80 transition-opacity"
-                    title="Docker"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      class="w-6 h-6"
-                    >
-                      <path
-                        d="M13.84 10.74H16v2.14h-2.16v-2.14zm-2.38 0h2.16v2.14h-2.16v-2.14zm-2.38 0h2.16v2.14H9.08v-2.14zm-2.38 0h2.16v2.14H6.7v-2.14zm2.38-2.32h2.16v2.14H9.08V8.42zm2.38 0h2.16v2.14h-2.16V8.42zm-2.38-2.32h2.16v2.14H9.08V6.1zM22.45 11.09c-.2-.14-.66-.28-1.2-.2a3.22 3.22 0 00-1.52.72 4.86 4.86 0 00-.98-1.6l-.22-.2-.2.22a4.42 4.42 0 00-.9 1.46 8.92 8.92 0 00-.56 2.1H1.53a.25.25 0 00-.24.28 8.47 8.47 0 001.14 3.24c1.22 1.86 3.22 2.8 5.98 2.8 5.98 0 10.4-2.76 12.16-7.56.66.04 2.08-.02 2.42-1.3.02-.06.18-.72-.54-1.06z"
-                      />
-                    </svg>
-                  </a>
-                </div>
-              </div>
+            <div class="bg-white/60 border border-gray-100 rounded-xl p-6">
+              <h5 class="text-sm font-bold text-gray-900 mb-2">关于 Navo</h5>
+              <p class="text-sm leading-relaxed text-gray-600">Navo 是个人导航与 NAS 仪表盘，聚合书签、搜索、图库、音乐、书库与文件传输等组件。</p>
+              <p class="mt-4 text-sm text-gray-600">
+                GitHub：
+                <a href="https://github.com/guchengod/navo" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">https://github.com/guchengod/navo</a>
+              </p>
             </div>
           </div>
 

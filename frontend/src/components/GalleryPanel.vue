@@ -33,7 +33,12 @@ interface UploadTask {
   error?: string;
 }
 
-const sourceId = ref(props.initialSource || props.sources[0]?.id || "");
+const sourceId = ref(props.initialSource || "");
+const uploadSourceId = ref(
+  props.sources.find((s) => s.id === props.initialSource && s.writeable)?.id ||
+    props.sources.find((s) => s.writeable)?.id ||
+    "",
+);
 const tagId = ref(props.initialTag || "");
 const sort = ref(props.initialSort || "mtime-desc");
 const filter = ref<Filter>("all");
@@ -55,7 +60,7 @@ const previousFocus = typeof document !== "undefined" ? (document.activeElement 
 const currentSource = computed(() => props.sources.find((s) => s.id === sourceId.value) || null);
 const pathLabel = computed(() => {
   const s = currentSource.value;
-  if (!s) return "未选择数据源";
+  if (!s) return sourceId.value ? "未选择数据源" : "全部数据源";
   if (s.type === "s3") return `${s.bucket || ""} / ${s.prefix || ""}`;
   return s.root || "";
 });
@@ -69,7 +74,7 @@ const counts = computed(() => ({
   video: items.value.filter((i) => i.kind === "video").length,
   unsupported: items.value.filter((i) => i.kind === "unsupported").length,
 }));
-const canUpload = computed(() => !!currentSource.value?.writeable);
+const canUpload = computed(() => props.sources.some((s) => s.id === uploadSourceId.value && s.writeable));
 const filters: { key: Filter; label: string }[] = [
   { key: "all", label: "全部" },
   { key: "photo", label: "照片" },
@@ -212,7 +217,6 @@ const groups = computed<{ label: string; rows: Cell[][] }[]>(() => {
 });
 
 async function load(reset = true) {
-  if (!sourceId.value) return;
   loading.value = true;
   error.value = "";
   needLogin.value = false;
@@ -271,7 +275,7 @@ async function onFiles(list: FileList | null) {
     if (task.status !== "wait") continue;
     task.status = "uploading";
     try {
-      await uploadGalleryFile(task.file, sourceId.value, "", (pct) => {
+      await uploadGalleryFile(task.file, uploadSourceId.value, "", (pct) => {
         task.pct = pct;
       });
       task.status = "done";
@@ -336,11 +340,20 @@ onBeforeUnmount(() => {
             <option value="mtime-asc">最早在前</option>
             <option value="name">文件名</option>
           </select>
+          <select
+            v-if="sources.filter((s) => s.writeable).length"
+            v-model="uploadSourceId"
+            class="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700"
+            aria-label="上传目标数据源"
+            title="上传目标数据源"
+          >
+            <option v-for="s in sources.filter((x) => x.writeable)" :key="s.id" :value="s.id">{{ s.name }}</option>
+          </select>
           <button
             type="button"
             class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
             :disabled="!canUpload"
-            :title="canUpload ? '上传图片' : '这个数据源是只读的'"
+            :title="canUpload ? '上传图片' : '没有可写的数据源'"
             @click="fileInput?.click()"
           >
             上传
@@ -386,6 +399,15 @@ onBeforeUnmount(() => {
           @click="selectTag(tag.id)"
         >
           {{ tag.name }}
+        </button>
+        <button
+          type="button"
+          class="rounded-md border px-2 py-1 text-xs"
+          :class="sourceId === '' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-500 hover:border-gray-300'"
+          title="聚合全部数据源"
+          @click="selectSource('')"
+        >
+          全部
         </button>
         <button
           v-for="s in sources"

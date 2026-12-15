@@ -29,18 +29,34 @@ const current = computed(() => {
   if (!c || !("book" in c) || !c.book) return null;
   return c as BookEntry;
 });
-const featured = computed<BookEntry | null>(() => {
-  if (current.value) return current.value;
-  const first = summary.value?.recent?.[0];
-  return first ? { book: first, links: { file: "" } } : null;
+const shelf = computed<BookEntry[]>(() => {
+  const fromServer = summary.value?.shelf;
+  if (fromServer?.length) return fromServer.slice(0, 6);
+  const out: BookEntry[] = [];
+  const seen = new Set<string>();
+  const push = (entry: BookEntry | null) => {
+    if (entry && !seen.has(entry.book.id)) {
+      seen.add(entry.book.id);
+      out.push(entry);
+    }
+  };
+  push(current.value);
+  for (const book of summary.value?.recent ?? []) push({ book, links: { file: "" } });
+  return out.slice(0, 6);
 });
+function percentOf(entry: BookEntry) {
+  return Math.max(0, Math.min(100, entry.progress?.percent ?? 0));
+}
+function statusText(entry: BookEntry) {
+  if (!entry.progress) return "未开始";
+  if (Math.round(percentOf(entry)) >= 100) return "已读完";
+  const p = Math.round(percentOf(entry));
+  const total = entry.book.chapters?.length;
+  if (total) return `第 ${(entry.progress.chapter ?? 0) + 1}/${total} 章 · ${p}%`;
+  return `${p}% · 继续阅读`;
+}
 const sources = computed(() => summary.value?.sources ?? []);
 const scan = computed(() => summary.value?.scan ?? null);
-const progressPercent = computed(() => {
-  const entry = current.value;
-  if (!entry) return 0;
-  return Math.max(0, Math.min(100, entry.progress?.percent ?? 0));
-});
 
 async function load() {
   loading.value = true;
@@ -127,10 +143,14 @@ watch(
       </button>
     </div>
 
-    <div v-if="loading" class="flex min-h-0 flex-1 flex-col items-center gap-2 px-2.5 pb-2">
-      <div class="mt-1 w-2/3 animate-pulse rounded bg-white/10" style="aspect-ratio: 2 / 3"></div>
-      <div class="h-2.5 w-3/4 animate-pulse rounded bg-white/10"></div>
-      <div class="h-2 w-1/2 animate-pulse rounded bg-white/10"></div>
+    <div v-if="loading" class="flex min-h-0 flex-1 flex-col px-2.5 pb-2">
+      <div class="grid min-h-0 flex-1 grid-cols-3 [grid-auto-rows:minmax(0,1fr)] gap-x-2.5 gap-y-3">
+        <div v-for="n in 6" :key="n" class="flex min-h-0 flex-col gap-1.5">
+          <div class="min-h-0 flex-1 animate-pulse rounded-md bg-white/10"></div>
+          <div class="h-2 w-3/4 animate-pulse rounded bg-white/10"></div>
+          <div class="h-1 w-full animate-pulse rounded-full bg-white/10"></div>
+        </div>
+      </div>
     </div>
 
     <div
@@ -175,58 +195,66 @@ watch(
       </span>
     </div>
 
-    <div v-else class="flex min-h-0 flex-1 flex-col px-2.5 pb-2">
-      <button
-        v-if="featured"
-        type="button"
-        class="group flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg px-0.5 pb-1 pt-0.5 text-center transition-colors hover:bg-white/5"
-        @click="openReader(featured)"
+    <div v-else class="flex min-h-0 flex-1 flex-col px-2.5 pb-1.5">
+      <div
+        v-if="shelf.length"
+        v-fade-in
+        class="grid min-h-0 flex-1 grid-cols-3 [grid-auto-rows:minmax(0,1fr)] gap-x-2.5 gap-y-2.5"
       >
-        <span
-          class="relative block w-[62%] max-w-[104px] shrink-0 overflow-hidden rounded border border-white/10"
-          style="aspect-ratio: 2 / 3"
+        <button
+          v-for="entry in shelf"
+          :key="entry.book.id"
+          type="button"
+          class="group flex min-h-0 min-w-0 flex-col text-left"
+          :aria-label="`打开《${entry.book.title}》，${statusText(entry)}`"
+          @click="openReader(entry)"
         >
-          <img
-            v-if="featured.book.cover && featured.links.cover"
-            :src="featured.links.cover"
-            :alt="featured.book.title"
-            class="h-full w-full object-cover"
-            loading="lazy"
-          />
           <span
-            v-else
-            class="flex h-full w-full items-center justify-center bg-white/10 px-1 text-[9px] font-semibold leading-tight text-white/70"
+            class="relative block min-h-0 flex-1 overflow-hidden rounded-md border border-white/15 bg-white/10 shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:-translate-y-0.5"
           >
-            {{ FORMAT_LABEL[featured.book.format] ?? "书" }}
-          </span>
-        </span>
-        <span class="line-clamp-2 w-full text-[12px] font-semibold leading-tight">
-          {{ featured.book.title }}
-        </span>
-        <span class="w-full truncate text-[10px] text-white/55">
-          {{ featured.book.author || featured.book.series || "未知作者" }}
-          <template v-if="featured.book.chapters?.length">
-            · {{ (featured.progress?.chapter ?? 0) + 1 }}/{{ featured.book.chapters.length }} 章
-          </template>
-        </span>
-        <template v-if="featured.progress">
-          <span class="mt-0.5 block h-0.5 w-full overflow-hidden rounded-full bg-white/15">
+            <img
+              v-if="entry.book.cover && entry.links.cover"
+              :src="entry.links.cover"
+              :alt="entry.book.title"
+              class="absolute inset-0 h-full w-full object-cover"
+              loading="lazy"
+            />
             <span
-              class="block h-full rounded-full bg-white/70 transition-[width] duration-200"
-              :style="{ width: `${progressPercent}%` }"
+              v-else
+              class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/10 px-1 text-center"
+            >
+              <span class="text-[10px] font-bold tracking-wide text-white/75">
+                {{ FORMAT_LABEL[entry.book.format] ?? "书" }}
+              </span>
+              <span class="line-clamp-3 text-[9px] leading-tight text-white/45">
+                {{ entry.book.title }}
+              </span>
+            </span>
+            <span
+              v-if="entry.progress && percentOf(entry) >= 100"
+              class="absolute right-1 top-1 rounded-full bg-black/55 px-1 py-px text-[9px] leading-tight text-white/90"
+            >
+              已读完
+            </span>
+          </span>
+          <span
+            class="mt-1 block w-full truncate text-[11px] font-semibold leading-tight"
+            :title="entry.book.title"
+          >
+            {{ entry.book.title }}
+          </span>
+          <span class="mt-1 block h-1 w-full overflow-hidden rounded-full bg-white/15">
+            <span
+              v-if="entry.progress"
+              class="block h-full rounded-full bg-white/75 transition-[width] duration-200"
+              :style="{ width: `${percentOf(entry)}%` }"
             ></span>
           </span>
-          <span class="text-[10px] tabular-nums text-white/45">
-            {{ Math.round(progressPercent) }}% · 继续阅读
+          <span class="mt-0.5 block w-full truncate text-[10px] tabular-nums leading-tight text-white/50">
+            {{ statusText(entry) }}
           </span>
-        </template>
-        <span
-          v-else
-          class="rounded-md border border-white/15 px-2 py-0.5 text-[10px] text-white/80 group-hover:bg-white/10"
-        >
-          开始阅读
-        </span>
-      </button>
+        </button>
+      </div>
 
       <div v-else class="flex flex-1 flex-col items-center justify-center gap-1 text-center">
         <span class="text-[12px] font-semibold text-white/85">书库还没有书</span>
@@ -238,6 +266,14 @@ watch(
         >
           打开书库
         </button>
+      </div>
+
+      <div
+        v-if="shelf.length"
+        class="flex items-center justify-between pt-1.5 text-[10px] tabular-nums text-white/45"
+      >
+        <span>最近阅读</span>
+        <span>{{ stats?.reading ?? 0 }} 本在读 · 共 {{ stats?.total ?? 0 }} 本</span>
       </div>
     </div>
 

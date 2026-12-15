@@ -1,27 +1,11 @@
 # Navo
 
-[![Docker Image](https://img.shields.io/badge/Docker-flatnas%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas) [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-galvinsandan%2Fnavo%3A1.2.11-2496ED?style=flat&logo=docker&logoColor=white)](https://hub.docker.com/r/galvinsandan/navo)
-
-Navo 是一个轻量级、高度可定制的个人导航页与仪表盘系统。它基于 Vue 3 与 Go(Gin) 构建，为 NAS 用户、极客和开发者提供一个优雅的浏览器起始页，服务与容器状态、常用入口都在同一屏里。
+[![Docker Image](https://img.shields.io/badge/Docker-navo%3A1.2.30-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo) [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-galvinsandan%2Fnavo%3A1.2.30-2496ED?style=flat&logo=docker&logoColor=white)](https://hub.docker.com/r/galvinsandan/navo)
 
 ![debian/1.png](public/1.png)
 ![debian/7.png](public/7.png)
 ![debian/9.png](public/9.png)
 
-## 关于本仓库
-
-Navo 是基于 [Garry-QD/FlatNas](https://github.com/Garry-QD/FlatNas)（Gitee 镜像 `gjx0808/FlatNas`）的衍生发行版，按 AGPLv3 使用与修改。名称与标识 Navo 为独立品牌，与上游无关，也不代表上游背书。
-
-- **用途**：只服务本人自建环境，不跟随上游发版节奏，也不承担上游的社区支持与答疑。
-- **同步上游**：
-
-  ```bash
-  git remote add upstream https://github.com/Garry-QD/FlatNas.git   # 首次执行
-  git fetch upstream
-  git merge upstream/main        # 或 rebase，冲突自行处理
-  ```
-
-- **许可与来源**：代码与文档仍遵循 [GNU AGPLv3](LICENSE)，`LICENSE` 文件与版权声明必须保留；若对外提供网络服务，需按 AGPL 要求提供对应源码。
 
 ### ✨ 功能概览
 
@@ -42,7 +26,7 @@ Navo 是基于 [Garry-QD/FlatNas](https://github.com/Garry-QD/FlatNas)（Gitee �
 
 ### 🧩 丰富的小组件
 
-FlatNas 内置了多种实用的小组件，满足日常需求：
+Navo 内置了多种实用的小组件，满足日常需求：
 ![tools.png](public/tools.png)
 
 - **文件传输助手**: 强大的跨设备传输工具。支持发送文本、文件与图片；支持断点续传、大文件上传；提供专属**图片**视图，自动归类并预览所有图片文件。
@@ -63,7 +47,7 @@ FlatNas 内置了多种实用的小组件，满足日常需求：
 
 ### 🎨 个性化定制
 
-FlatNas 提供了丰富的自定义选项，并自建了60000个图标的图标库，满足不同用户的需求：
+Navo 提供了丰富的自定义选项，并自建了60000个图标的图标库，满足不同用户的需求：
 ![icon.png](public/icon.png)
 
 - **自定义组件**: 支持添加自定义 HTML 组件，实现更多功能。
@@ -78,12 +62,12 @@ FlatNas 提供了丰富的自定义选项，并自建了60000个图标的图标�
 - **数据安全**:
   - 本地存储配置 (`server/data/data.json`)，数据完全掌握在自己手中。
   - 简单的密码访问保护（默认密码：`admin`），保护隐私配置。
-- **更新提醒**: 内置版本检测功能，自动检查上游最新 Release 版本，并在设置面板提示 Docker 更新。
+- **更新提醒**: 内置版本检测功能，自动检查最新 Release 版本，并在设置面板提示 Docker 更新。
   ![自定义脚本.png](public/自定义脚本.png)
 
 ## 🌐 代理配置
 
-FlatNas 支持通过后端代理转发请求，以解决内网服务无法直接访问外网资源的问题，或实现简单的隐私保护。
+Navo 支持通过后端代理转发请求，以解决内网服务无法直接访问外网资源的问题，或实现简单的隐私保护。
 
 ### 启用方法
 
@@ -98,7 +82,7 @@ FlatNas 支持通过后端代理转发请求，以解决内网服务无法直接
    ```
 
 2. **前端开启**
-   当环境变量配置正确后，在卡片编辑或万能窗口配置中，会显示“代理”开关。开启后，该组件的所有请求将通过 FlatNas 后端服务器代为转发。
+  当环境变量配置正确后，在卡片编辑或万能窗口配置中，会显示“代理”开关。开启后，该组件的所有请求将通过 Navo 后端服务器代为转发。
 
 ### 调试与排查
 
@@ -110,7 +94,7 @@ FlatNas 支持通过后端代理转发请求，以解决内网服务无法直接
 
 ## 🌐 智能网络环境检测
 
-FlatNas 后端集成了智能网络环境识别功能，能够根据用户的访问来源自动切换内外网访问策略，完美解决混合网络环境下的访问难题。
+Navo 后端集成了智能网络环境识别功能，能够根据用户的访问来源自动切换内外网访问策略，完美解决混合网络环境下的访问难题。
 
 - **多维度识别**: 结合 **客户端 IP**、**访问域名** 和 **网络延迟** 三个维度，精准判断用户当前所处的网络环境（局域网/互联网）。
 - **自动路由**: 当检测到用户处于局域网（LAN）时，系统会自动优先使用配置的 **内网地址 (LanUrl)**，实现高速直连；在公网环境则自动切换至 **外网地址**。
@@ -124,7 +108,7 @@ FlatNas 后端集成了智能网络环境识别功能，能够根据用户的访
 - Nginx / 宝塔反代
 - Cloudflare 代理或 Cloudflare Tunnel
 - FRP / 其他内网穿透
-- 子路径部署，如 `/flatnas/`
+- 子路径部署，如 `/navo/`
 - 前后端分离部署
 
 请参考专门说明：[`README_NETWORK.md`](README_NETWORK.md)
@@ -146,19 +130,15 @@ sudo ./deploy_debian.sh
 部署完成后，使用管理脚本进行常用运维操作（查看状态、修改端口、配置 HTTPS、查看日志、卸载）。
 
 ```bash
-wget -O manage.sh https://raw.githubusercontent.com/guchengod/FlatNas/main/manage.sh
+wget -O manage.sh https://raw.githubusercontent.com/guchengod/navo/main/manage.sh
 chmod +x manage.sh
 sudo ./manage.sh
 ```
 
 菜单功能说明：
 
-- 查看服务状态：查看前后端端口、HTTPS 状态与服务运行情况
-- 修改端口配置：修改前端端口与后端端口并自动重启服务
-- 配置 HTTPS：写入证书并更新 Nginx 配置
-- 查看实时日志：跟随服务日志
-- 重启所有服务：重启 Nginx 与 FlatNas 服务
-- 卸载服务：彻底卸载 FlatNas、配置与日志
+- 重启所有服务：重启 Nginx 与 Navo 服务
+- 卸载服务：彻底卸载 Navo、配置与日志
 
 #### Debian/Ubuntu 卸载（命令行）
 
@@ -174,14 +154,14 @@ sudo ./manage.sh
 
 适用于已能访问服务器的场景，上传 Release 包内容后直接运行。
 
-1. 从本仓库 Releases 下载对应架构的 `flatnas-amd64.zip` 或 `flatnas-arm64.zip`（没有产物时，按仓库内脚本本地构建）
-2. 上传到服务器并解压到任意目录（例如 `/opt/flatnas`）
+1. 从本仓库 Releases 下载对应架构的 `navo-amd64.zip` 或 `navo-arm64.zip`（没有产物时，按仓库内脚本本地构建）
+2. 上传到服务器并解压到任意目录（例如 `/opt/navo`）
 3. 进入解压目录并启动服务
 
 ```bash
-cd /opt/flatnas
-chmod +x flatnas-server
-./flatnas-server
+cd /opt/navo
+chmod +x navo-server
+./navo-server
 ```
 
 访问地址：`http://<服务器IP>:3000`
@@ -197,11 +177,11 @@ docker run -d \
   -v $(pwd)/PC:/app/server/PC \
   -v $(pwd)/APP:/app/server/APP \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  --name flatnas \
-  crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11
+  --name navo \
+  crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo:1.2.30
 ```
 
-镜像同时发布到 Docker Hub 与阿里云 ACR，两处标签均为 GitHub Release 版本号（如 `1.2.11`）：ACR 为 `crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11`，Docker Hub 为 `galvinsandan/navo:1.2.11`（等价 `docker.io/galvinsandan/navo:1.2.11`）。把示例中的 ACR 地址替换为 Docker Hub 地址即可互换使用，`latest` 同步更新。
+镜像同时发布到 Docker Hub 与阿里云 ACR，两处标签均为 GitHub Release 版本号（如 `1.2.30`）：ACR 为 `crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo:1.2.30`，Docker Hub 为 `galvinsandan/navo:1.2.30`（等价 `docker.io/galvinsandan/navo:1.2.30`）。把示例中的 ACR 地址替换为 Docker Hub 地址即可互换使用，`latest` 同步更新。
 
 ### 4. Docker Compose 部署
 
@@ -209,9 +189,9 @@ docker run -d \
 version: '3.8'
 
 services:
-  flatnas:
-    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/flatnas:1.2.11
-    container_name: flatnas
+  navo:
+    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo:1.2.30
+    container_name: navo
     restart: unless-stopped
     ports:
       - '23000:3000'
@@ -219,7 +199,7 @@ services:
       - HOST=0.0.0.0
       - PORT=3000
       # 如需让后端自己识别子路径，可启用：
-      # - BASE_PATH=/flatnas
+      # - BASE_PATH=/navo
     volumes:
       - ./data:/app/server/data
       - ./doc:/app/server/doc
@@ -235,7 +215,7 @@ services:
 - **数据文件**: 所有配置（布局、组件、书签等）均存储在 `server/data/data.json` 中。
 - **音乐文件**: 将 MP3 文件放入 `server/music` 目录，刷新页面后即可在播放器中看到。
 - **Docker 自动升级镜像**:
-  - 入口：设置 → Docker 管理 → 自动升级镜像(每2小时)。
+  - 入口：设置 → 组件 → Docker 管理 → 自动升级镜像(每2小时)。
   - 关闭时：后台不会进行任何镜像拉取或版本对比。
   - 开启时：每 2 小时对运行中的容器执行“拉取并对比镜像 ID”，发现新版本则自动重建容器。
   - 镜像清理：升级完成后自动清理旧镜像，默认每个镜像名保留 2 个版本（可配置 1–20）。
@@ -249,10 +229,10 @@ services:
 
 ### 🎨 全局自定义 CSS
 
-在 **设置** -> **自定义 CSS** 中，您可以编写全局生效的 CSS 样式。
+Navo 提供了丰富的自定义选项，并自建了60000个图标的图标库，满足不同用户的需求：
 
 **增强语法：**
-FlatNas 支持以下自定义标签，自动转换为媒体查询，方便响应式适配：
+Navo 支持以下自定义标签，自动转换为媒体查询，方便响应式适配：
 
 - `<mobile>...</mobile>`: 仅在移动端生效 (`max-width: 768px`)
 - `<desktop>...</desktop>`: 仅在桌面端生效 (`min-width: 769px`)
@@ -323,4 +303,6 @@ export default {
 
 ---
 
-Enjoy your FlatNas! 🚀
+Enjoy your Navo! 🚀
+
+Navo 是基于 Garry-QD/FlatNas（Gitee 镜像 gjx0808/FlatNas）的衍生发行版，按 AGPLv3 使用与修改。名称与标识 Navo 为独立品牌，与上游无关，也不代表上游背书。

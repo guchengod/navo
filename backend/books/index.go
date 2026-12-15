@@ -172,9 +172,10 @@ func StatsOf(list []Book) Stats {
 // ── progress ─────────────────────────────────────────────────────────────
 
 var (
-	progMu     sync.Mutex
-	prog       map[string]Progress
-	progLoaded bool
+	progMu      sync.Mutex
+	prog        map[string]Progress
+	progLoaded  bool
+	progWriteMu sync.Mutex
 )
 
 func loadProgress() map[string]Progress {
@@ -223,6 +224,12 @@ func SaveProgress(in Progress) error {
 	if in.Percent > 100 {
 		in.Percent = 100
 	}
+	if in.Offset < 0 {
+		in.Offset = 0
+	}
+	if in.Offset > 1 {
+		in.Offset = 1
+	}
 	if in.Chapter < 0 {
 		in.Chapter = 0
 	}
@@ -236,18 +243,32 @@ func SaveProgress(in Progress) error {
 	}
 	progMu.Unlock()
 
+	progWriteMu.Lock()
+	defer progWriteMu.Unlock()
 	if err := ensureDataDirs(); err != nil {
-		return err
+		return fmt.Errorf("books: save progress: %w", err)
 	}
 	data, err := json.MarshalIndent(snapshot, "", "  ")
 	if err != nil {
-		return err
+		return fmt.Errorf("books: save progress: %w", err)
 	}
-	tmp := progressPath() + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return err
+	tmpFile, err := os.CreateTemp(dataRoot(), "progress-*.tmp")
+	if err != nil {
+		return fmt.Errorf("books: save progress: %w", err)
 	}
-	return os.Rename(tmp, progressPath())
+	tmp := tmpFile.Name()
+	defer os.Remove(tmp)
+	if _, err := tmpFile.Write(data); err != nil {
+		tmpFile.Close()
+		return fmt.Errorf("books: save progress: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("books: save progress: %w", err)
+	}
+	if err := os.Rename(tmp, progressPath()); err != nil {
+		return fmt.Errorf("books: save progress: %w", err)
+	}
+	return nil
 }
 
 // ResetProgress forgets every reading position.

@@ -106,10 +106,10 @@ func (s *Server) initializeResult(params json.RawMessage) map[string]interface{}
 			"tools": map[string]interface{}{"listChanged": false},
 		},
 		"serverInfo": map[string]interface{}{
-			"name":    "flatnas",
+			"name":    "navo",
 			"version": "1.0.0",
 		},
-		"instructions": "FlatNAS MCP server. Read tools are available by default. Write and destructive tools require configuration and token scopes.",
+		"instructions": "Navo MCP server. Read tools are available by default. Write and destructive tools require configuration and token scopes.",
 	}
 }
 

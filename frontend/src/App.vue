@@ -347,12 +347,12 @@ const fetch = async (input, init) => {
   return originalFetch(input, init);
 };`;
         }
-        const wrapped = `;(async () => {\n${proxyCode}\ntry {\n${src}\n} catch (e) {\nconsole.error('[FlatNas Custom JS: ${item.name}]', e);\n}\n})();`;
+        const wrapped = `;(async () => {\n${proxyCode}\ntry {\n${src}\n} catch (e) {\nconsole.error('[Navo Custom JS: ${item.name}]', e);\n}\n})();`;
         script.textContent = `${wrapped}${suffix}`;
         nonModuleScriptAppended = true;
       }
 
-      script.onerror = (e) => console.error(`[FlatNas Custom JS: ${item.name}] load error:`, e);
+      script.onerror = (e) => console.error(`[Navo Custom JS: ${item.name}] load error:`, e);
       document.body.appendChild(script);
     });
 
@@ -455,7 +455,7 @@ onMounted(() => {
   <NetworkIndicator class="network-indicator-wrapper" />
 
   <main>
-    <h1 class="sr-only">FlatNas</h1>
+    <h1 class="sr-only">Navo</h1>
     <GridPanel />
   </main>
 

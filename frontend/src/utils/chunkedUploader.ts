@@ -4,6 +4,7 @@ type UploadSessionState = {
   fileName: string;
   fileSize: number;
   mimeType: string;
+  mountId?: string;
   chunkSize: number;
   totalChunks: number;
   uploadedChunks: Set<number>;
@@ -16,6 +17,7 @@ type UploadCallbacks = {
   onError?: (error: Error) => void;
   onPause?: (reason: string) => void;
   onResume?: () => void;
+  chunkSize?: number;
 };
 
 type GetHeadersFn = () => Record<string, string>;
@@ -87,10 +89,14 @@ export class ChunkedUploader {
   private isPaused = false;
   private isActive = false;
   private currentFile: File | null = null;
+  mountId = "";
+  private chunkSize: number = CHUNK_SIZE;
 
   constructor(getHeaders: GetHeadersFn, callbacks: UploadCallbacks = {}) {
     this.getHeaders = getHeaders;
     this.callbacks = callbacks;
+    const requested = Number(callbacks.chunkSize || 0);
+    this.chunkSize = requested > 0 ? Math.min(20 * 1024 * 1024, Math.max(1024 * 1024, Math.floor(requested))) : CHUNK_SIZE;
   }
 
   async start(file: File, existingSessionKey?: string): Promise<void> {
@@ -164,7 +170,8 @@ export class ChunkedUploader {
         size: file.size,
         mime: file.type || "",
         fileKey,
-        chunkSize: CHUNK_SIZE,
+        mountId: this.mountId || "",
+        chunkSize: this.chunkSize,
       }),
     });
 
@@ -176,10 +183,11 @@ export class ChunkedUploader {
     this.state = {
       fileKey,
       uploadId: String(initData.uploadId || ""),
+      mountId: String(initData.mountId || this.mountId || ""),
       fileName: file.name,
       fileSize: file.size,
       mimeType: file.type || "",
-      chunkSize: Number(initData.chunkSize || CHUNK_SIZE),
+      chunkSize: Number(initData.chunkSize || this.chunkSize),
       totalChunks: Number(initData.totalChunks || 0),
       uploadedChunks: new Set(),
       createdAt: Date.now(),

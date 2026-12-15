@@ -1,6 +1,10 @@
 package handlers
 
-import "testing"
+import (
+	"testing"
+
+	"flatnasgo-backend/books"
+)
 
 func TestParseByteRange(t *testing.T) {
 	const size = int64(1000)
@@ -40,5 +44,27 @@ func TestSanitizeUploadName(t *testing.T) {
 		if got := sanitizeUploadName(in); got != want {
 			t.Errorf("sanitizeUploadName(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestShelfBooks(t *testing.T) {
+	book := func(id string) books.Book { return books.Book{ID: id} }
+	reading := []books.Book{book("b"), book("a")}
+	recent := []books.Book{book("a"), book("c"), book("d"), book("e"), book("f"), book("g")}
+
+	got := shelfBooks(reading, recent)
+	want := []string{"b", "a", "c", "d", "e", "f"}
+	if len(got) != len(want) {
+		t.Fatalf("shelfBooks() returned %d books, want %d: %+v", len(got), len(want), got)
+	}
+	for i, id := range want {
+		if got[i].ID != id {
+			t.Errorf("shelfBooks()[%d].ID = %q, want %q", i, got[i].ID, id)
+		}
+	}
+
+	manyReading := []books.Book{book("1"), book("2"), book("3"), book("4"), book("5"), book("6"), book("7")}
+	if got := shelfBooks(manyReading, recent); len(got) != booksShelfLimit || got[0].ID != "1" || got[5].ID != "6" {
+		t.Errorf("shelfBooks() with %d reading books = %+v, want first six reading books", len(manyReading), got)
 	}
 }

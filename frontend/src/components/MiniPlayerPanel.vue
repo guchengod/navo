@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import OverlayMotion from "./base/OverlayMotion.vue";
 import MusicDisc from "./MusicDisc.vue";
 import type { MusicMetaMap } from "../utils/musicMeta";
+import { musicDisplayName } from "../utils/musicMeta";
 
 type PlaybackMode = "sequence" | "random" | "single";
 
@@ -43,7 +44,7 @@ const emit = defineEmits<{
 }>();
 
 function baseName(name: string) {
-  return name.split("/").pop() || name;
+  return musicDisplayName(name);
 }
 function displayTitle(name: string) {
   return baseName(name).replace(/\.(mp3|flac|wav|m4a|ogg|aac|opus|webm)$/i, "");
@@ -217,7 +218,7 @@ function withToken(u: string): string {
 }
 function localCoverUrl(name: string): string {
   if (!name) return "";
-  return withToken(`/api/music-cover?file=${encodeURIComponent(name)}`);
+  return withToken(`/api/music/cover?file=${encodeURIComponent(name)}`);
 }
 function rowCoverSrc(name: string): string {
   const meta = props.musicMeta?.[name];

@@ -22,6 +22,7 @@ import (
 
 	"flatnasgo-backend/config"
 	"flatnasgo-backend/gallery"
+	"flatnasgo-backend/storage"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -141,14 +142,14 @@ func GallerySourceCreate(c *gin.Context) {
 		galleryFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	if _, err := gallery.Update(func(cfg *gallery.Config) error {
-		cfg.Sources = append(cfg.Sources, src)
-		return nil
-	}); err != nil {
-		galleryMapError(c, err)
+	// Legacy save path: fold the full source into a shared profile + gallery
+	// mount. New UI saves mounts directly via /api/storage/mounts.
+	resolved, err := EnsureStorageMountForLegacy(storage.ComponentGallery, gallery.ResolvedFromSource(src))
+	if err != nil {
+		galleryFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"source": src.Sanitized()})
+	c.JSON(http.StatusCreated, gin.H{"source": gallery.SourceFromResolved(resolved).Sanitized()})
 }
 
 func GallerySourceUpdate(c *gin.Context) {
@@ -158,53 +159,36 @@ func GallerySourceUpdate(c *gin.Context) {
 		galleryFail(c, http.StatusBadRequest, "invalid_json", "参数不合法")
 		return
 	}
-	var updated gallery.Source
-	_, err := gallery.Update(func(cfg *gallery.Config) error {
-		for i := range cfg.Sources {
-			if cfg.Sources[i].ID != id {
-				continue
-			}
-			src := cfg.Sources[i]
-			req.apply(&src)
-			if err := gallery.ValidateSource(&src); err != nil {
-				return err
-			}
-			cfg.Sources[i] = src
-			updated = src
-			return nil
-		}
-		return gallery.ErrNotFound
-	})
+	cfg, err := gallery.Load()
 	if err != nil {
-		if errors.Is(err, gallery.ErrNotFound) {
-			galleryMapError(c, err)
-			return
-		}
+		galleryMapError(c, err)
+		return
+	}
+	src, ok := gallery.FindSource(cfg, id)
+	if !ok {
+		galleryFail(c, http.StatusNotFound, "source_not_found", "数据源不存在")
+		return
+	}
+	req.apply(&src)
+	if err := gallery.ValidateSource(&src); err != nil {
 		galleryFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"source": updated.Sanitized()})
+	resolved, err := EnsureStorageMountForLegacy(storage.ComponentGallery, gallery.ResolvedFromSource(src))
+	if err != nil {
+		galleryFail(c, http.StatusBadRequest, "invalid_source", err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"source": gallery.SourceFromResolved(resolved).Sanitized()})
 }
 
 func GallerySourceDelete(c *gin.Context) {
 	id := c.Param("id")
-	_, err := gallery.Update(func(cfg *gallery.Config) error {
-		next := cfg.Sources[:0]
-		found := false
-		for _, s := range cfg.Sources {
-			if s.ID == id {
-				found = true
-				continue
-			}
-			next = append(next, s)
+	if err := storage.DeleteMount(id); err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			galleryFail(c, http.StatusNotFound, "not_found", "资源不存在")
+			return
 		}
-		if !found {
-			return gallery.ErrNotFound
-		}
-		cfg.Sources = next
-		return nil
-	})
-	if err != nil {
 		galleryMapError(c, err)
 		return
 	}
@@ -373,6 +357,8 @@ func galleryProbeDimensions(ctx context.Context, driver gallery.Driver, items []
 }
 
 // GalleryList returns a page of media with signed thumbnail and file URLs.
+// Without a source (or source=all) every configured source is merged into
+// one aggregated, globally sorted list; each item carries its sourceId.
 func GalleryList(c *gin.Context) {
 	cfg, err := gallery.Load()
 	if err != nil {
@@ -380,10 +366,17 @@ func GalleryList(c *gin.Context) {
 		return
 	}
 	sourceID := c.Query("source")
-	src, ok := gallery.FindSource(cfg, sourceID)
-	if !ok {
-		galleryFail(c, http.StatusNotFound, "source_not_found", "数据源不存在")
-		return
+	aggregate := sourceID == "" || sourceID == "all"
+	var sources []gallery.Source
+	if aggregate {
+		sources = cfg.Sources
+	} else {
+		src, ok := gallery.FindSource(cfg, sourceID)
+		if !ok {
+			galleryFail(c, http.StatusNotFound, "source_not_found", "数据源不存在")
+			return
+		}
+		sources = []gallery.Source{src}
 	}
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "24"))
 	if limit < 1 || limit > 200 {
@@ -393,41 +386,72 @@ func GalleryList(c *gin.Context) {
 	if offset < 0 {
 		offset = 0
 	}
-	driver, err := gallery.DriverFor(src)
-	if err != nil {
-		galleryFail(c, http.StatusBadRequest, "driver_error", err.Error())
-		return
-	}
-	ctx, cancel := context.WithTimeout(c.Request.Context(), 30*time.Second)
-	defer cancel()
-	items, err := driver.List(ctx, "", gallerySourceListCap)
-	if err != nil {
-		galleryMapError(c, err)
-		return
-	}
+	var tagObj gallery.Tag
+	hasTag := false
 	if tagID := c.Query("tag"); tagID != "" {
-		tag, ok := gallery.FindTag(cfg, tagID)
+		t, ok := gallery.FindTag(cfg, tagID)
 		if !ok {
 			galleryFail(c, http.StatusNotFound, "tag_not_found", "标签不存在")
 			return
 		}
-		filtered := items[:0]
-		for _, it := range items {
-			if gallery.MatchTag(tag, it.Key) {
-				filtered = append(filtered, it)
+		tagObj = t
+		hasTag = true
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 30*time.Second)
+	defer cancel()
+	type enrichedItem struct {
+		item gallery.Item
+		src  gallery.Source
+	}
+	var merged []enrichedItem
+	drivers := map[string]gallery.Driver{}
+	var firstErr error
+	for _, src := range sources {
+		driver, derr := gallery.DriverFor(src)
+		if derr != nil {
+			if !aggregate {
+				galleryFail(c, http.StatusBadRequest, "driver_error", derr.Error())
+				return
 			}
+			if firstErr == nil {
+				firstErr = derr
+			}
+			continue
 		}
-		items = filtered
+		drivers[src.ID] = driver
+		list, lerr := driver.List(ctx, "", gallerySourceListCap)
+		if lerr != nil {
+			if !aggregate {
+				galleryMapError(c, lerr)
+				return
+			}
+			if firstErr == nil {
+				firstErr = lerr
+			}
+			continue
+		}
+		for _, it := range list {
+			if hasTag && !gallery.MatchTag(tagObj, it.Key) {
+				continue
+			}
+			merged = append(merged, enrichedItem{item: it, src: src})
+		}
+	}
+	if len(merged) == 0 && firstErr != nil {
+		galleryMapError(c, firstErr)
+		return
 	}
 	switch c.Query("sort") {
 	case "name":
-		sort.Slice(items, func(i, j int) bool { return strings.ToLower(items[i].Name) < strings.ToLower(items[j].Name) })
+		sort.Slice(merged, func(i, j int) bool {
+			return strings.ToLower(merged[i].item.Name) < strings.ToLower(merged[j].item.Name)
+		})
 	case "mtime-asc":
-		sort.Slice(items, func(i, j int) bool { return items[i].ModTime.Before(items[j].ModTime) })
+		sort.Slice(merged, func(i, j int) bool { return merged[i].item.ModTime.Before(merged[j].item.ModTime) })
 	default:
-		sort.Slice(items, func(i, j int) bool { return items[i].ModTime.After(items[j].ModTime) })
+		sort.Slice(merged, func(i, j int) bool { return merged[i].item.ModTime.After(merged[j].item.ModTime) })
 	}
-	total := len(items)
+	total := len(merged)
 	if offset > total {
 		offset = total
 	}
@@ -435,35 +459,71 @@ func GalleryList(c *gin.Context) {
 	if end > total {
 		end = total
 	}
-	page := append([]gallery.Item(nil), items[offset:end]...)
-	if src.Type == gallery.TypeLocal {
-		galleryProbeDimensions(ctx, driver, page, 48)
+	page := append([]enrichedItem(nil), merged[offset:end]...)
+	// Probe dimensions for local sources in this page (shared budget).
+	probeBudget := 48
+	for _, src := range sources {
+		if probeBudget <= 0 {
+			break
+		}
+		if src.Type != gallery.TypeLocal {
+			continue
+		}
+		driver := drivers[src.ID]
+		if driver == nil {
+			continue
+		}
+		var idxs []int
+		sub := []gallery.Item{}
+		for i, e := range page {
+			if e.src.ID == src.ID {
+				idxs = append(idxs, i)
+				sub = append(sub, e.item)
+			}
+		}
+		if len(sub) == 0 {
+			continue
+		}
+		galleryProbeDimensions(ctx, driver, sub, probeBudget)
+		probeBudget -= len(sub)
+		for k, idx := range idxs {
+			page[idx].item.Width = sub[k].Width
+			page[idx].item.Height = sub[k].Height
+		}
 	}
 	type listItem struct {
-		Key   string    `json:"key"`
-		Name  string    `json:"name"`
-		Size  int64     `json:"size"`
-		Mtime time.Time `json:"mtime"`
-		Kind  string    `json:"kind"`
-		W     int       `json:"w,omitempty"`
-		H     int       `json:"h,omitempty"`
-		Thumb string    `json:"thumb"`
-		File  string    `json:"file"`
+		Key        string    `json:"key"`
+		Name       string    `json:"name"`
+		Size       int64     `json:"size"`
+		Mtime      time.Time `json:"mtime"`
+		Kind       string    `json:"kind"`
+		W          int       `json:"w,omitempty"`
+		H          int       `json:"h,omitempty"`
+		Thumb      string    `json:"thumb"`
+		File       string    `json:"file"`
+		SourceID   string    `json:"sourceId"`
+		SourceName string    `json:"sourceName"`
 	}
 	out := make([]listItem, 0, len(page))
-	for _, it := range page {
+	for _, e := range page {
+		it := e.item
 		li := listItem{
 			Key: it.Key, Name: it.Name, Size: it.Size, Mtime: it.ModTime,
 			Kind: it.Kind, W: it.Width, H: it.Height,
-			File: galleryMediaURL("file", src.ID, it.Key, 0),
+			File:     galleryMediaURL("file", e.src.ID, it.Key, 0),
+			SourceID: e.src.ID, SourceName: e.src.Name,
 		}
 		if it.Kind == gallery.KindPhoto {
-			li.Thumb = galleryMediaURL("thumb", src.ID, it.Key, 440)
+			li.Thumb = galleryMediaURL("thumb", e.src.ID, it.Key, 440)
 		}
 		out = append(out, li)
 	}
+	firstSrc := gallery.Source{}
+	if len(sources) > 0 {
+		firstSrc = sources[0]
+	}
 	c.JSON(http.StatusOK, gin.H{
-		"source":     src.Sanitized(),
+		"source":     firstSrc.Sanitized(),
 		"items":      out,
 		"total":      total,
 		"offset":     offset,

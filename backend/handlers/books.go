@@ -14,6 +14,7 @@ import (
 
 	"flatnasgo-backend/books"
 	"flatnasgo-backend/gallery"
+	"flatnasgo-backend/storage"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -132,6 +133,28 @@ func bookWithLinks(b books.Book) gin.H {
 	return gin.H{"book": b, "links": linksFor(b)}
 }
 
+const booksShelfLimit = 6
+
+// shelfBooks picks the books shown on the dashboard shelf: the most recently
+// read books first, then the newest library additions, up to six in total.
+func shelfBooks(reading, recent []books.Book) []books.Book {
+	shelf := make([]books.Book, 0, booksShelfLimit)
+	seen := make(map[string]struct{}, booksShelfLimit)
+	for _, list := range [][]books.Book{reading, recent} {
+		for _, b := range list {
+			if len(shelf) >= booksShelfLimit {
+				return shelf
+			}
+			if _, dup := seen[b.ID]; dup {
+				continue
+			}
+			seen[b.ID] = struct{}{}
+			shelf = append(shelf, b)
+		}
+	}
+	return shelf
+}
+
 // BooksSummary feeds the dashboard widget: continue reading, counts, recent.
 func BooksSummary(c *gin.Context) {
 	cfg, err := books.Load()
@@ -179,9 +202,19 @@ func BooksSummary(c *gin.Context) {
 		}
 	}
 
+	shelf := make([]gin.H, 0, booksShelfLimit)
+	for _, b := range shelfBooks(reading, recent) {
+		entry := gin.H{"book": b, "links": linksFor(b)}
+		if p, ok := progress[b.ID]; ok {
+			entry["progress"] = p
+		}
+		shelf = append(shelf, entry)
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"stats":   stats,
 		"current": current,
+		"shelf":   shelf,
 		"recent":  recent,
 		"sources": sources,
 		"scan":    books.ScanStatus(),
@@ -281,6 +314,7 @@ func BooksGet(c *gin.Context) {
 type booksProgressRequest struct {
 	Chapter int     `json:"chapter"`
 	Percent float64 `json:"percent"`
+	Offset  float64 `json:"offset"`
 	Locator string  `json:"locator"`
 }
 
@@ -300,6 +334,7 @@ func BooksSaveProgress(c *gin.Context) {
 		BookID:  id,
 		Chapter: req.Chapter,
 		Percent: req.Percent,
+		Offset:  req.Offset,
 		Locator: req.Locator,
 	}
 	if err := books.SaveProgress(p); err != nil {
@@ -347,14 +382,14 @@ func BooksSourceCreate(c *gin.Context) {
 		booksFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	if _, err := books.Update(func(cfg *books.Config) error {
-		cfg.Sources = append(cfg.Sources, src)
-		return nil
-	}); err != nil {
-		booksMapError(c, err)
+	// Legacy save path: fold the full source into a shared profile + books
+	// mount. New UI saves mounts directly via /api/storage/mounts.
+	resolved, err := EnsureStorageMountForLegacy(storage.ComponentBooks, books.ResolvedFromSource(src))
+	if err != nil {
+		booksFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"source": src.Sanitized()})
+	c.JSON(http.StatusCreated, gin.H{"source": books.SourceFromResolved(resolved).Sanitized()})
 }
 
 // BooksSourceUpdate edits one storage location.
@@ -365,54 +400,37 @@ func BooksSourceUpdate(c *gin.Context) {
 		booksFail(c, http.StatusBadRequest, "invalid_json", "参数不合法")
 		return
 	}
-	var updated books.Source
-	_, err := books.Update(func(cfg *books.Config) error {
-		for i := range cfg.Sources {
-			if cfg.Sources[i].ID != id {
-				continue
-			}
-			src := cfg.Sources[i]
-			req.apply(&src)
-			if err := books.ValidateSource(&src); err != nil {
-				return err
-			}
-			cfg.Sources[i] = src
-			updated = src
-			return nil
-		}
-		return books.ErrNotFound
-	})
+	cfg, err := books.Load()
 	if err != nil {
-		if errors.Is(err, books.ErrNotFound) {
-			booksMapError(c, err)
-			return
-		}
+		booksMapError(c, err)
+		return
+	}
+	src, ok := books.FindSource(cfg, id)
+	if !ok {
+		booksFail(c, http.StatusNotFound, "source_not_found", "数据源不存在")
+		return
+	}
+	req.apply(&src)
+	if err := books.ValidateSource(&src); err != nil {
 		booksFail(c, http.StatusBadRequest, "invalid_source", err.Error())
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"source": updated.Sanitized()})
+	resolved, err := EnsureStorageMountForLegacy(storage.ComponentBooks, books.ResolvedFromSource(src))
+	if err != nil {
+		booksFail(c, http.StatusBadRequest, "invalid_source", err.Error())
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"source": books.SourceFromResolved(resolved).Sanitized()})
 }
 
 // BooksSourceDelete drops a source and its indexed books.
 func BooksSourceDelete(c *gin.Context) {
 	id := c.Param("id")
-	_, err := books.Update(func(cfg *books.Config) error {
-		next := make([]books.Source, 0, len(cfg.Sources))
-		found := false
-		for _, s := range cfg.Sources {
-			if s.ID == id {
-				found = true
-				continue
-			}
-			next = append(next, s)
+	if err := storage.DeleteMount(id); err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			booksFail(c, http.StatusNotFound, "not_found", "资源不存在")
+			return
 		}
-		if !found {
-			return books.ErrNotFound
-		}
-		cfg.Sources = next
-		return nil
-	})
-	if err != nil {
 		booksMapError(c, err)
 		return
 	}
@@ -507,9 +525,17 @@ func BooksUpload(c *gin.Context) {
 	}
 	var target *books.Source
 	for i := range cfg.Sources {
-		if cfg.Sources[i].Writeable {
+		if cfg.Sources[i].IsDefault && cfg.Sources[i].Writeable {
 			target = &cfg.Sources[i]
 			break
+		}
+	}
+	if target == nil {
+		for i := range cfg.Sources {
+			if cfg.Sources[i].Writeable {
+				target = &cfg.Sources[i]
+				break
+			}
 		}
 	}
 	if target == nil {

@@ -5,6 +5,11 @@ import { useMainStore } from "../stores/main";
 import MiniPlayerPanel from "./MiniPlayerPanel.vue";
 import MusicDisc from "./MusicDisc.vue";
 import type { MusicMetaMap } from "../utils/musicMeta";
+import {
+  buildMusicStreamUrl,
+  musicDisplayName,
+  stripMusicMountPrefix,
+} from "../utils/musicMeta";
 
 type PlaybackMode = "sequence" | "random" | "single";
 
@@ -13,6 +18,7 @@ const isPlaying = ref(false);
 const audioRef = ref<HTMLAudioElement | null>(null);
 const musicVolume = useStorage<number>("flat-nas-music-volume", 0.7);
 const musicList = ref<string[]>([]);
+const streamUrls = ref<Record<string, string>>({});
 const currentSongName = ref("加载中...");
 const currentTime = ref(0);
 const duration = ref(0);
@@ -41,8 +47,12 @@ const historyIndex = ref(-1);
 // 智能 URL 处理
 const getMusicUrl = (fileName: string) => {
   if (!fileName || fileName === "加载中..." || fileName === "无音乐") return undefined;
+  const direct = streamUrls.value[fileName];
+  if (direct) return store.getAssetUrl(direct);
+  const streamed = buildMusicStreamUrl(fileName);
+  if (streamed) return store.getAssetUrl(streamed);
   // Support nested paths by encoding each segment separately
-  const url = `/music/${fileName
+  const url = `/music/${stripMusicMountPrefix(fileName)
     .split("/")
     .map((part) => encodeURIComponent(part).replace(/'/g, "%27"))
     .join("/")}`;
@@ -50,7 +60,7 @@ const getMusicUrl = (fileName: string) => {
 };
 
 const hasTrack = computed(() => musicList.value.includes(currentSongName.value));
-const baseName = computed(() => currentSongName.value.split("/").pop() || currentSongName.value);
+const baseName = computed(() => musicDisplayName(currentSongName.value));
 const displayTitle = computed(() =>
   hasTrack.value
     ? baseName.value.replace(/\.(mp3|flac|wav|m4a|ogg|aac|opus|webm)$/i, "")
@@ -69,9 +79,9 @@ const discInitial = computed(() => {
 const currentCoverUrl = computed(() => {
   const u = musicMeta.value[currentSongName.value]?.coverUrl || "";
   if (u) return u;
-  if (!currentSongName.value) return "";
+  if (!currentSongName.value || currentSongName.value === "加载中..." || currentSongName.value === "无音乐") return "";
   const token = localStorage.getItem("flat-nas-token") || "";
-  return `/api/music-cover?file=${encodeURIComponent(currentSongName.value)}${token ? `&token=${encodeURIComponent(token)}` : "`"}`;
+  return `/api/music/cover?file=${encodeURIComponent(currentSongName.value)}${token ? `&token=${encodeURIComponent(token)}` : ""}`;
 });
 async function fetchMusicMeta() {
   try {
@@ -124,13 +134,32 @@ const fetchMusicList = async () => {
     const headers: Record<string, string> = {};
     if (token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch("/api/music-list", { headers });
-    const files = await res.json();
-    if (files.length > 0) {
-      musicList.value = files;
-      upNext.value = upNext.value.filter((n) => files.includes(n));
+    const raw = await res.json().catch(() => []);
+    const entries: unknown[] = Array.isArray(raw) ? raw : [];
+    const keys = entries
+      .map((x) => {
+        if (x && typeof x === "object") {
+          const e = x as { path?: unknown; mountId?: string; builtin?: boolean };
+          const p = String(e.path || "");
+          return e.builtin || !e.mountId ? p : `${e.mountId}:${p}`;
+        }
+        return String(x);
+      })
+      .filter(Boolean);
+    const urlMap: Record<string, string> = {};
+    entries.forEach((x, i) => {
+      if (x && typeof x === "object") {
+        const e = x as { streamUrl?: string };
+        if (e.streamUrl && keys[i]) urlMap[keys[i]] = e.streamUrl;
+      }
+    });
+    streamUrls.value = urlMap;
+    if (keys.length > 0) {
+      musicList.value = keys;
+      upNext.value = upNext.value.filter((n) => keys.includes(n));
       void fetchMusicMeta();
       // 初始化播放第一首
-      const firstSong = files[Math.floor(Math.random() * files.length)];
+      const firstSong = keys[Math.floor(Math.random() * keys.length)];
       currentSongName.value = firstSong;
       history.value = [firstSong];
       historyIndex.value = 0;

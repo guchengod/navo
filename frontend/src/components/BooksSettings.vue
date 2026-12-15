@@ -9,6 +9,7 @@ import {
   type BookSource,
   type ScanStats,
 } from "@/utils/booksApi";
+import { storageApi, type StorageMountView, type StorageProfileView } from "@/utils/storageApi";
 
 defineProps<{ embedded?: boolean }>();
 
@@ -17,32 +18,29 @@ const emit = defineEmits<Emit>();
 
 type Draft = {
   id: string;
+  profileId: string;
   name: string;
-  type: "local" | "s3";
-  root: string;
-  endpoint: string;
-  region: string;
+  subPath: string;
   bucket: string;
   prefix: string;
-  accessKey: string;
-  secret: string;
-  pathStyle: boolean;
   writeable: boolean;
+  isDefault: boolean;
+  ignore: string[];
 };
+
+const profiles = ref<StorageProfileView[]>([]);
+const mounts = ref<StorageMountView[]>([]);
 
 const emptyDraft = (): Draft => ({
   id: "",
+  profileId: profiles.value[0]?.id || "",
   name: "",
-  type: "local",
-  root: "",
-  endpoint: "",
-  region: "auto",
+  subPath: "",
   bucket: "",
   prefix: "",
-  accessKey: "",
-  secret: "",
-  pathStyle: false,
   writeable: true,
+  isDefault: mounts.value.length === 0,
+  ignore: [],
 });
 
 const sources = ref<BookSource[]>([]);
@@ -60,6 +58,9 @@ const notice = ref("");
 let pollTimer: number | null = null;
 
 const editing = computed(() => !!draft.value);
+const selectedProfile = computed(
+  () => profiles.value.find((p) => p.id === draft.value?.profileId) || null,
+);
 const statsLine = computed(() => {
   const s = stats.value;
   if (!s) return "";
@@ -71,8 +72,15 @@ async function load() {
   error.value = "";
   needLogin.value = false;
   try {
-    const [src, summary] = await Promise.all([booksApi.sources(), booksApi.summary().catch(() => null)]);
+    const [src, summary, p, m] = await Promise.all([
+      booksApi.sources(),
+      booksApi.summary().catch(() => null),
+      storageApi.profiles().catch(() => ({ profiles: [] as StorageProfileView[] })),
+      storageApi.mounts("books").catch(() => ({ mounts: [] as StorageMountView[] })),
+    ]);
     sources.value = src.sources ?? [];
+    profiles.value = p.profiles ?? [];
+    mounts.value = m.mounts ?? [];
     settings.value = src.settings;
     if (summary) {
       stats.value = summary.stats;
@@ -125,20 +133,17 @@ function startAdd() {
   testResult.value = null;
 }
 
-function startEdit(source: BookSource) {
+function startEdit(mount: StorageMountView) {
   draft.value = {
-    id: source.id,
-    name: source.name,
-    type: source.type,
-    root: source.root ?? "",
-    endpoint: source.endpoint ?? "",
-    region: source.region ?? "auto",
-    bucket: source.bucket ?? "",
-    prefix: source.prefix ?? "",
-    accessKey: source.accessKey ?? "",
-    secret: "",
-    pathStyle: !!source.pathStyle,
-    writeable: !!source.writeable,
+    id: mount.id,
+    profileId: mount.profileId,
+    name: mount.name,
+    subPath: mount.subPath || "",
+    bucket: mount.bucket || "",
+    prefix: mount.prefix || "",
+    writeable: !!mount.writeable,
+    isDefault: !!mount.isDefault,
+    ignore: mount.ignore || [],
   };
   testResult.value = null;
 }
@@ -155,24 +160,23 @@ async function saveDraft() {
   error.value = "";
   try {
     const payload = {
-      name: d.name,
-      type: d.type,
-      root: d.root,
-      endpoint: d.endpoint,
-      region: d.region,
-      bucket: d.bucket,
-      prefix: d.prefix,
-      accessKey: d.accessKey,
-      pathStyle: d.pathStyle,
+      profileId: d.profileId,
+      component: "books" as const,
+      name: d.name.trim(),
+      subPath: d.subPath.trim(),
+      bucket: d.bucket.trim(),
+      prefix: d.prefix.trim(),
       writeable: d.writeable,
-      ...(d.secret ? { secret: d.secret } : {}),
+      recursive: true,
+      ignore: d.ignore,
+      isDefault: d.isDefault,
     };
-    if (d.id) await booksApi.updateSource(d.id, payload);
-    else await booksApi.createSource(payload);
+    if (d.id) await storageApi.updateMount(d.id, payload);
+    else await storageApi.createMount(payload);
     draft.value = null;
     await load();
     emit("changed");
-    notice.value = "数据源已保存，点扫描建立索引";
+    notice.value = "挂载已保存，点扫描建立索引";
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : "保存失败";
   } finally {
@@ -180,10 +184,10 @@ async function saveDraft() {
   }
 }
 
-async function removeSource(source: BookSource) {
-  if (!window.confirm(`删除数据源「${source.name}」？只删除索引，图书文件不会被删除。`)) return;
+async function removeSource(mount: StorageMountView) {
+  if (!window.confirm(`移除数据源挂载「${mount.name}」？只删除挂载与索引，图书文件不会被删除。`)) return;
   try {
-    await booksApi.deleteSource(source.id);
+    await storageApi.deleteMount(mount.id);
     await load();
     emit("changed");
   } catch (e: unknown) {
@@ -191,17 +195,17 @@ async function removeSource(source: BookSource) {
   }
 }
 
-async function testSource(source: BookSource) {
-  testing.value = source.id;
+async function testSource(mount: StorageMountView) {
+  testing.value = mount.id;
   testResult.value = null;
   try {
-    const res = await booksApi.testSource(source.id);
-    testResult.value = { id: source.id, ok: res.ok, text: `连接正常 · ${res.latencyMs} ms` };
+    const res = await storageApi.testMount(mount.id);
+    testResult.value = { id: mount.id, ok: true, text: `挂载可达 · ${res.latencyMs} ms` };
   } catch (e: unknown) {
     testResult.value = {
-      id: source.id,
+      id: mount.id,
       ok: false,
-      text: e instanceof Error ? e.message : "连接失败",
+      text: e instanceof Error ? e.message : "挂载不可达",
     };
   } finally {
     testing.value = "";
@@ -304,8 +308,8 @@ onBeforeUnmount(() => {
       <!-- 数据源 -->
       <section class="rounded-xl border border-gray-200 bg-white p-4">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-bold">数据源</h3>
-          <span class="text-[11px] text-gray-400">本地目录与 S3 兼容存储可以同时存在</span>
+          <h3 class="text-sm font-bold">数据源挂载</h3>
+          <span class="text-[11px] text-gray-400">连接在存储中心统一配置，这里只选连接与桶/子目录</span>
           <button
             type="button"
             class="ml-auto rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50"
@@ -317,92 +321,82 @@ onBeforeUnmount(() => {
 
         <ul class="mt-3 space-y-2">
           <li
-            v-for="source in sources"
-            :key="source.id"
-            class="rounded-lg border border-gray-200 bg-[#f8fafc] p-3"
+            v-for="mount in mounts"
+            :key="mount.id"
+            class="rounded-lg border border-gray-200 bg-gray-50 p-3"
           >
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold">{{ source.name }}</span>
-              <span class="rounded bg-gray-200/70 px-1.5 text-[10px] font-semibold text-gray-700">
-                {{ source.type === "s3" ? "S3" : "本地" }}
+              <span class="text-xs font-bold">{{ mount.name }}</span>
+              <span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-700">
+                {{ mount.profileType === "s3" ? "S3" : "本地" }}
               </span>
+              <span v-if="mount.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600">上传目标</span>
               <span
                 class="text-[10px] font-semibold"
-                :class="source.writeable ? 'text-green-700' : 'text-gray-500'"
+                :class="mount.writeable ? 'text-green-600' : 'text-gray-500'"
               >
-                {{ source.writeable ? "可写" : "只读" }}
+                {{ mount.writeable ? "可写" : "只读" }}
               </span>
               <div class="ml-auto flex items-center gap-1.5">
                 <button
                   type="button"
-                  class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-white disabled:opacity-50"
-                  :disabled="testing === source.id"
-                  @click="testSource(source)"
+                  class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+                  :disabled="testing === mount.id"
+                  @click="testSource(mount)"
                 >
-                  {{ testing === source.id ? "测试中" : "测试连接" }}
+                  {{ testing === mount.id ? "测试中" : "测试挂载" }}
                 </button>
                 <button
                   type="button"
-                  class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-white"
-                  @click="startEdit(source)"
+                  class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100"
+                  @click="startEdit(mount)"
                 >
                   编辑
                 </button>
                 <button
                   type="button"
                   class="rounded-md border border-red-200 px-2 py-0.5 text-[11px] text-red-600 hover:bg-red-50"
-                  @click="removeSource(source)"
+                  @click="removeSource(mount)"
                 >
-                  删除
+                  移除
                 </button>
               </div>
             </div>
             <p class="mt-1 truncate font-mono text-[11px] text-gray-600">
-              {{ source.type === "s3" ? `${source.bucket} / ${source.prefix || ""}` : source.root }}
+              {{ mount.profileName }} · {{ mount.profileType === "s3" ? `${mount.bucket} / ${mount.prefix || ""}` : `${mount.profileRoot}${mount.subPath ? ` ＋ ${mount.subPath}` : ""}` }}
             </p>
             <p
-              v-if="testResult && testResult.id === source.id"
+              v-if="testResult && testResult.id === mount.id"
               class="mt-1 text-[11px]"
-              :class="testResult.ok ? 'text-green-700' : 'text-red-600'"
+              :class="testResult.ok ? 'text-green-600' : 'text-red-600'"
             >
               {{ testResult.text }}
             </p>
           </li>
-          <li v-if="!sources.length" class="rounded-lg border border-dashed border-gray-300 p-3 text-xs text-gray-500">
-            还没有数据源。添加一个本地目录或 S3 桶，然后扫描。
+          <li v-if="!mounts.length" class="rounded-lg border border-dashed border-gray-300 p-3 text-xs text-gray-500">
+            还没有挂载。{{ profiles.length ? "添加一个本地或 S3 挂载，然后扫描。" : "先到存储中心新建一条连接，再来添加挂载。" }}
           </li>
         </ul>
 
         <div v-if="editing && draft" class="mt-3 rounded-lg border border-gray-300 p-3">
           <div class="grid gap-2 sm:grid-cols-2">
             <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              名称
-              <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="本机图书" />
+              选择存储连接
+              <select v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
+                <option v-for="p in profiles" :key="p.id" :value="p.id">
+                  {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
+                </option>
+              </select>
+              <span v-if="selectedProfile" class="font-mono text-gray-400">
+                {{ selectedProfile.type === "s3" ? selectedProfile.endpoint : selectedProfile.root }}
+              </span>
+              <span v-else class="text-gray-400">还没有连接，请先到存储中心新建。</span>
             </label>
             <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              类型
-              <select v-model="draft.type" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
-                <option value="local">本地目录</option>
-                <option value="s3">S3 兼容</option>
-              </select>
+              挂载名称
+              <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="在书库中显示的名称" />
             </label>
-
-            <template v-if="draft.type === 'local'">
-              <label class="flex flex-col gap-1 text-[11px] text-gray-500 sm:col-span-2">
-                绝对路径
-                <input v-model="draft.root" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="/volume1/books" />
-              </label>
-            </template>
-
-            <template v-else>
-              <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-                Endpoint
-                <input v-model="draft.endpoint" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="https://minio.local:9000" />
-              </label>
-              <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-                区域
-                <input v-model="draft.region" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="auto" />
-              </label>
+            <template v-if="selectedProfile?.type === 's3'">
               <label class="flex flex-col gap-1 text-[11px] text-gray-500">
                 桶
                 <input v-model="draft.bucket" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="books" />
@@ -411,18 +405,11 @@ onBeforeUnmount(() => {
                 前缀
                 <input v-model="draft.prefix" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="library/" />
               </label>
-              <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-                Access Key
-                <input v-model="draft.accessKey" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" />
-              </label>
-              <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-                Secret
-                <input
-                  v-model="draft.secret"
-                  type="password"
-                  class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs"
-                  :placeholder="draft.id ? '留空表示不修改' : 'Secret Key'"
-                />
+            </template>
+            <template v-else>
+              <label class="flex flex-col gap-1 text-[11px] text-gray-500 sm:col-span-2">
+                子目录（相对连接根目录）
+                <input v-model="draft.subPath" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="books/" />
               </label>
             </template>
           </div>
@@ -430,22 +417,23 @@ onBeforeUnmount(() => {
           <div class="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
             <label class="flex items-center gap-1.5">
               <input v-model="draft.writeable" type="checkbox" class="accent-blue-500" />
-              允许上传到这个数据源
+              允许上传到这个挂载
             </label>
-            <label v-if="draft.type === 's3'" class="flex items-center gap-1.5">
-              <input v-model="draft.pathStyle" type="checkbox" class="accent-blue-500" />
-              路径风格寻址（MinIO 需要）
+            <label class="flex items-center gap-1.5">
+              <input v-model="draft.isDefault" type="checkbox" class="accent-blue-500" />
+              设为上传目标
             </label>
           </div>
+          <p class="mt-1 text-[11px] text-gray-400">连接与密钥在存储中心维护；上传默认写入上传目标，未设置时写入第一个可写挂载。</p>
 
           <div class="mt-3 flex items-center gap-2">
             <button
               type="button"
               class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-gray-200"
-              :disabled="saving"
+              :disabled="saving || !draft.profileId"
               @click="saveDraft"
             >
-              {{ saving ? "保存中" : "保存数据源" }}
+              {{ saving ? "保存中" : "保存挂载" }}
             </button>
             <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="cancelEdit">
               取消

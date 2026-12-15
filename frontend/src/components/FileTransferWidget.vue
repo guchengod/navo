@@ -8,6 +8,7 @@ import { acquireObjectUrl, releaseObjectUrl, touchObjectUrl } from "@/utils/obje
 import { toBackendUrl } from "@/utils/runtimeUrls";
 import OverlayMotion from "@/components/base/OverlayMotion.vue";
 import { ChunkedUploader } from "@/utils/chunkedUploader";
+import { storageApi, type StorageMountView } from "@/utils/storageApi";
 
 type TransferItem =
   | { id: string; type: "text"; timestamp: number; content: string }
@@ -21,6 +22,8 @@ type TransferItem =
         type: string;
         ext?: string;
         url: string;
+        mountId?: string;
+        mountName?: string;
         thumbs?: Record<string, string>;
       };
     };
@@ -88,7 +91,29 @@ const contextMenuTargetId = ref<string | null>(null);
 
 const queue = ref<UploadQueueItem[]>([]);
 const uploadingCount = ref(0);
-const MAX_CONCURRENCY = 2;
+const transferMounts = ref<StorageMountView[]>([]);
+const uploadMountId = ref("");
+async function loadTransferMounts() {
+  try {
+    const m = await storageApi.mounts("transfer");
+    const writable = (m.mounts ?? []).filter((x) => x.writeable);
+    transferMounts.value = writable;
+    if (!writable.some((x) => x.id === uploadMountId.value)) {
+      const preferredId = store.appConfig.transferUploadMountId || "";
+      uploadMountId.value =
+        writable.find((x) => x.id === preferredId)?.id ||
+        writable.find((x) => x.isDefault)?.id ||
+        writable[0]?.id ||
+        "";
+    }
+  } catch {
+    // best effort; upload falls back to the backend default mount
+  }
+}
+const maxConcurrency = () => {
+  const n = Math.floor(Number(store.appConfig.transferMaxConcurrency || 2));
+  return Math.min(5, Math.max(1, Number.isFinite(n) && n > 0 ? n : 2));
+};
 const LARGE_DOWNLOAD_CONFIRM_BYTES = 50 * 1024 * 1024;
 
 const previewOpen = ref(false);
@@ -331,6 +356,7 @@ const scheduleNextPoll = () => {
 
 const fetchItems = async (options: { silent?: boolean } = {}) => {
   if (!store.isLogged) return;
+  void loadTransferMounts();
   const { silent = false } = options;
   if (!silent) loading.value = true;
   error.value = null;
@@ -601,7 +627,7 @@ const onPaste = (e: ClipboardEvent) => {
 
 const startNextUploads = () => {
   if (!store.isLogged) return;
-  while (uploadingCount.value < MAX_CONCURRENCY) {
+  while (uploadingCount.value < maxConcurrency()) {
     const next = queue.value.find((x) => x.status === "queued");
     if (!next) break;
     uploadQueueItem(next);
@@ -645,6 +671,7 @@ const uploadQueueItem = async (q: UploadQueueItem) => {
   q.error = undefined;
 
   const uploader = new ChunkedUploader(store.getHeaders, {
+    chunkSize: Math.min(20, Math.max(1, Math.floor(Number(store.appConfig.transferChunkSizeMb || 5)) || 5)) * 1024 * 1024,
     onProgress: (bytesUploaded, totalBytes, _uploadedChunks, _totalChunks) => {
       q.progress = Math.max(0, Math.min(1, bytesUploaded / totalBytes));
     },
@@ -686,6 +713,7 @@ const uploadQueueItem = async (q: UploadQueueItem) => {
   });
 
   activeUploaders.set(q.id, uploader);
+  uploader.mountId = uploadMountId.value;
 
   try {
     await uploader.start(q.file);
@@ -1063,6 +1091,15 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex items-center gap-2">
+          <select
+            v-if="transferMounts.length"
+            v-model="uploadMountId"
+            class="px-2 py-1.5 text-xs rounded-lg bg-white/10 text-white border border-white/10"
+            aria-label="上传目标数据源"
+            @click.stop
+          >
+            <option v-for="m in transferMounts" :key="m.id" :value="m.id" class="text-gray-900">{{ m.name }}{{ m.isDefault ? "（默认）" : "" }}</option>
+          </select>
           <button
             class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors"
             :class="
@@ -1520,6 +1557,7 @@ onBeforeUnmount(() => {
                   <div class="text-[11px] text-white/60">
                     {{ it.type === "file" ? formatBytes(it.file.size) : "" }} ·
                     {{ formatTime(it.timestamp) }}
+                    <span v-if="it.type === 'file' && it.file.mountName" class="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/80">{{ it.file.mountName }}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">

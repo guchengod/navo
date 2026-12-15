@@ -1,12 +1,14 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -15,6 +17,7 @@ import (
 	"unicode"
 
 	"flatnasgo-backend/config"
+	"flatnasgo-backend/storage"
 
 	"github.com/dhowden/tag"
 	"github.com/gin-gonic/gin"
@@ -30,7 +33,7 @@ var (
 	mbLastCall          time.Time
 )
 
-const musicUpstreamUserAgent = "FlatNas/1.2.15 (https://github.com/galvinsan/FlatNas)"
+const musicUpstreamUserAgent = "Navo/1.2.30 (https://github.com/galvinsandan/navo)"
 
 type musicMetaEntry struct {
 	Title         string `json:"title,omitempty"`
@@ -94,7 +97,43 @@ func parseMusicFilename(name string) (artist, title string) {
 	return "", base
 }
 
+// stripMusicMountPrefix removes a "<mountId>:" store-key prefix so display
+// names and filename-derived titles never leak the mount UUID. Registered
+// music mounts resolve via splitMusicMountKey; unregistered UUID-shaped
+// prefixes (e.g. a since-removed mount) are stripped by shape.
+func stripMusicMountPrefix(name string) string {
+	if _, rel, _, qualified := splitMusicMountKey(name); qualified {
+		return rel
+	}
+	idx := strings.Index(name, ":")
+	if idx != 36 || !isUUIDShape(name[:idx]) {
+		return name
+	}
+	return name[idx+1:]
+}
+
+func isUUIDShape(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch i {
+		case 8, 13, 18, 23:
+			if c != '-' {
+				return false
+			}
+		default:
+			if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func validateBaseName(name string) string {
+	name = stripMusicMountPrefix(name)
 	base := filepath.Base(strings.ReplaceAll(normalizeAssetKey(name), "/", string(filepath.Separator)))
 	return strings.TrimSpace(strings.TrimSuffix(base, filepath.Ext(base)))
 }
@@ -190,29 +229,11 @@ func mergeEmbeddedIntoEntry(entry musicMetaEntry, emb embeddedTags) musicMetaEnt
 }
 
 // resolveMusicFile validates a client-supplied music path and returns its
-// normalized key + absolute path inside config.MusicDir.
+// store key + absolute path. Bare relative paths resolve on the builtin
+// mount (historical config.MusicDir); "<mountId>:<rel>" resolves on that
+// local mount. See resolveLocalMusicFile in music_mounts.go.
 func resolveMusicFile(raw string) (normalized, absPath string, ok bool) {
-	normalized = normalizeAssetKey(raw)
-	if normalized == "" || !isSupportedMusicFile(normalized) {
-		return "", "", false
-	}
-	absDir, err := filepath.Abs(config.MusicDir)
-	if err != nil {
-		return "", "", false
-	}
-	absPath, err = filepath.Abs(filepath.Join(absDir, filepath.FromSlash(normalized)))
-	if err != nil {
-		return "", "", false
-	}
-	rel, err := filepath.Rel(absDir, absPath)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", "", false
-	}
-	info, err := os.Stat(absPath)
-	if err != nil || info.IsDir() {
-		return "", "", false
-	}
-	return normalized, absPath, true
+	return resolveLocalMusicFile(raw)
 }
 
 // canModifyMusicFile mirrors DeleteMusic ownership rules for write actions.
@@ -375,27 +396,27 @@ type musicMetaRequest struct {
 	MBID string `json:"mbid"`
 }
 
-func bindMusicMetaFile(c *gin.Context) (normalized, absPath string, ok bool) {
+func bindMusicMetaFile(c *gin.Context) (normalized string, resolved storage.Resolved, rel string, ok bool) {
 	var req musicMetaRequest
 	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Path) == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "path_required"})
-		return "", "", false
+		return "", storage.Resolved{}, "", false
 	}
-	normalized, absPath, ok = resolveMusicFile(req.Path)
+	normalized, resolved, rel, ok = resolveMusicMountFile(c.Request.Context(), req.Path)
 	if !ok {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "file_not_found"})
-		return "", "", false
+		return "", storage.Resolved{}, "", false
 	}
 	username := c.GetString("username")
 	if username == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": "unauthorized"})
-		return "", "", false
+		return "", storage.Resolved{}, "", false
 	}
 	if !canModifyMusicFile(username, normalized) {
 		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "permission_denied"})
-		return "", "", false
+		return "", storage.Resolved{}, "", false
 	}
-	return normalized, absPath, true
+	return normalized, resolved, rel, true
 }
 
 func mbSearchCandidates(artist, title string) ([]musicMetaCandidate, int, error) {
@@ -509,7 +530,7 @@ func mbFetchRecordingEntry(mbid string) (musicMetaEntry, int, error) {
 
 // SearchMusicMeta returns MusicBrainz recording candidates for a local file.
 func SearchMusicMeta(c *gin.Context) {
-	normalized, _, ok := bindMusicMetaFile(c)
+	normalized, _, _, ok := bindMusicMetaFile(c)
 	if !ok {
 		return
 	}
@@ -540,7 +561,7 @@ func ApplyMusicMeta(c *gin.Context) {
 	}
 	// Reuse the shared guard via a synthetic bind is awkward (body consumed),
 	// so validate inline with the same helpers.
-	normalized, _, ok := resolveMusicFile(req.Path)
+	normalized, _, _, ok := resolveMusicMountFile(c.Request.Context(), req.Path)
 	if !ok {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "file_not_found"})
 		return
@@ -740,7 +761,7 @@ func lookupLyricsText(artist, title, album string, duration int, parsedArtist, p
 // FetchMusicLyrics looks lyrics up on LRCLIB and stores them as a same-name
 // .lrc sidecar next to the audio file.
 func FetchMusicLyrics(c *gin.Context) {
-	normalized, absPath, ok := bindMusicMetaFile(c)
+	normalized, resolved, rel, ok := bindMusicMetaFile(c)
 	if !ok {
 		return
 	}
@@ -781,8 +802,7 @@ func FetchMusicLyrics(c *gin.Context) {
 	if !strings.HasSuffix(text, "\n") {
 		text += "\n"
 	}
-	lrcPath := lrcSidecarPath(absPath)
-	if err := os.WriteFile(lrcPath, []byte(text), 0644); err != nil {
+	if err := writeMusicLyricsSidecar(c.Request.Context(), resolved, rel, text); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "save_failed"})
 		return
 	}
@@ -790,14 +810,14 @@ func FetchMusicLyrics(c *gin.Context) {
 		"success": true,
 		"found":   true,
 		"synced":  synced,
-		"file":    filepath.Base(lrcPath),
+		"file":    path.Base(musicLrcRel(rel)),
 	})
 }
 
 // GetMusicLyrics returns the same-name .lrc sidecar content for a track.
 func GetMusicLyrics(c *gin.Context) {
 	raw := c.Query("file")
-	normalized, absPath, ok := resolveMusicFile(raw)
+	normalized, resolved, rel, ok := resolveMusicMountFile(c.Request.Context(), raw)
 	if !ok {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_lyrics"})
 		return
@@ -807,26 +827,28 @@ func GetMusicLyrics(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"success": true, "found": false, "text": ""})
 		return
 	}
-	data, err := os.ReadFile(lrcSidecarPath(absPath))
-	if err != nil {
-		if emb := parseEmbeddedTags(absPath); emb.Lyrics != "" {
-			c.JSON(http.StatusOK, gin.H{"success": true, "text": emb.Lyrics, "file": filepath.Base(absPath)})
-			return
-		}
-		c.JSON(http.StatusOK, gin.H{"success": true, "found": false, "text": ""})
+	if data, exists := readMusicLyricsSidecar(c.Request.Context(), resolved, rel); exists {
+		c.JSON(http.StatusOK, gin.H{
+			"success": true,
+			"text":    string(data),
+			"file":    path.Base(musicLrcRel(rel)),
+		})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"text":    string(data),
-		"file":    filepath.Base(lrcSidecarPath(absPath)),
-	})
+	if localPath, cleanup, mok := materializeMusicFile(c.Request.Context(), resolved, rel); mok {
+		defer cleanup()
+		if emb := parseEmbeddedTags(localPath); emb.Lyrics != "" {
+			c.JSON(http.StatusOK, gin.H{"success": true, "text": emb.Lyrics, "file": path.Base(rel)})
+			return
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "found": false, "text": ""})
 }
 
 // GetMusicCover serves the picture embedded in the music file itself.
 func GetMusicCover(c *gin.Context) {
 	raw := c.Query("file")
-	normalized, absPath, ok := resolveMusicFile(raw)
+	normalized, resolved, rel, ok := resolveMusicMountFile(c.Request.Context(), raw)
 	if !ok {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_cover"})
 		return
@@ -835,14 +857,24 @@ func GetMusicCover(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_cover"})
 		return
 	}
-	pic, err := readEmbeddedPicture(absPath)
+	localPath, cleanup, mok := materializeMusicFile(c.Request.Context(), resolved, rel)
+	if !mok {
+		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_cover"})
+		return
+	}
+	defer cleanup()
+	pic, err := readEmbeddedPicture(localPath)
 	if err != nil || pic == nil {
 		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_cover"})
 		return
 	}
-	etag := ""
-	if info, serr := os.Stat(absPath); serr == nil {
-		etag = fmt.Sprintf("\"%d-%d\"", info.Size(), info.ModTime().Unix())
+	etag := fmt.Sprintf("\"%d\"", len(pic.Data))
+	if resolved.Type == storage.TypeLocal {
+		if absPath, aok := localMusicAbsPath(resolved, rel); aok {
+			if info, serr := os.Stat(absPath); serr == nil {
+				etag = fmt.Sprintf("\"%d-%d\"", info.Size(), info.ModTime().Unix())
+			}
+		}
 	}
 	c.Header("Cache-Control", "private, max-age=86400")
 	if etag != "" {
@@ -881,7 +913,7 @@ func GetMusicMetaList(c *gin.Context) {
 		asset := assets.Music[key]
 		if canAccessOwnedAsset(asset.Owner, username) {
 			if entry.CoverURL == "" && entry.EmbeddedCover {
-				entry.CoverURL = "/api/music-cover?file=" + url.QueryEscape(key)
+				entry.CoverURL = "/api/music/cover?file=" + url.QueryEscape(key)
 			}
 			out[key] = entry
 		}
@@ -956,40 +988,47 @@ func listMusicFilesForBatch(username string) []string {
 		return nil
 	}
 	files := []string{}
-	_ = filepath.Walk(config.MusicDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !isSupportedMusicFile(path) {
-			return nil
+	mounts, err := musicResolvedMounts()
+	if err != nil {
+		return files
+	}
+	ctx := context.Background()
+	for _, m := range mounts {
+		list, lerr := listMountMusicFiles(ctx, m)
+		if lerr != nil {
+			continue
 		}
-		rel, rerr := filepath.Rel(config.MusicDir, path)
-		if rerr != nil {
-			return nil
+		for _, rel := range list {
+			key := musicMountKey(m, rel)
+			if canAccessOwnedAsset(store.Music[key].Owner, username) {
+				files = append(files, key)
+			}
 		}
-		rel = normalizeAssetKey(rel)
-		if canAccessOwnedAsset(store.Music[rel].Owner, username) {
-			files = append(files, rel)
-		}
-		return nil
-	})
+	}
 	return files
 }
 
 func completeOneMusicFile(normalized string) (string, string) {
-	_, absPath, ok := resolveMusicFile(normalized)
+	key, resolved, rel, ok := resolveMusicMountFile(context.Background(), normalized)
 	if !ok {
 		return "failed", "file_not_found"
 	}
+	normalized = key
 	musicMetaMu.Lock()
 	store, _ := loadMusicMetaUnlocked()
 	entry, hasMeta := store[normalized]
 	musicMetaMu.Unlock()
 	hasMeta = hasMeta && entry.Title != ""
 
-	_, lrcErr := os.Stat(lrcSidecarPath(absPath))
-	lrcExists := lrcErr == nil
+	lrcExists := musicLyricsSidecarExists(context.Background(), resolved, rel)
 
 	// Embedded tags in the file itself fill anything the store does not have
 	// yet, and embedded lyrics become the sidecar when none exists.
-	emb := parseEmbeddedTags(absPath)
+	emb := embeddedTags{}
+	if localPath, cleanup, mok := materializeMusicFile(context.Background(), resolved, rel); mok {
+		emb = parseEmbeddedTags(localPath)
+		cleanup()
+	}
 	changed := false
 	if !emb.empty() {
 		merged := mergeEmbeddedIntoEntry(entry, emb)
@@ -1004,7 +1043,7 @@ func completeOneMusicFile(normalized string) (string, string) {
 		if !strings.HasSuffix(text, "\n") {
 			text += "\n"
 		}
-		if werr := os.WriteFile(lrcSidecarPath(absPath), []byte(text), 0644); werr == nil {
+		if werr := writeMusicLyricsSidecar(context.Background(), resolved, rel, text); werr == nil {
 			lrcExists = true
 			changed = true
 		}
@@ -1081,7 +1120,7 @@ func completeOneMusicFile(normalized string) (string, string) {
 	if !strings.HasSuffix(text, "\n") {
 		text += "\n"
 	}
-	if err := os.WriteFile(lrcSidecarPath(absPath), []byte(text), 0644); err != nil {
+	if err := writeMusicLyricsSidecar(context.Background(), resolved, rel, text); err != nil {
 		return "failed", "save_failed"
 	}
 	return "succeeded", ""

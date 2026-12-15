@@ -39,6 +39,7 @@
     "idb": "^8.0.3",
     "lunar-javascript": "^1.7.7",
     "pako": "^3.0.3",
+    "pdfjs-dist": "^6.5.438",
     "pinia": "^4.1.0",
     "prismjs": "^1.30.0",
     "smooth-corners": "^1.1.0",

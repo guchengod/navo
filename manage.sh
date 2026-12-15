@@ -2,19 +2,19 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-# FlatNas Debian 管理脚本 (优化版)
+# Navo Debian 管理脚本 (优化版)
 # 说明：
-#   用于管理 FlatNas 服务 (启动/停止/重启/查看日志/修改端口/配置HTTPS)
+#   用于管理 Navo 服务 (启动/停止/重启/查看日志/修改端口/配置HTTPS)
 #   基于 deploy.sh 的配置结构进行统一
 #
 # 使用方式：
-#   cd /path/to/flatnas
+#   cd /path/to/navo
 #   chmod +x manage.sh
 #   sudo ./manage.sh
 
-APP_NAME="flatnas"
-APP_USER="flatnas"
-SERVICE_NAME="flatnas"
+APP_NAME="navo"
+APP_USER="navo"
+SERVICE_NAME="navo"
 
 # 目录结构 (保持与 deploy.sh 一致)
 INSTALL_DIR="/opt/${APP_NAME}"
@@ -106,7 +106,7 @@ require_free_port() {
   local port="$1"
   local name="$2"
   if is_port_in_use "${port}"; then
-    # 如果是 Nginx 或 FlatNas 自己占用了，可以接受(因为我们要重启它们)
+    # 如果是 Nginx 或 Navo 自己占用了，可以接受(因为我们要重启它们)
     if systemctl is-active --quiet nginx || systemctl is-active --quiet "${SERVICE_NAME}"; then
        return 0
     fi
@@ -292,7 +292,7 @@ EOF
 write_systemd_service() {
   cat > "${SYSTEMD_SERVICE}" <<EOF
 [Unit]
-Description=FlatNas Go Service
+Description=Navo Go Service
 After=network.target
 
 [Service]
@@ -455,7 +455,7 @@ view_logs_flow() {
 
 uninstall_flow() {
   echo "!!!"
-  echo "警告：此操作将完全删除 FlatNas 服务、配置文件、日志及数据！"
+  echo "警告：此操作将完全删除 Navo 服务、配置文件、日志及数据！"
   echo "!!!"
   
   if ! confirm_twice "确定要卸载吗？"; then
@@ -497,7 +497,7 @@ uninstall_flow() {
 main_menu() {
   while true; do
     echo "=============================="
-    echo "   FlatNas 管理面板"
+    echo "   Navo 管理面板"
     echo "=============================="
     echo "1. 查看服务状态"
     echo "2. 修改端口配置"

@@ -168,10 +168,10 @@ const applyWidgetJs = () => {
   } else {
     const id = props.widget.id;
     script.textContent =
-      `;(async (ctx) => {\ntry {\n${src}\n} catch (e) {\nconsole.error('[FlatNas Widget JS ${id}]', e);\n}\n})(window.FlatNasWidgetCtx);`;
+      `;(async (ctx) => {\ntry {\n${src}\n} catch (e) {\nconsole.error('[Navo Widget JS ${id}]', e);\n}\n})(window.FlatNasWidgetCtx);`;
   }
 
-  script.onerror = (e) => console.error(`[FlatNas Widget JS ${props.widget.id}] load error:`, e);
+  script.onerror = (e) => console.error(`[Navo Widget JS ${props.widget.id}] load error:`, e);
   document.body.appendChild(script);
 };
 

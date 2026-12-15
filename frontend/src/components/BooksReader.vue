@@ -1,6 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { booksApi, type BookEntry, type BooksSettings } from "@/utils/booksApi";
+import {
+  buildLocator,
+  clamp01,
+  initialOffset,
+  initialPage,
+  overallPercent,
+  pagePercent,
+  scrollFraction,
+} from "@/utils/booksProgress";
+import * as pdfjsLib from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const props = defineProps<{
   entry: BookEntry;
@@ -20,19 +34,61 @@ const isDark = () =>
   typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 const theme = () => (isDark() ? "dark" : "light");
 
-const chapter = ref(props.entry.progress?.chapter ?? 0);
-const page = ref(0);
-const percent = ref(props.entry.progress?.percent ?? 0);
+const initialProgress = props.entry.progress;
+const chapter = ref(initialProgress?.chapter ?? 0);
+const page = ref(
+  pages.value.length
+    ? Math.min(initialPage(initialProgress), pages.value.length - 1)
+    : initialPage(initialProgress),
+);
+const offset = ref(
+  book.value.format === "txt"
+    ? initialOffset(initialProgress, 1)
+    : initialOffset(initialProgress, chapters.value.length),
+);
+const pdfPercent = ref(initialProgress?.percent ?? 0);
+const pdfEl = ref<HTMLElement | null>(null);
+const pdfTotal = ref(0);
+const pdfPage = ref(book.value.format === "pdf" ? initialPage(initialProgress) : 0);
+const pdfSizes = ref<Array<{ w: number; h: number }>>([]);
+let pdfDoc: PDFDocumentProxy | null = null;
+let pdfLoadingTask: PDFDocumentLoadingTask | null = null;
+let pdfObserver: IntersectionObserver | null = null;
+const pdfPageEls = new Map<number, HTMLElement>();
+const pdfCanvases = new Map<number, HTMLCanvasElement>();
+const pdfRendered = new Set<number>();
+const pdfTasks = new Map<number, RenderTask>();
 const loading = ref(false);
 const error = ref("");
 const tocOpen = ref(false);
 const text = ref("");
 const textEl = ref<HTMLElement | null>(null);
+const chapterFrame = ref<HTMLIFrameElement | null>(null);
 let saveTimer: number | null = null;
 let dirty = false;
+let frameWin: Window | null = null;
+let restoreToken = 0;
+let userScrolled = false;
+let restoring = false;
 
 const fontSize = computed(() => props.settings?.fontSize ?? 17);
 const lineHeight = computed(() => props.settings?.lineHeight ?? 1.9);
+const percent = computed(() => {
+  switch (book.value.format) {
+    case "epub":
+      return overallPercent(chapter.value, chapters.value.length, offset.value);
+    case "cbz":
+      return pagePercent(page.value, pages.value.length);
+    case "txt":
+      return clamp01(offset.value) * 100;
+    case "pdf":
+      return pdfTotal.value > 0
+        ? overallPercent(pdfPage.value, pdfTotal.value, offset.value)
+        : pdfPercent.value;
+    default:
+      return pdfPercent.value;
+  }
+});
 
 const src = computed(() => {
   const b = book.value;
@@ -53,8 +109,10 @@ const chapterTitle = computed(() => {
 
 function clampChapter(next: number) {
   if (!chapters.value.length) return;
+  detachFrame();
+  restoreToken++;
   chapter.value = Math.max(0, Math.min(chapters.value.length - 1, next));
-  percent.value = ((chapter.value + 1) / chapters.value.length) * 100;
+  offset.value = 0;
   markDirty();
   if (typeof window !== "undefined" && window.innerWidth < 640) tocOpen.value = false;
 }
@@ -62,18 +120,19 @@ function clampChapter(next: number) {
 function clampPage(next: number) {
   if (!pages.value.length) return;
   page.value = Math.max(0, Math.min(pages.value.length - 1, next));
-  percent.value = ((page.value + 1) / pages.value.length) * 100;
   markDirty();
 }
 
 function nextUnit() {
   if (book.value.format === "epub") clampChapter(chapter.value + 1);
   else if (book.value.format === "cbz") clampPage(page.value + 1);
+  else if (book.value.format === "pdf") gotoPdfPage(pdfPage.value + 1);
 }
 
 function prevUnit() {
   if (book.value.format === "epub") clampChapter(chapter.value - 1);
   else if (book.value.format === "cbz") clampPage(page.value - 1);
+  else if (book.value.format === "pdf") gotoPdfPage(pdfPage.value - 1);
 }
 
 function markDirty() {
@@ -87,22 +146,233 @@ async function persist(force = false) {
   dirty = false;
   try {
     await booksApi.saveProgress(book.value.id, {
-      chapter: chapter.value,
+      chapter:
+        book.value.format === "cbz"
+          ? page.value
+          : book.value.format === "pdf"
+            ? pdfPage.value
+            : chapter.value,
       percent: Math.round(percent.value * 10) / 10,
-      locator: book.value.format === "cbz" ? `page:${page.value}` : `chapter:${chapter.value}`,
+      offset: Math.round(clamp01(offset.value) * 10000) / 10000,
+      locator: buildLocator(
+        book.value.format,
+        book.value.format === "pdf" ? pdfPage.value : chapter.value,
+        page.value,
+        offset.value,
+      ),
     });
   } catch {
-    // A failed save is not worth interrupting the reading session.
+    // A failed save is not worth interrupting the reading session; keep the
+    // dirty flag so the next scroll, close, or unmount retries the save.
+    dirty = true;
   }
 }
 
 function onTextScroll() {
   const el = textEl.value;
   if (!el) return;
-  const max = el.scrollHeight - el.clientHeight;
-  if (max > 0) {
-    percent.value = Math.min(100, (el.scrollTop / max) * 100);
+  const frac = scrollFraction(el.scrollTop, el.scrollHeight, el.clientHeight);
+  if (Math.abs(frac - offset.value) > 0.0005) {
+    offset.value = frac;
     markDirty();
+  }
+}
+
+function setPdfPageEl(i: number, el: unknown) {
+  const node = el as HTMLElement | null;
+  if (node) pdfPageEls.set(i, node);
+  else pdfPageEls.delete(i);
+}
+
+function setPdfCanvas(i: number, el: unknown) {
+  const node = el as HTMLCanvasElement | null;
+  if (node) pdfCanvases.set(i, node);
+  else pdfCanvases.delete(i);
+}
+
+function currentPdfPosition() {
+  const el = pdfEl.value;
+  if (!el || !pdfTotal.value) return null;
+  const centerY = el.getBoundingClientRect().top + el.clientHeight / 2;
+  for (let i = 0; i < pdfTotal.value; i++) {
+    const p = pdfPageEls.get(i);
+    if (!p) continue;
+    const r = p.getBoundingClientRect();
+    if (centerY < r.top) return { page: i, frac: 0 };
+    if (centerY <= r.bottom) return { page: i, frac: clamp01((centerY - r.top) / r.height) };
+  }
+  return { page: pdfTotal.value - 1, frac: 1 };
+}
+
+function onPdfScroll() {
+  const pos = currentPdfPosition();
+  if (!pos) return;
+  if (pos.page !== pdfPage.value || Math.abs(pos.frac - offset.value) > 0.0005) {
+    pdfPage.value = pos.page;
+    offset.value = pos.frac;
+    markDirty();
+  }
+}
+
+function scrollToPdfPage(i: number, frac: number) {
+  const el = pdfEl.value;
+  const p = pdfPageEls.get(i);
+  if (!el || !p) return;
+  const cRect = el.getBoundingClientRect();
+  const r = p.getBoundingClientRect();
+  el.scrollTop += r.top - cRect.top + frac * r.height - el.clientHeight / 2;
+}
+
+async function renderPdfPage(i: number) {
+  if (!pdfDoc || pdfRendered.has(i)) return;
+  const canvas = pdfCanvases.get(i);
+  const wrap = pdfPageEls.get(i);
+  if (!canvas || !wrap) return;
+  pdfRendered.add(i);
+  try {
+    const page = await pdfDoc.getPage(i + 1);
+    const base = page.getViewport({ scale: 1 });
+    pdfSizes.value[i] = { w: base.width, h: base.height };
+    const containerW = pdfEl.value?.clientWidth || wrap.clientWidth || 800;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const viewport = page.getViewport({ scale: (containerW * dpr) / base.width });
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const task = page.render({ canvas, viewport });
+    pdfTasks.set(i, task);
+    await task.promise;
+  } catch {
+    pdfRendered.delete(i);
+  }
+}
+
+function teardownPdf() {
+  pdfObserver?.disconnect();
+  pdfObserver = null;
+  for (const task of pdfTasks.values()) {
+    try {
+      task.cancel();
+    } catch {
+      // already settled
+    }
+  }
+  pdfTasks.clear();
+  pdfRendered.clear();
+  if (pdfLoadingTask) {
+    void pdfLoadingTask.destroy();
+    pdfLoadingTask = null;
+  }
+  pdfDoc = null;
+}
+
+async function loadPdf() {
+  if (book.value.format !== "pdf" || !links.value.file) return;
+  teardownPdf();
+  pdfTotal.value = 0;
+  loading.value = true;
+  error.value = "";
+  try {
+    const loadingTask = pdfjsLib.getDocument({ url: links.value.file });
+    pdfLoadingTask = loadingTask;
+    const doc = await loadingTask.promise;
+    pdfDoc = doc;
+    pdfTotal.value = doc.numPages;
+    pdfPage.value = Math.min(pdfPage.value, Math.max(0, doc.numPages - 1));
+    const first = await doc.getPage(1);
+    const vp = first.getViewport({ scale: 1 });
+    pdfSizes.value = Array.from({ length: doc.numPages }, () => ({ w: vp.width, h: vp.height }));
+    loading.value = false;
+    await nextTick();
+    pdfObserver?.disconnect();
+    pdfObserver = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (en.isIntersecting) void renderPdfPage(Number((en.target as HTMLElement).dataset.page));
+        }
+      },
+      { root: pdfEl.value, rootMargin: "800px 0px" },
+    );
+    pdfPageEls.forEach((el) => pdfObserver?.observe(el));
+    await renderPdfPage(pdfPage.value);
+    await nextTick();
+    if (pdfPage.value > 0 || offset.value > 0) scrollToPdfPage(pdfPage.value, clamp01(offset.value));
+    void renderPdfPage(Math.max(0, pdfPage.value - 1));
+    void renderPdfPage(pdfPage.value + 1);
+  } catch {
+    error.value = "PDF 载入失败";
+    loading.value = false;
+  }
+}
+
+function gotoPdfPage(next: number) {
+  if (!pdfTotal.value) return;
+  const target = Math.max(0, Math.min(pdfTotal.value - 1, next));
+  const frac = target > pdfPage.value ? 0 : target < pdfPage.value ? 1 : clamp01(offset.value);
+  pdfPage.value = target;
+  offset.value = frac;
+  void renderPdfPage(target);
+  requestAnimationFrame(() => scrollToPdfPage(target, frac));
+  markDirty();
+}
+
+function onUserScroll() {
+  userScrolled = true;
+}
+
+function onChapterScroll() {
+  if (restoring) return;
+  const win = frameWin;
+  if (!win) return;
+  const frac = scrollFraction(
+    win.scrollY,
+    win.document.documentElement.scrollHeight,
+    win.innerHeight,
+  );
+  if (Math.abs(frac - offset.value) > 0.0005) {
+    offset.value = frac;
+    markDirty();
+  }
+}
+
+function detachFrame() {
+  if (frameWin) {
+    frameWin.removeEventListener("scroll", onChapterScroll);
+    frameWin.removeEventListener("wheel", onUserScroll);
+    frameWin.removeEventListener("touchstart", onUserScroll);
+  }
+  frameWin = null;
+}
+
+async function onChapterLoad() {
+  const win = chapterFrame.value?.contentWindow;
+  if (!win) return;
+  detachFrame();
+  frameWin = win;
+  userScrolled = false;
+  win.addEventListener("scroll", onChapterScroll, { passive: true });
+  win.addEventListener("wheel", onUserScroll, { passive: true });
+  win.addEventListener("touchstart", onUserScroll, { passive: true });
+  const target = clamp01(offset.value);
+  if (target <= 0) return;
+  const token = ++restoreToken;
+  restoring = true;
+  try {
+    // Images can still grow the chapter after load; re-apply the saved
+    // fraction until the position settles or the user takes over.
+    for (let i = 0; i < 16; i++) {
+      if (token !== restoreToken || userScrolled) break;
+      const max = win.document.documentElement.scrollHeight - win.innerHeight;
+      if (max > 0) {
+        const y = max * target;
+        win.scrollTo(0, y);
+        if (Math.abs(win.scrollY - y) <= 2) break;
+      }
+      await new Promise<void>((resolve) => {
+        window.setTimeout(() => resolve(), 50);
+      });
+    }
+  } finally {
+    if (token === restoreToken) restoring = false;
   }
 }
 
@@ -140,14 +410,19 @@ async function loadText() {
     loading.value = false;
   }
 }
-
-watch(chapter, () => {
-  if (book.value.format === "epub") percent.value = ((chapter.value + 1) / chapters.value.length) * 100;
+watch(text, async () => {
+  if (book.value.format !== "txt") return;
+  await nextTick();
+  const el = textEl.value;
+  if (el && offset.value > 0) {
+    el.scrollTop = offset.value * (el.scrollHeight - el.clientHeight);
+  }
 });
 
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
-  void loadText();
+  if (book.value.format === "pdf") void loadPdf();
+  else void loadText();
   // Opening a book counts as reading it: this puts it on the shelf even when
   // the reader is closed before a page turn, which is the normal case for PDF.
   void persist(true);
@@ -156,6 +431,9 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
   if (saveTimer !== null) window.clearTimeout(saveTimer);
+  detachFrame();
+  restoreToken++;
+  teardownPdf();
   void persist(true);
 });
 </script>
@@ -281,7 +559,7 @@ onBeforeUnmount(() => {
         <div class="flex min-h-0 min-w-0 flex-1 flex-col">
           <div v-if="error" class="flex flex-1 flex-col items-center justify-center gap-2 text-center">
             <p class="text-sm text-gray-600">{{ error }}</p>
-            <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="loadText">
+            <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="book.format === 'pdf' ? loadPdf() : loadText()">
               重试
             </button>
           </div>
@@ -297,15 +575,30 @@ onBeforeUnmount(() => {
             class="min-h-0 flex-1 border-0"
             sandbox="allow-same-origin"
             referrerpolicy="no-referrer"
+            ref="chapterFrame"
             title="chapter"
+            @load="onChapterLoad"
           ></iframe>
 
-          <iframe
-            v-else-if="book.format === 'pdf' && src"
-            :src="src"
-            class="min-h-0 flex-1 border-0"
-            title="pdf"
-          ></iframe>
+          <div
+            v-else-if="book.format === 'pdf'"
+            ref="pdfEl"
+            class="relative min-h-0 flex-1 overflow-y-auto bg-[#525659] dark:bg-[#1b1f24]"
+            @scroll="onPdfScroll"
+          >
+            <div class="flex flex-col items-center gap-3 py-3">
+              <div
+                v-for="n in pdfTotal"
+                :key="n"
+                :ref="(el) => setPdfPageEl(n - 1, el)"
+                :data-page="n - 1"
+                class="relative w-full max-w-[900px] bg-white shadow"
+                :style="{ aspectRatio: pdfSizes[n - 1] ? `${pdfSizes[n - 1].w} / ${pdfSizes[n - 1].h}` : '1 / 1.294' }"
+              >
+                <canvas :ref="(el) => setPdfCanvas(n - 1, el)" class="absolute inset-0 h-full w-full"></canvas>
+              </div>
+            </div>
+          </div>
 
           <div
             v-else-if="book.format === 'cbz' && currentPageSrc"
@@ -359,13 +652,13 @@ onBeforeUnmount(() => {
           </div>
 
           <footer
-            v-if="book.format === 'epub' || book.format === 'cbz'"
+            v-if="book.format === 'epub' || book.format === 'cbz' || book.format === 'pdf'"
             class="flex items-center gap-1.5 border-t border-gray-200 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 text-[11px] text-gray-500 sm:gap-2 sm:px-3 sm:py-2 dark:border-white/10"
           >
             <button
               type="button"
               class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-[11px] dark:border-white/15 dark:hover:bg-white/5"
-              :disabled="book.format === 'epub' ? chapter <= 0 : page <= 0"
+              :disabled="book.format === 'epub' ? chapter <= 0 : book.format === 'pdf' ? pdfPage <= 0 : page <= 0"
               @click="prevUnit"
             >
               上一{{ book.format === "epub" ? "章" : "页" }}
@@ -374,7 +667,11 @@ onBeforeUnmount(() => {
               type="button"
               class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-[11px] dark:border-white/15 dark:hover:bg-white/5"
               :disabled="
-                book.format === 'epub' ? chapter >= chapters.length - 1 : page >= pages.length - 1
+                book.format === 'epub'
+                  ? chapter >= chapters.length - 1
+                  : book.format === 'pdf'
+                    ? pdfPage >= pdfTotal - 1
+                    : page >= pages.length - 1
               "
               @click="nextUnit"
             >

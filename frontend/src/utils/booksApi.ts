@@ -63,6 +63,7 @@ export interface BookProgress {
   bookId: string;
   chapter: number;
   percent: number;
+  offset?: number;
   locator?: string;
   updatedAt: string;
 }
@@ -104,6 +105,7 @@ export interface BooksSettings {
 export interface BooksSummary {
   stats: BooksStats;
   current: BookEntry | Record<string, never>;
+  shelf?: BookEntry[];
   recent: Book[];
   sources: BookSource[];
   scan: ScanStats;
@@ -161,7 +163,7 @@ export const booksApi = {
     return request<BooksListResult>(`/list?${q.toString()}`);
   },
   get: (id: string) => request<BookEntry>(`/item/${encodeURIComponent(id)}`),
-  saveProgress: (id: string, payload: { chapter: number; percent: number; locator?: string }) =>
+  saveProgress: (id: string, payload: { chapter: number; percent: number; offset?: number; locator?: string }) =>
     request<{ progress: BookProgress }>(`/item/${encodeURIComponent(id)}/progress`, {
       method: "POST",
       body: JSON.stringify(payload),

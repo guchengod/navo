@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"flatnasgo-backend/config"
 	"flatnasgo-backend/models"
+	"flatnasgo-backend/storage"
 	"flatnasgo-backend/utils"
 	"fmt"
 	"image"
@@ -13,6 +15,7 @@ import (
 	_ "image/png"
 	"io"
 	"log"
+	"mime"
 	"net/http"
 	"net/url"
 	"os"
@@ -25,6 +28,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/minio/minio-go/v7"
 	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp"
 )
@@ -40,6 +44,7 @@ var errUploadIndex = errors.New("upload invalid index")
 type DownloadClaims struct {
 	Username string `json:"username"`
 	Filename string `json:"filename"`
+	MountID  string `json:"mountId,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -101,7 +106,10 @@ func authorizeTransferAccess(c *gin.Context, filename string) bool {
 			return []byte(config.GetSecretKeyString()), nil
 		}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 		if err == nil && tok != nil && tok.Valid && claims.Filename == filename {
-			return true
+			mountQ := c.Query("mount")
+			if claims.MountID == "" || mountQ == "" || claims.MountID == mountQ {
+				return true
+			}
 		}
 	}
 
@@ -137,7 +145,7 @@ func calcThumbBounds(src image.Image, maxEdge int) image.Rectangle {
 	return image.Rect(0, 0, nw, maxEdge)
 }
 
-func generateTransferThumbs(srcPath, filename string, sizes []int) (map[string]string, error) {
+func generateTransferThumbs(srcPath, thumbKey, urlSuffix string, sizes []int) (map[string]string, error) {
 	in, err := os.Open(srcPath)
 	if err != nil {
 		return nil, err
@@ -157,7 +165,7 @@ func generateTransferThumbs(srcPath, filename string, sizes []int) (map[string]s
 		dst := image.NewRGBA(dstRect)
 		xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), xdraw.Over, nil)
 
-		dstPath := getTransferThumbFile(filename, size)
+		dstPath := getTransferThumbFile(thumbKey, size)
 		ensureDir(filepath.Dir(dstPath))
 		out, err := os.Create(dstPath)
 		if err != nil {
@@ -181,7 +189,7 @@ func generateTransferThumbs(srcPath, filename string, sizes []int) (map[string]s
 			continue
 		}
 
-		thumbs[strconv.Itoa(size)] = "/api/transfer/thumb/" + filename + "/" + strconv.Itoa(size)
+		thumbs[strconv.Itoa(size)] = "/api/transfer/thumb/" + thumbKey + "/" + strconv.Itoa(size) + urlSuffix
 	}
 
 	if len(thumbs) == 0 && firstErr != nil {
@@ -253,6 +261,12 @@ func GetTransferItems(c *gin.Context) {
 	}
 
 	// 对缺失 thumbs 的图片项进行补充：若磁盘上已有缩略图文件，则填充 URL
+	mountsByID := map[string]string{}
+	if allMounts, merr := transferMounts(); merr == nil {
+		for _, m := range allMounts {
+			mountsByID[m.ID] = m.Name
+		}
+	}
 	for i := range filtered {
 		item := &filtered[i]
 		if item.Type != "file" || item.File == nil || !strings.HasPrefix(strings.ToLower(item.File.Type), "image/") {
@@ -271,15 +285,27 @@ func GetTransferItems(c *gin.Context) {
 		if !needEnrich {
 			continue
 		}
-		filename := filepath.Base(item.File.Url)
+		filename := transferFilenameOfItem(item.File)
+		mountID := transferMountIDOfItem(item.File)
+		if mountID != "" {
+			item.File.MountID = mountID
+			if nm, ok := mountsByID[mountID]; ok {
+				item.File.MountName = nm
+			}
+		}
+		thumbKey := transferThumbKeyByID(mountID, filename)
+		urlSuffix := ""
+		if mountID != "" {
+			urlSuffix = "?mount=" + mountID
+		}
 		for _, size := range []int{64, 128, 256} {
 			sizeKey := strconv.Itoa(size)
 			if item.File.Thumbs[sizeKey] != "" {
 				continue
 			}
-			thumbPath := getTransferThumbFile(filename, size)
+			thumbPath := getTransferThumbFile(thumbKey, size)
 			if _, err := os.Stat(thumbPath); err == nil {
-				item.File.Thumbs[sizeKey] = "/api/transfer/thumb/" + filename + "/" + sizeKey
+				item.File.Thumbs[sizeKey] = "/api/transfer/thumb/" + thumbKey + "/" + sizeKey + urlSuffix
 			}
 		}
 	}
@@ -327,6 +353,7 @@ type UploadSession struct {
 	UploadID    string `json:"uploadId"`
 	Username    string `json:"username"`
 	FileKey     string `json:"fileKey"`
+	MountID     string `json:"mountId,omitempty"`
 	FileName    string `json:"fileName"`
 	Size        int64  `json:"size"`
 	Mime        string `json:"mime"`
@@ -342,6 +369,7 @@ func UploadInit(c *gin.Context) {
 		Size      int64  `json:"size"`
 		Mime      string `json:"mime"`
 		FileKey   string `json:"fileKey"`
+		MountID   string `json:"mountId"`
 		ChunkSize int64  `json:"chunkSize"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -354,6 +382,15 @@ func UploadInit(c *gin.Context) {
 	}
 
 	username := c.GetString("username")
+	targetMount, hasTarget, targetErr := transferUploadTarget(req.MountID)
+	if targetErr != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load storage mounts"})
+		return
+	}
+	if !hasTarget {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "没有可写的文件传输数据源，请先在设置中配置"})
+		return
+	}
 	uploadId := fmt.Sprintf("%x", time.Now().UnixNano()) // Simple ID
 
 	totalChunks := int((req.Size + req.ChunkSize - 1) / req.ChunkSize)
@@ -363,6 +400,7 @@ func UploadInit(c *gin.Context) {
 		Username:    username,
 		FileKey:     req.FileKey,
 		FileName:    req.FileName,
+		MountID:     targetMount.ID,
 		Size:        req.Size,
 		Mime:        req.Mime,
 		ChunkSize:   req.ChunkSize,
@@ -382,6 +420,7 @@ func UploadInit(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success":     true,
 		"uploadId":    uploadId,
+		"mountId":     targetMount.ID,
 		"chunkSize":   req.ChunkSize,
 		"totalChunks": totalChunks,
 		"uploaded":    []int{},
@@ -516,10 +555,18 @@ func UploadComplete(c *gin.Context) {
 	}
 	finalName := fmt.Sprintf("%x%s", randBytes, filepath.Ext(session.FileName))
 
-	finalPath := filepath.Join(getUploadsDir(), finalName)
-	ensureDir(getUploadsDir())
+	targetMount, hasTarget, targetErr := transferUploadTarget(session.MountID)
+	if targetErr != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to finalize upload"})
+		return
+	}
+	if !hasTarget {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "没有可写的文件传输数据源，请先在设置中配置"})
+		return
+	}
 
-	outFile, err := os.Create(finalPath)
+	assembledPath := filepath.Join(userDir, req.UploadId+".assembled")
+	outFile, err := os.Create(assembledPath)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Create file failed"})
 		return
@@ -531,7 +578,7 @@ func UploadComplete(c *gin.Context) {
 		in, err := os.Open(chunkPath)
 		if err != nil {
 			outFile.Close()
-			os.Remove(finalPath)
+			os.Remove(assembledPath)
 			c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Missing chunk %d", i)})
 			return
 		}
@@ -539,11 +586,31 @@ func UploadComplete(c *gin.Context) {
 		in.Close()
 		if err != nil {
 			outFile.Close()
-			os.Remove(finalPath)
+			os.Remove(assembledPath)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to assemble file"})
 			return
 		}
 	}
+	outFile.Close()
+
+	thumbKey := transferThumbKeyForMount(targetMount, finalName)
+	urlSuffix := transferMountURLSuffix(targetMount)
+	var thumbs map[string]string
+	if strings.HasPrefix(strings.ToLower(session.Mime), "image/") {
+		th, terr := generateTransferThumbs(assembledPath, thumbKey, urlSuffix, []int{64, 128, 256})
+		if terr != nil {
+			log.Printf("transfer thumb generation failed for %s: %v", finalName, terr)
+		} else {
+			thumbs = th
+		}
+	}
+
+	if err := putTransferFile(c.Request.Context(), targetMount, finalName, assembledPath, session.Size); err != nil {
+		os.Remove(assembledPath)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to store file"})
+		return
+	}
+	os.Remove(assembledPath)
 
 	// Cleanup
 	os.RemoveAll(chunkDir)
@@ -556,21 +623,14 @@ func UploadComplete(c *gin.Context) {
 		Timestamp: time.Now().UnixMilli(),
 		Sender:    username,
 		File: &models.TransferFile{
-			Name: session.FileName,
-			Size: session.Size,
-			Type: session.Mime,
-			Url:  "/api/transfer/file/" + finalName,
+			Name:      session.FileName,
+			Size:      session.Size,
+			Type:      session.Mime,
+			Url:       transferFileURL(targetMount, finalName),
+			MountID:   targetMount.ID,
+			MountName: targetMount.Name,
+			Thumbs:    thumbs,
 		},
-	}
-
-	if strings.HasPrefix(strings.ToLower(session.Mime), "image/") {
-		thumbs, err := generateTransferThumbs(finalPath, finalName, []int{64, 128, 256})
-		if err != nil {
-			log.Printf("transfer thumb generation failed for %s: %v", finalName, err)
-		}
-		if len(thumbs) > 0 {
-			item.File.Thumbs = thumbs
-		}
 	}
 
 	var data models.TransferData
@@ -653,7 +713,8 @@ func UploadCancel(c *gin.Context) {
 
 func DownloadToken(c *gin.Context) {
 	var body struct {
-		Url string `json:"url"`
+		Url     string `json:"url"`
+		MountID string `json:"mountId"`
 	}
 	_ = c.ShouldBindJSON(&body)
 	u, err := url.Parse(body.Url)
@@ -671,13 +732,33 @@ func DownloadToken(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid url"})
 		return
 	}
-	if _, err := os.Stat(filepath.Join(getUploadsDir(), name)); err != nil {
+	mountID := body.MountID
+	if mountID == "" {
+		mountID = u.Query().Get("mount")
+	}
+	ctx := c.Request.Context()
+	var resolved storage.Resolved
+	if mountID != "" {
+		r, ok, rerr := resolveTransferMountByID(mountID)
+		if rerr != nil || !ok {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Mount not found"})
+			return
+		}
+		resolved = r
+		if !transferFileExists(ctx, resolved, name) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "File not found"})
+			return
+		}
+	} else if fr, found := findTransferMountForFile(ctx, name); found {
+		resolved = fr
+	} else {
 		c.JSON(http.StatusNotFound, gin.H{"error": "File not found"})
 		return
 	}
 	claims := DownloadClaims{
 		Username: username,
 		Filename: name,
+		MountID:  resolved.ID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(10 * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -731,11 +812,13 @@ func DeleteItem(c *gin.Context) {
 			return
 		}
 
-		// Delete file if needed
+		// Delete file from its mount if needed
 		if deletedItem.Type == "file" && deletedItem.File != nil {
-			filename := filepath.Base(deletedItem.File.Url)
-			_ = os.Remove(filepath.Join(getUploadsDir(), filename))
-			removeTransferThumbs(filename)
+			filename := transferFilenameOfItem(deletedItem.File)
+			mountID := transferMountIDOfItem(deletedItem.File)
+			r := resolveTransferMountForItem(deletedItem.File)
+			_ = deleteTransferFile(c.Request.Context(), r, filename)
+			removeTransferThumbs(transferThumbKeyByID(mountID, filename))
 		}
 	}
 
@@ -751,15 +834,87 @@ func ServeFile(c *gin.Context) {
 	if !authorizeTransferAccess(c, filename) {
 		return
 	}
-	path := filepath.Join(getUploadsDir(), filename)
-	c.File(path)
+	mountID := c.Query("mount")
+	var resolved storage.Resolved
+	if mountID != "" {
+		r, ok, rerr := resolveTransferMountByID(mountID)
+		if rerr != nil || !ok {
+			c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"error": "Mount not found"})
+			return
+		}
+		resolved = r
+	} else if fr, found := findTransferMountForFile(c.Request.Context(), filename); found {
+		resolved = fr
+	} else {
+		resolved = legacyTransferResolved()
+	}
+	if resolved.Type == storage.TypeLocal {
+		p, err := localTransferPath(resolved, filename)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid filename"})
+			return
+		}
+		c.File(p)
+		return
+	}
+	client, cerr := storage.S3ClientForResolved(resolved)
+	if cerr != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "storage unavailable"})
+		return
+	}
+	ctx := c.Request.Context()
+	info, serr := client.StatObject(ctx, resolved.Bucket, s3TransferFullKey(resolved, filename), minio.StatObjectOptions{})
+	if serr != nil {
+		c.AbortWithStatus(http.StatusNotFound)
+		return
+	}
+	start, end, partial, rok := parseSingleRange(c.GetHeader("Range"), info.Size)
+	if !rok {
+		c.Header("Content-Range", fmt.Sprintf("bytes */%d", info.Size))
+		c.AbortWithStatusJSON(http.StatusRequestedRangeNotSatisfiable, gin.H{"error": "invalid range"})
+		return
+	}
+	opts := minio.GetObjectOptions{}
+	if partial {
+		if err := opts.SetRange(start, end); err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "invalid range"})
+			return
+		}
+	}
+	obj, gerr := client.GetObject(ctx, resolved.Bucket, s3TransferFullKey(resolved, filename), opts)
+	if gerr != nil {
+		c.AbortWithStatus(http.StatusBadGateway)
+		return
+	}
+	defer obj.Close()
+	if _, serr := obj.Stat(); serr != nil {
+		c.AbortWithStatus(http.StatusBadGateway)
+		return
+	}
+	ct := mime.TypeByExtension(strings.ToLower(filepath.Ext(filename)))
+	if ct == "" {
+		ct = "application/octet-stream"
+	}
+	c.Header("Content-Type", ct)
+	c.Header("Accept-Ranges", "bytes")
+	c.Header("Content-Length", strconv.FormatInt(end-start+1, 10))
+	if partial {
+		c.Header("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, info.Size))
+		c.Status(http.StatusPartialContent)
+	}
+	_, _ = io.Copy(c.Writer, obj)
 }
 
 func ServeThumb(c *gin.Context) {
-	filename := filepath.Base(c.Param("filename"))
-	if filename == "" {
+	thumbKey := filepath.Base(c.Param("filename"))
+	if thumbKey == "" {
 		c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid filename"})
 		return
+	}
+	derivedMountID, actualFilename := splitTransferThumbKey(thumbKey)
+	mountID := c.Query("mount")
+	if mountID == "" {
+		mountID = derivedMountID
 	}
 
 	size, ok := parseThumbSize(c.Param("size"))
@@ -768,11 +923,11 @@ func ServeThumb(c *gin.Context) {
 		return
 	}
 
-	if !authorizeTransferAccess(c, filename) {
+	if !authorizeTransferAccess(c, actualFilename) {
 		return
 	}
 
-	path := getTransferThumbFile(filename, size)
+	path := getTransferThumbFile(transferThumbKeyByID(mountID, actualFilename), size)
 	info, err := os.Stat(path)
 	if err != nil || info.IsDir() {
 		c.AbortWithStatus(http.StatusNotFound)
@@ -794,10 +949,15 @@ func ServeThumb(c *gin.Context) {
 var transferIndexMutex sync.Mutex
 
 func GenerateThumb(c *gin.Context) {
-	filename := filepath.Base(c.Param("filename"))
-	if filename == "" {
+	thumbKey := filepath.Base(c.Param("filename"))
+	if thumbKey == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid filename"})
 		return
+	}
+	derivedMountID, filename := splitTransferThumbKey(thumbKey)
+	mountID := c.Query("mount")
+	if mountID == "" {
+		mountID = derivedMountID
 	}
 
 	size, ok := parseThumbSize(c.Param("size"))
@@ -810,19 +970,31 @@ func GenerateThumb(c *gin.Context) {
 		return
 	}
 
-	thumbPath := getTransferThumbFile(filename, size)
+	thumbPath := getTransferThumbFile(transferThumbKeyByID(mountID, filename), size)
 	if _, err := os.Stat(thumbPath); err == nil {
 		c.JSON(http.StatusOK, gin.H{"success": true, "message": "Thumbnail already exists"})
 		return
 	}
 
-	filePath := filepath.Join(getUploadsDir(), filename)
-	if _, err := os.Stat(filePath); err != nil {
+	var resolved storage.Resolved
+	if mountID != "" {
+		r, ok, rerr := resolveTransferMountByID(mountID)
+		if rerr != nil || !ok {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Mount not found"})
+			return
+		}
+		resolved = r
+	} else if fr, found := findTransferMountForFile(c.Request.Context(), filename); found {
+		resolved = fr
+	} else {
+		resolved = legacyTransferResolved()
+	}
+	if !transferFileExists(c.Request.Context(), resolved, filename) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Original file not found"})
 		return
 	}
 
-	thumbs, err := generateTransferThumbs(filePath, filename, []int{size})
+	thumbs, err := ensureTransferThumbs(c.Request.Context(), resolved, filename, []int{size})
 	if err != nil {
 		log.Printf("Failed to generate thumbnail for %s: %v", filename, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate thumbnail"})
@@ -842,8 +1014,9 @@ func GenerateThumb(c *gin.Context) {
 	updated := false
 	for i := range data.Items {
 		if data.Items[i].Type == "file" && data.Items[i].File != nil {
-			fileUrl := data.Items[i].File.Url
-			if strings.HasSuffix(fileUrl, "/"+filename) {
+			itemMountID := transferMountIDOfItem(data.Items[i].File)
+			itemFilename := transferFilenameOfItem(data.Items[i].File)
+			if itemFilename == filename && (mountID == "" || itemMountID == mountID || itemMountID == "") {
 				if data.Items[i].File.Thumbs == nil {
 					data.Items[i].File.Thumbs = make(map[string]string)
 				}
@@ -886,20 +1059,19 @@ func RegenerateThumbs(c *gin.Context) {
 			continue
 		}
 
-		fileUrl := data.Items[i].File.Url
 		if !strings.HasPrefix(strings.ToLower(data.Items[i].File.Type), "image/") {
 			continue
 		}
 
-		filename := filepath.Base(fileUrl)
+		filename := transferFilenameOfItem(data.Items[i].File)
 		if !isValidUploadID(strings.TrimSuffix(filename, filepath.Ext(filename))) {
 			continue
 		}
+		resolved := resolveTransferMountForItem(data.Items[i].File)
 
 		stats["processed"] = stats["processed"].(int) + 1
 
-		filePath := filepath.Join(getUploadsDir(), filename)
-		if _, err := os.Stat(filePath); err != nil {
+		if !transferFileExists(c.Request.Context(), resolved, filename) {
 			stats["errors"] = append(stats["errors"].([]string), fmt.Sprintf("File not found: %s", filename))
 			continue
 		}
@@ -912,14 +1084,14 @@ func RegenerateThumbs(c *gin.Context) {
 		sizesToGenerate := []int{}
 		for _, size := range []int{64, 128, 256} {
 			sizeKey := strconv.Itoa(size)
-			thumbPath := getTransferThumbFile(filename, size)
+			thumbPath := getTransferThumbFile(transferThumbKeyForMount(resolved, filename), size)
 			if _, err := os.Stat(thumbPath); err != nil || existingThumbs[sizeKey] == "" {
 				sizesToGenerate = append(sizesToGenerate, size)
 			}
 		}
 
 		if len(sizesToGenerate) > 0 {
-			thumbs, err := generateTransferThumbs(filePath, filename, sizesToGenerate)
+			thumbs, err := ensureTransferThumbs(c.Request.Context(), resolved, filename, sizesToGenerate)
 			if err != nil {
 				stats["errors"] = append(stats["errors"].([]string), fmt.Sprintf("Failed to generate for %s: %v", filename, err))
 				continue
@@ -990,11 +1162,9 @@ func syncThumbs() {
 			continue
 		}
 
-		fileUrl := data.Items[i].File.Url
-		filename := filepath.Base(fileUrl)
-
-		filePath := filepath.Join(getUploadsDir(), filename)
-		if _, err := os.Stat(filePath); err != nil {
+		filename := transferFilenameOfItem(data.Items[i].File)
+		resolved := resolveTransferMountForItem(data.Items[i].File)
+		if !transferFileExists(context.Background(), resolved, filename) {
 			continue
 		}
 
@@ -1006,14 +1176,14 @@ func syncThumbs() {
 		sizesToGenerate := []int{}
 		for _, size := range []int{64, 128, 256} {
 			sizeKey := strconv.Itoa(size)
-			thumbPath := getTransferThumbFile(filename, size)
+			thumbPath := getTransferThumbFile(transferThumbKeyForMount(resolved, filename), size)
 			if _, err := os.Stat(thumbPath); err != nil || existingThumbs[sizeKey] == "" {
 				sizesToGenerate = append(sizesToGenerate, size)
 			}
 		}
 
 		if len(sizesToGenerate) > 0 {
-			thumbs, err := generateTransferThumbs(filePath, filename, sizesToGenerate)
+			thumbs, err := ensureTransferThumbs(context.Background(), resolved, filename, sizesToGenerate)
 			if err != nil {
 				log.Printf("Thumb sync failed for %s: %v", filename, err)
 				continue

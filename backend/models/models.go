@@ -106,11 +106,13 @@ type TransferItem struct {
 }
 
 type TransferFile struct {
-	Name   string            `json:"name"`
-	Size   int64             `json:"size"`
-	Type   string            `json:"type"`
-	Url    string            `json:"url"`
-	Thumbs map[string]string `json:"thumbs,omitempty"`
+	Name      string            `json:"name"`
+	Size      int64             `json:"size"`
+	Type      string            `json:"type"`
+	Url       string            `json:"url"`
+	MountID   string            `json:"mountId,omitempty"`
+	MountName string            `json:"mountName,omitempty"`
+	Thumbs    map[string]string `json:"thumbs,omitempty"`
 }
 
 type TransferData struct {

@@ -1,12 +1,16 @@
 package handlers
 
 import (
-	"flatnasgo-backend/config"
+	"context"
 	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
+
+	"flatnasgo-backend/config"
+	"flatnasgo-backend/storage"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,6 +38,33 @@ func UploadMusic(c *gin.Context) {
 		return
 	}
 
+	var targetMount storage.Resolved
+	var hasTarget bool
+	if mountID := c.PostForm("mountId"); mountID != "" {
+		r, m, _, ok, rerr := storage.ResolveMountByID(mountID)
+		if rerr != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"success": false, "error": "Failed to load storage mounts"})
+			return
+		}
+		if !ok || m.Component != storage.ComponentMusic || !r.Writeable {
+			c.JSON(http.StatusBadRequest, gin.H{"success": false, "error": "选择的音乐数据源不可用或未设为可写"})
+			return
+		}
+		targetMount = r
+		hasTarget = true
+	} else {
+		var targetErr error
+		targetMount, hasTarget, targetErr = musicUploadTarget()
+		if targetErr != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load storage mounts"})
+			return
+		}
+	}
+	if !hasTarget {
+		c.JSON(http.StatusForbidden, gin.H{"success": false, "error": "没有可写的音乐挂载，请先到存储中心的音乐挂载中设置可写"})
+		return
+	}
+
 	assetMetaMu.Lock()
 	store, metaErr := loadAssetMetaStoreUnlocked()
 	if metaErr != nil {
@@ -51,12 +82,34 @@ func UploadMusic(c *gin.Context) {
 			continue
 		}
 
-		if err := c.SaveUploadedFile(file, filepath.Join(config.MusicDir, filename)); err != nil {
-			errors = append(errors, fmt.Sprintf("%s: %v", filename, err))
-			continue
+		key := musicMountKey(targetMount, filename)
+		if targetMount.Type == storage.TypeS3 {
+			f, oerr := file.Open()
+			if oerr != nil {
+				errors = append(errors, fmt.Sprintf("%s: %v", filename, oerr))
+				continue
+			}
+			perr := putMusicObject(c.Request.Context(), targetMount, filename, f, file.Size)
+			f.Close()
+			if perr != nil {
+				errors = append(errors, fmt.Sprintf("%s: %v", filename, perr))
+				continue
+			}
+		} else {
+			dir := targetMount.Root
+			if dir == "" {
+				dir = config.MusicDir
+			}
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				errors = append(errors, fmt.Sprintf("%s: %v", filename, err))
+				continue
+			}
+			if err := c.SaveUploadedFile(file, filepath.Join(dir, filename)); err != nil {
+				errors = append(errors, fmt.Sprintf("%s: %v", filename, err))
+				continue
+			}
 		}
 		owner := username
-		key := normalizeAssetKey(filename)
 		store.Music[key] = assetMetaEntry{Owner: &owner}
 		count++
 		savedKeys = append(savedKeys, key)
@@ -96,7 +149,8 @@ func UploadMusic(c *gin.Context) {
 }
 
 type deleteMusicRequest struct {
-	Path string `json:"path"`
+	Path    string `json:"path"`
+	MountID string `json:"mountId"`
 }
 
 // DeleteMusic handles deletion of a music file
@@ -118,24 +172,47 @@ func DeleteMusic(c *gin.Context) {
 	}
 
 	normalizedPath := normalizeAssetKey(req.Path)
-	musicPath := filepath.Join(config.MusicDir, normalizedPath)
-
-	absPath, err := filepath.Abs(musicPath)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid path"})
-		return
+	var resolved storage.Resolved
+	fromKey := false
+	if req.MountID == "" {
+		if _, splitRel, splitResolved, qualified := splitMusicMountKey(req.Path); qualified {
+			resolved = splitResolved
+			normalizedPath = normalizeAssetKey(splitRel)
+			fromKey = true
+		}
 	}
-
-	// Security: ensure the path is within MusicDir
-	absMusicDir, _ := filepath.Abs(config.MusicDir)
-	if !strings.HasPrefix(absPath, absMusicDir) {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Permission denied"})
-		return
+	if req.MountID != "" {
+		r, m, _, ok, rerr := storage.ResolveMountByID(req.MountID)
+		if rerr != nil || !ok || m.Component != storage.ComponentMusic {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Mount not found"})
+			return
+		}
+		resolved = r
+	} else if !fromKey {
+		if bm, ok := builtinMountResolved(); ok {
+			resolved = bm
+		} else {
+			resolved = builtinMusicResolvedFallback()
+		}
 	}
-
-	if _, err := os.Stat(absPath); os.IsNotExist(err) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "File not found"})
-		return
+	key := musicMountKey(resolved, normalizedPath)
+	var absPath string
+	if resolved.Type == storage.TypeLocal {
+		absRoot, aerr := filepath.Abs(resolved.Root)
+		if aerr != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid path"})
+			return
+		}
+		absPath = filepath.Join(absRoot, filepath.FromSlash(normalizedPath))
+		relCheck, rerr := filepath.Rel(absRoot, absPath)
+		if rerr != nil || relCheck == ".." || strings.HasPrefix(relCheck, ".."+string(filepath.Separator)) {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Permission denied"})
+			return
+		}
+		if _, serr := os.Stat(absPath); os.IsNotExist(serr) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "File not found"})
+			return
+		}
 	}
 
 	assetMetaMu.Lock()
@@ -148,10 +225,10 @@ func DeleteMusic(c *gin.Context) {
 	if store.Music == nil {
 		store.Music = map[string]assetMetaEntry{}
 	}
-	if _, ok := store.Music[normalizedPath]; !ok && isSupportedMusicFile(normalizedPath) {
-		store.Music[normalizedPath] = assetMetaEntry{Owner: nil}
+	if _, ok := store.Music[key]; !ok && isSupportedMusicFile(normalizedPath) {
+		store.Music[key] = assetMetaEntry{Owner: nil}
 	}
-	entry := store.Music[normalizedPath]
+	entry := store.Music[key]
 	if username != "admin" {
 		if entry.Owner == nil || strings.TrimSpace(*entry.Owner) == "" || strings.TrimSpace(*entry.Owner) != username {
 			assetMetaMu.Unlock()
@@ -159,17 +236,30 @@ func DeleteMusic(c *gin.Context) {
 			return
 		}
 	}
-	if err := os.Remove(absPath); err != nil {
+	var delErr error
+	if resolved.Type == storage.TypeS3 {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 30*time.Second)
+		delErr = deleteMusicObject(ctx, resolved, normalizedPath)
+		cancel()
+	} else {
+		delErr = os.Remove(absPath)
+	}
+	if delErr != nil {
 		assetMetaMu.Unlock()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete file"})
 		return
 	}
-	delete(store.Music, normalizedPath)
-	_ = os.Remove(lrcSidecarPath(absPath))
-	musicMetaMu.Lock()
+	delete(store.Music, key)
+	if resolved.Type == storage.TypeLocal {
+		_ = os.Remove(lrcSidecarPath(absPath))
+	} else if resolved.Type == storage.TypeS3 {
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
+		_ = deleteMusicObject(ctx, resolved, musicLrcRel(normalizedPath))
+		cancel()
+	}
 	if metaStore, metaErr := loadMusicMetaUnlocked(); metaErr == nil {
-		if _, exists := metaStore[normalizedPath]; exists {
-			delete(metaStore, normalizedPath)
+		if _, exists := metaStore[key]; exists {
+			delete(metaStore, key)
 			_ = saveMusicMetaUnlocked(metaStore)
 		}
 	}

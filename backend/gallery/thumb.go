@@ -26,7 +26,7 @@ const (
 )
 
 // Thumbnail returns a resized preview and its cache validator. The cache lives
-// under the FlatNas data dir, never inside the user's photo root.
+// under the Navo data dir, never inside the user's photo root.
 func Thumbnail(ctx context.Context, source Source, driver Driver, key string, width int) ([]byte, string, string, error) {
 	switch width {
 	case 160, 320, 440, 720, 960:

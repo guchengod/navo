@@ -47,6 +47,8 @@ type Source struct {
 	Writeable bool     `json:"writeable,omitempty"`
 	Recursive bool     `json:"recursive,omitempty"`
 	Ignore    []string `json:"ignore,omitempty"`
+	ProfileID string   `json:"profileId,omitempty"`
+	IsDefault bool     `json:"isDefault,omitempty"`
 	HasSecret bool     `json:"hasSecret,omitempty"`
 }
 

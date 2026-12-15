@@ -385,8 +385,14 @@ func sanitizeXHTML(src []byte, rewrite func(kind, ref string) string) (body, hea
 			if !allowedTags[name] {
 				continue
 			}
-			if name == "head" {
+			if name == "head" && tt == xhtml.StartTagToken {
+				// A self-closing <head/> (common in converted EPUBs) never gets an
+				// end tag, so latching inHead here would swallow the whole body:
+				// every chapter would render as empty tags with no text.
 				inHead = true
+			}
+			if name == "body" {
+				inHead = false
 			}
 			attrs := filterAttrs(name, tok.Attr, rewrite)
 			var sb *strings.Builder = &bodyBuf

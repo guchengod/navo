@@ -52,6 +52,8 @@ type Source struct {
 	PathStyle bool     `json:"pathStyle,omitempty"`
 	Writeable bool     `json:"writeable,omitempty"`
 	Ignore    []string `json:"ignore,omitempty"`
+	ProfileID string   `json:"profileId,omitempty"`
+	IsDefault bool     `json:"isDefault,omitempty"`
 	HasSecret bool     `json:"hasSecret,omitempty"`
 }
 
@@ -125,9 +127,12 @@ type Book struct {
 
 // Progress is where a reader stopped in one book.
 type Progress struct {
-	BookID    string    `json:"bookId"`
-	Chapter   int       `json:"chapter"`
-	Percent   float64   `json:"percent"`
+	BookID  string  `json:"bookId"`
+	Chapter int     `json:"chapter"`
+	Percent float64 `json:"percent"`
+	// Offset is the fraction read inside the current chapter (0..1) for
+	// scrollable formats; Percent already folds it into the whole book.
+	Offset    float64   `json:"offset,omitempty"`
 	Locator   string    `json:"locator,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }

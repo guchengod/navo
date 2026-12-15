@@ -7,6 +7,7 @@ import {
   type GallerySource,
   type GalleryTag,
 } from "@/utils/galleryApi";
+import { storageApi, type StorageMountView, type StorageProfileView } from "@/utils/storageApi";
 
 defineProps<{ embedded?: boolean }>();
 
@@ -27,20 +28,16 @@ interface WidgetData {
   carouselReduced?: "pause" | "keep";
 }
 
-interface SourceDraft {
+interface MountDraft {
+  profileId: string;
   name: string;
-  type: "local" | "s3";
-  root: string;
-  endpoint: string;
-  region: string;
+  subPath: string;
   bucket: string;
   prefix: string;
-  accessKey: string;
-  secret: string;
-  pathStyle: boolean;
   writeable: boolean;
   recursive: boolean;
   ignore: string;
+  isDefault: boolean;
 }
 
 interface UploadTask {
@@ -52,11 +49,13 @@ interface UploadTask {
 
 const store = useMainStore();
 const sources = ref<GallerySource[]>([]);
+const profiles = ref<StorageProfileView[]>([]);
+const mounts = ref<StorageMountView[]>([]);
 const tags = ref<GalleryTag[]>([]);
 const loading = ref(true);
 const error = ref("");
 const notice = ref("");
-const draft = ref<SourceDraft | null>(null);
+const draft = ref<MountDraft | null>(null);
 const editingId = ref("");
 const testing = ref("");
 const deleting = ref("");
@@ -82,9 +81,15 @@ async function refresh() {
   loading.value = true;
   error.value = "";
   try {
-    const res = await galleryApi.sources();
+    const [res, p, m] = await Promise.all([
+      galleryApi.sources(),
+      storageApi.profiles().catch(() => ({ profiles: [] as StorageProfileView[] })),
+      storageApi.mounts("gallery").catch(() => ({ mounts: [] as StorageMountView[] })),
+    ]);
     sources.value = res.sources ?? [];
     tags.value = res.tags ?? [];
+    profiles.value = p.profiles ?? [];
+    mounts.value = m.mounts ?? [];
     if (!uploadSourceId.value) {
       uploadSourceId.value = (res.sources ?? []).find((s) => s.writeable)?.id || "";
     }
@@ -120,76 +125,67 @@ function setWidgetValue(key: keyof WidgetData, event: Event) {
   }
 }
 
-function startAdd(type: "local" | "s3") {
+const selectedProfile = computed(
+  () => profiles.value.find((p) => p.id === draft.value?.profileId) || null,
+);
+
+function startAdd() {
   editingId.value = "";
   draft.value = {
-    name: type === "local" ? "照片库" : "S3 归档",
-    type,
-    root: "",
-    endpoint: "https://s3.us-east-1.amazonaws.com",
-    region: "us-east-1",
+    profileId: profiles.value[0]?.id || "",
+    name: "照片库",
+    subPath: "photos/",
     bucket: "",
-    prefix: "",
-    accessKey: "",
-    secret: "",
-    pathStyle: false,
+    prefix: "photos/",
     writeable: false,
     recursive: true,
     ignore: "@eaDir, .DS_Store",
+    isDefault: mounts.value.length === 0,
   };
 }
 
-function startEdit(source: GallerySource) {
-  editingId.value = source.id;
+function startEdit(mount: StorageMountView) {
+  editingId.value = mount.id;
   draft.value = {
-    name: source.name,
-    type: source.type,
-    root: source.root || "",
-    endpoint: source.endpoint || "https://s3.us-east-1.amazonaws.com",
-    region: source.region || "us-east-1",
-    bucket: source.bucket || "",
-    prefix: source.prefix || "",
-    accessKey: "",
-    secret: "",
-    pathStyle: !!source.pathStyle,
-    writeable: !!source.writeable,
-    recursive: source.recursive !== false,
-    ignore: (source.ignore || []).join(", "),
+    profileId: mount.profileId,
+    name: mount.name,
+    subPath: mount.subPath || "",
+    bucket: mount.bucket || "",
+    prefix: mount.prefix || "",
+    writeable: !!mount.writeable,
+    recursive: mount.recursive !== false,
+    ignore: (mount.ignore || []).join(", "),
+    isDefault: !!mount.isDefault,
   };
 }
 
-async function saveSource() {
-  if (!draft.value) return;
+async function saveMount() {
+  const d = draft.value;
+  if (!d) return;
   saving.value = true;
   notice.value = "";
   try {
     const payload = {
-      name: draft.value.name,
-      type: draft.value.type,
-      root: draft.value.root,
-      endpoint: draft.value.endpoint,
-      region: draft.value.region,
-      bucket: draft.value.bucket,
-      prefix: draft.value.prefix,
-      accessKey: draft.value.accessKey,
-      secret: draft.value.secret,
-      pathStyle: draft.value.pathStyle,
-      writeable: draft.value.writeable,
-      recursive: draft.value.recursive,
-      ignore: draft.value.ignore
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      profileId: d.profileId,
+      component: "gallery" as const,
+      name: d.name.trim(),
+      subPath: d.subPath.trim(),
+      bucket: d.bucket.trim(),
+      prefix: d.prefix.trim(),
+      writeable: d.writeable,
+      recursive: d.recursive,
+      ignore: d.ignore.split(",").map((s) => s.trim()).filter(Boolean),
+      isDefault: d.isDefault,
     };
     if (editingId.value) {
-      await galleryApi.updateSource(editingId.value, payload);
+      await storageApi.updateMount(editingId.value, payload);
     } else {
-      await galleryApi.createSource(payload);
+      await storageApi.createMount(payload);
     }
     draft.value = null;
     editingId.value = "";
     await refresh();
-    notice.value = "数据源已保存";
+    notice.value = "挂载已保存";
   } catch (e: unknown) {
     notice.value = e instanceof Error ? e.message : "保存失败";
   } finally {
@@ -197,29 +193,31 @@ async function saveSource() {
   }
 }
 
-async function testSource(id: string) {
+async function testMount(id: string) {
   testing.value = id;
   notice.value = "";
   try {
-    const res = await galleryApi.testSource(id);
-    notice.value = `连接成功 · ${res.latencyMs} ms`;
+    const res = await storageApi.testMount(id);
+    notice.value = `挂载可达 · ${res.latencyMs} ms`;
   } catch (e: unknown) {
-    notice.value = e instanceof Error ? e.message : "连接失败";
+    notice.value = e instanceof Error ? e.message : "挂载不可达";
   } finally {
     testing.value = "";
   }
 }
 
-async function deleteSource(id: string) {
+async function deleteMount(id: string) {
   if (deleting.value !== id) {
     deleting.value = id;
     return;
   }
   try {
-    await galleryApi.deleteSource(id);
+    await storageApi.deleteMount(id);
     deleting.value = "";
+    if (widgetData.value.sourceId === id) patchWidget({ sourceId: "" });
+    if (uploadSourceId.value === id) uploadSourceId.value = "";
     await refresh();
-    notice.value = "数据源已删除";
+    notice.value = "挂载已移除，照片文件不受影响";
   } catch (e: unknown) {
     notice.value = e instanceof Error ? e.message : "删除失败";
   }
@@ -311,71 +309,67 @@ onMounted(() => {
       先在组件列表里启用图库，再配置数据源。
     </div>
 
-    <!-- 数据源 -->
+    <!-- 数据源挂载（连接在存储中心配置） -->
     <section class="space-y-3">
       <div class="flex flex-wrap items-center gap-2">
-        <h4 class="text-sm font-bold text-gray-900">数据源</h4>
-        <span class="text-[11px] text-gray-400">{{ sources.length }} 个 · {{ writeableSources.length }} 个可上传</span>
+        <h4 class="text-sm font-bold text-gray-900">数据源挂载</h4>
+        <span class="text-[11px] text-gray-400">{{ mounts.length }} 个 · {{ writeableSources.length }} 个可上传</span>
         <div class="ml-auto flex gap-2">
           <button
             type="button"
-            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
-            @click="startAdd('local')"
+            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            :disabled="!profiles.length"
+            @click="startAdd"
           >
-            添加本地目录
-          </button>
-          <button
-            type="button"
-            class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
-            @click="startAdd('s3')"
-          >
-            添加 S3
+            添加挂载
           </button>
         </div>
       </div>
+      <p class="text-[11px] text-gray-400">这里只选择存储连接并填写子路径或桶前缀；Endpoint 与密钥在设置顶部的存储中心统一维护。</p>
 
-      <div v-if="loading" class="text-xs text-gray-500">读取数据源…</div>
-      <div v-else-if="!sources.length" class="rounded-lg border border-dashed border-gray-300 px-3 py-5 text-center text-xs text-gray-500">
-        还没有数据源。添加一个只读目录，或允许上传的目录。
+      <div v-if="loading" class="text-xs text-gray-500">读取挂载…</div>
+      <div v-else-if="!mounts.length" class="rounded-lg border border-dashed border-gray-300 px-3 py-5 text-center text-xs text-gray-500">
+        还没有数据源挂载。{{ profiles.length ? "添加一个本地或 S3 挂载即可浏览照片。" : "先到存储中心新建一条连接，再来添加挂载。" }}
       </div>
       <div v-else class="divide-y divide-gray-100 rounded-xl border border-gray-200">
-        <div v-for="source in sources" :key="source.id" class="flex flex-wrap items-start gap-3 px-3 py-2.5">
+        <div v-for="mount in mounts" :key="mount.id" class="flex flex-wrap items-start gap-3 px-3 py-2.5">
           <span class="rounded border border-gray-200 px-1.5 py-0.5 font-mono text-[10px] text-gray-500">
-            {{ source.type === "s3" ? "S3" : "本地" }}
+            {{ mount.profileType === "s3" ? "S3" : "本地" }}
           </span>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="truncate text-sm font-semibold text-gray-900">{{ source.name }}</span>
-              <span v-if="source.id === widgetData.sourceId" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] text-blue-600">当前</span>
-              <span v-if="source.writeable" class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">可上传</span>
+              <span class="truncate text-sm font-semibold text-gray-900">{{ mount.name }}</span>
+              <span v-if="mount.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] text-blue-600">默认</span>
+              <span v-if="mount.id === widgetData.sourceId" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] text-blue-600">当前</span>
+              <span v-if="mount.writeable" class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">可上传</span>
             </div>
             <p class="truncate font-mono text-[11px] text-gray-500">
-              {{ source.type === "s3" ? `${source.bucket} / ${source.prefix || ""}` : source.root }}
+              {{ mount.profileName }} · {{ mount.profileType === "s3" ? `${mount.bucket} / ${mount.prefix || ""}` : `${mount.profileRoot}${mount.subPath ? ` ＋ ${mount.subPath}` : ""}` }}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1">
             <button
               type="button"
               class="rounded-md border border-gray-200 px-2 py-1 text-[11px] text-gray-600 hover:bg-gray-50 disabled:opacity-50"
-              :disabled="testing === source.id"
-              @click="testSource(source.id)"
+              :disabled="testing === mount.id"
+              @click="testMount(mount.id)"
             >
-              {{ testing === source.id ? "测试中" : "测试" }}
+              {{ testing === mount.id ? "测试中" : "测试" }}
             </button>
             <button
               type="button"
               class="rounded-md border border-gray-200 px-2 py-1 text-[11px] text-gray-600 hover:bg-gray-50"
-              @click="startEdit(source)"
+              @click="startEdit(mount)"
             >
               编辑
             </button>
             <button
               type="button"
               class="rounded-md border px-2 py-1 text-[11px]"
-              :class="deleting === source.id ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'"
-              @click="deleteSource(source.id)"
+              :class="deleting === mount.id ? 'border-red-300 bg-red-50 text-red-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'"
+              @click="deleteMount(mount.id)"
             >
-              {{ deleting === source.id ? "确认删除" : "删除" }}
+              {{ deleting === mount.id ? "确认删除" : "删除" }}
             </button>
           </div>
         </div>
@@ -383,97 +377,74 @@ onMounted(() => {
 
       <div v-if="draft" class="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-gray-900">{{ editingId ? "编辑数据源" : "添加数据源" }}</span>
-          <div class="ml-auto flex gap-1">
-            <button
-              type="button"
-              class="rounded-md px-2 py-1 text-[11px]"
-              :class="draft.type === 'local' ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'"
-              @click="draft.type = 'local'"
-            >
-              本地目录
-            </button>
-            <button
-              type="button"
-              class="rounded-md px-2 py-1 text-[11px]"
-              :class="draft.type === 's3' ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'"
-              @click="draft.type = 's3'"
-            >
-              S3
-            </button>
-          </div>
+          <span class="text-xs font-bold text-gray-900">{{ editingId ? "编辑挂载" : "添加挂载" }}</span>
         </div>
         <div class="grid gap-3 md:grid-cols-2">
           <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-            名称
-            <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
+            选择存储连接
+            <select v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900">
+              <option v-for="p in profiles" :key="p.id" :value="p.id">
+                {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
+              </option>
+            </select>
+            <span v-if="selectedProfile" class="font-mono text-gray-400">
+              {{ selectedProfile.type === "s3" ? selectedProfile.endpoint : selectedProfile.root }}
+            </span>
+            <span v-else class="text-gray-400">还没有连接，请先到存储中心新建。</span>
           </label>
-          <template v-if="draft.type === 'local'">
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500 md:col-span-2">
-              目录路径
-              <input v-model="draft.root" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="/mnt/photos" />
+          <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+            挂载名称
+            <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="在图库中显示的名称" />
+          </label>
+          <template v-if="selectedProfile?.type === 's3'">
+            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+              桶（Bucket）
+              <input v-model="draft.bucket" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="media" />
             </label>
-            <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="draft.recursive" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
-              包含子目录
-            </label>
-            <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="draft.writeable" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
-              允许上传
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500 md:col-span-2">
-              忽略规则（逗号分隔）
-              <input v-model="draft.ignore" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
+            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+              前缀（Prefix）
+              <input v-model="draft.prefix" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="photos/" />
             </label>
           </template>
           <template v-else>
             <label class="flex flex-col gap-1 text-[11px] text-gray-500 md:col-span-2">
-              Endpoint
-              <input v-model="draft.endpoint" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              Region
-              <input v-model="draft.region" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              Bucket
-              <input v-model="draft.bucket" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              Prefix
-              <input v-model="draft.prefix" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              Access Key
-              <input v-model="draft.accessKey" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
-            </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
-              Secret Key
-              <input v-model="draft.secret" type="password" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="留空则不修改" />
-            </label>
-            <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="draft.pathStyle" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
-              Path-style
-            </label>
-            <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="draft.writeable" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
-              允许上传（限 Prefix）
+              子目录（相对连接根目录）
+              <input v-model="draft.subPath" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" placeholder="photos/" />
+              <span class="text-gray-400">留空表示连接根目录；禁止以 .. 跳出根目录。</span>
             </label>
           </template>
+          <label class="flex flex-col gap-1 text-[11px] text-gray-500 md:col-span-2">
+            忽略规则（逗号分隔）
+            <input v-model="draft.ignore" class="font-mono rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900" />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-gray-600">
+          <label class="flex items-center gap-2">
+            <input v-model="draft.writeable" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
+            允许上传
+          </label>
+          <label class="flex items-center gap-2">
+            <input v-model="draft.recursive" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
+            包含子目录
+          </label>
+          <label class="flex items-center gap-2">
+            <input v-model="draft.isDefault" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600" />
+            设为默认数据源
+          </label>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
-            :disabled="saving"
-            @click="saveSource"
+            :disabled="saving || !draft.profileId"
+            @click="saveMount"
           >
-            {{ saving ? "保存中…" : "保存数据源" }}
+            {{ saving ? "保存中…" : "保存挂载" }}
           </button>
-          <button type="button" class="rounded-lg px-2.5 py-1.5 text-xs text-gray-500" @click="draft = null">
+          <button type="button" class="rounded-lg px-2.5 py-1.5 text-xs text-gray-500" @click="draft = null; editingId = ''">
             取消
           </button>
-          <span class="text-[11px] text-gray-400">密钥只写不读，保存后不再回显</span>
+          <span class="text-[11px] text-gray-400">连接与密钥在存储中心维护，这里只选连接与位置</span>
         </div>
       </div>
     </section>
@@ -562,10 +533,11 @@ onMounted(() => {
         <label class="flex flex-col gap-1 text-[11px] text-gray-500">
           默认数据源
           <select
-            :value="widgetData.sourceId || sources[0]?.id || ''"
+            :value="widgetData.sourceId || ''"
             class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm text-gray-900"
             @change="setWidgetValue('sourceId', $event)"
           >
+            <option value="">全部数据源（聚合）</option>
             <option v-for="source in sources" :key="source.id" :value="source.id">{{ source.name }}</option>
           </select>
         </label>

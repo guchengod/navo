@@ -2,9 +2,7 @@
 
 [![Docker Image](https://img.shields.io/badge/Docker-navo%3A1.2.30-2496ED?style=flat&logo=docker&logoColor=white)](https://crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo) [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-galvinsandan%2Fnavo%3A1.2.30-2496ED?style=flat&logo=docker&logoColor=white)](https://hub.docker.com/r/galvinsandan/navo)
 
-![debian/1.png](public/1.png)
-![debian/7.png](public/7.png)
-![debian/9.png](public/9.png)
+![Navo 演示](public/navo-demo.gif)
 
 
 ### ✨ 功能概览

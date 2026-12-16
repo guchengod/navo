@@ -471,7 +471,7 @@ onUnmounted(() => {
     <div class="flex items-center gap-2 px-3 pb-1 pt-2.5">
       <span class="h-3.5 w-[3px] rounded-sm bg-orange-400"></span>
       <span class="truncate text-sm font-semibold">{{ feedCountLabel }}</span>
-      <span v-if="totalCount" class="rounded-full border border-white/10 bg-white/10 px-1.5 text-[10px] tabular-nums text-white/70">
+      <span v-if="totalCount" class="rounded-full border border-white/10 bg-white/10 px-1.5 text-xs tabular-nums text-white/70">
         {{ totalCount }}
       </span>
       <div class="ml-auto flex items-center gap-0.5">
@@ -535,7 +535,7 @@ onUnmounted(() => {
           标签<span class="ml-1 font-normal tabular-nums text-white/45">{{ categories.length }}</span>
         </button>
       </div>
-      <input
+      <input aria-label="picker query"
         v-model="pickerQuery"
         class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs text-white placeholder-white/35 outline-none focus:border-orange-400/60"
         :class="categories.length ? 'mt-1.5' : ''"
@@ -549,8 +549,8 @@ onUnmounted(() => {
             @click="selectFeed('all')"
           >
             <span class="min-w-0 flex-1 truncate">聚合全部（{{ scopedFeeds.length }} 源）</span>
-            <span class="shrink-0 text-[10px] text-white/35">不分源</span>
-            <span class="w-2.5 shrink-0 text-right text-[10px] text-orange-300">{{ activeFeedId === 'all' ? '✓' : '' }}</span>
+            <span class="shrink-0 text-xs text-white/35">不分源</span>
+            <span class="w-2.5 shrink-0 text-right text-xs text-orange-300">{{ activeFeedId === 'all' ? '✓' : '' }}</span>
           </button>
           <button
             v-for="feed in pickerFeeds"
@@ -561,10 +561,10 @@ onUnmounted(() => {
           >
             <span class="h-1.5 w-1.5 shrink-0 rounded-full" :style="{ backgroundColor: sourceColor(feed.id) }"></span>
             <span class="min-w-0 flex-1 truncate">{{ feed.title }}</span>
-            <span class="shrink-0 text-[10px] text-white/35">{{ feed.category || "" }}</span>
-            <span class="w-2.5 shrink-0 text-right text-[10px] text-orange-300">{{ activeFeedId === feed.id ? '✓' : '' }}</span>
+            <span class="shrink-0 text-xs text-white/35">{{ feed.category || "" }}</span>
+            <span class="w-2.5 shrink-0 text-right text-xs text-orange-300">{{ activeFeedId === feed.id ? '✓' : '' }}</span>
           </button>
-          <p v-if="!pickerFeeds.length" class="px-2 py-3 text-center text-[11px] text-white/40">没有匹配的订阅源</p>
+          <p v-if="!pickerFeeds.length" class="px-2 py-3 text-center text-xs text-white/40">没有匹配的订阅源</p>
         </template>
         <template v-else>
           <button
@@ -573,8 +573,8 @@ onUnmounted(() => {
             @click="selectCategory('')"
           >
             <span class="min-w-0 flex-1 truncate">全部标签</span>
-            <span class="shrink-0 text-[10px] text-white/35">{{ enabledFeeds.length }} 源</span>
-            <span class="w-2.5 shrink-0 text-right text-[10px] text-orange-300">{{ activeCategory === '' ? '✓' : '' }}</span>
+            <span class="shrink-0 text-xs text-white/35">{{ enabledFeeds.length }} 源</span>
+            <span class="w-2.5 shrink-0 text-right text-xs text-orange-300">{{ activeCategory === '' ? '✓' : '' }}</span>
           </button>
           <button
             v-for="name in pickerCategories"
@@ -584,10 +584,10 @@ onUnmounted(() => {
             @click="selectCategory(name)"
           >
             <span class="min-w-0 flex-1 truncate">{{ name }}</span>
-            <span class="shrink-0 text-[10px] text-white/35">{{ categoryCounts[name] ?? 0 }} 源</span>
-            <span class="w-2.5 shrink-0 text-right text-[10px] text-orange-300">{{ activeCategory === name ? '✓' : '' }}</span>
+            <span class="shrink-0 text-xs text-white/35">{{ categoryCounts[name] ?? 0 }} 源</span>
+            <span class="w-2.5 shrink-0 text-right text-xs text-orange-300">{{ activeCategory === name ? '✓' : '' }}</span>
           </button>
-          <p v-if="!pickerCategories.length" class="px-2 py-3 text-center text-[11px] text-white/40">没有匹配的标签</p>
+          <p v-if="!pickerCategories.length" class="px-2 py-3 text-center text-xs text-white/40">没有匹配的标签</p>
         </template>
       </div>
     </div>
@@ -595,7 +595,7 @@ onUnmounted(() => {
     <!-- 异常提示 -->
     <div
       v-if="failedFeeds.length"
-      class="flex items-center gap-1.5 border-y border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] text-amber-200/90"
+      class="flex items-center gap-1.5 border-y border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-200/90"
     >
       <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M12 3.5 21 19H3z" />
@@ -618,7 +618,7 @@ onUnmounted(() => {
       <div v-if="!enabledFeeds.length" class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
         <span class="text-xl text-white/30">📡</span>
         <p class="text-xs text-white/60">还没有订阅源</p>
-        <p class="text-[11px] text-white/35">在设置里添加 RSS 地址，或直接导入 OPML。</p>
+        <p class="text-xs text-white/35">在设置里添加 RSS 地址，或直接导入 OPML。</p>
       </div>
 
       <div v-else-if="loading" class="space-y-3 p-4" aria-busy="true">
@@ -630,15 +630,15 @@ onUnmounted(() => {
 
       <div v-else-if="activeFeed && feedData[activeFeed.id]?.error && !currentItems.length" class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
         <p class="text-xs text-white/70">{{ activeFeed.title }} 加载失败</p>
-        <p class="text-[11px] text-white/40">{{ feedData[activeFeed.id]?.error }}</p>
-        <button class="rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:bg-white/10" @click="fetchFeed(activeFeed, true)">
+        <p class="text-xs text-white/40">{{ feedData[activeFeed.id]?.error }}</p>
+        <button class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10" @click="fetchFeed(activeFeed, true)">
           重试
         </button>
       </div>
 
       <div v-else-if="!currentItems.length" class="flex h-full flex-col items-center justify-center gap-1 p-4 text-center">
         <p class="text-xs text-white/60">这个源最近没有新内容</p>
-        <p class="text-[11px] text-white/35">已成功抓取，稍后会自动再试。</p>
+        <p class="text-xs text-white/35">已成功抓取，稍后会自动再试。</p>
       </div>
 
       <div v-else class="flex flex-col">

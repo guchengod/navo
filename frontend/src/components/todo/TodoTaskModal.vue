@@ -110,11 +110,11 @@ const statusText = computed(() => {
       <div
         class="flex items-center gap-2 border-b border-gray-100 px-5 py-3 dark:border-gray-700"
       >
-        <span class="text-xs font-semibold tracking-wide text-gray-400">任务详情</span>
+        <span class="text-xs font-semibold tracking-wide text-gray-500">任务详情</span>
         <span class="flex-1"></span>
         <button
           type="button"
-          class="rounded-md px-2 py-1 text-xl leading-none text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-200"
+          class="rounded-md px-2 py-1 text-xl leading-none text-gray-500 transition-colors hover:text-gray-600 dark:hover:text-gray-200"
           aria-label="关闭"
           @click="emit('close')"
         >
@@ -128,7 +128,7 @@ const statusText = computed(() => {
           rows="2"
           aria-label="任务标题"
           class="w-full resize-none rounded-md border border-transparent px-1 py-1 text-lg font-semibold leading-snug outline-none transition-colors hover:bg-gray-50 focus:border-blue-500 dark:hover:bg-gray-700/60"
-          :class="{ 'text-gray-400 line-through dark:text-gray-500': draft.done }"
+          :class="{ 'text-gray-500 line-through dark:text-gray-500': draft.done }"
           @input="patch({ text: ($event.target as HTMLTextAreaElement).value })"
         ></textarea>
 
@@ -260,7 +260,7 @@ const statusText = computed(() => {
             />
             <button
               type="button"
-              class="rounded-md px-2 py-1 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+              class="rounded-md px-2 py-1 text-xs text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
               @click="setDue(null)"
             >
               清除
@@ -269,7 +269,7 @@ const statusText = computed(() => {
         </div>
 
         <div class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-2 px-1 text-xs font-semibold text-gray-400">
+          <div class="flex items-center gap-2 px-1 text-xs font-semibold text-gray-500">
             步骤
             <span v-if="steps.length" class="font-normal">{{ stepsDone }} / {{ steps.length }}</span>
           </div>
@@ -296,7 +296,7 @@ const statusText = computed(() => {
             </button>
             <span
               class="flex-1 break-words text-sm leading-snug"
-              :class="{ 'text-gray-400 line-through dark:text-gray-500': step.done }"
+              :class="{ 'text-gray-500 line-through dark:text-gray-500': step.done }"
               >{{ step.text }}</span
             >
           </div>
@@ -308,14 +308,14 @@ const statusText = computed(() => {
               v-model="newStep"
               placeholder="添加步骤"
               aria-label="添加步骤"
-              class="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+              class="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500"
               @keydown.enter.prevent="addStep"
             />
           </div>
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="px-1 text-xs font-semibold text-gray-400">备注</span>
+          <span class="px-1 text-xs font-semibold text-gray-500">备注</span>
           <textarea
             :value="draft.note || ''"
             placeholder="添加备注"
@@ -357,7 +357,7 @@ const statusText = computed(() => {
           删除
         </button>
         <span class="flex-1"></span>
-        <span class="text-xs text-gray-400">{{ statusText }}</span>
+        <span class="text-xs text-gray-500">{{ statusText }}</span>
         <button
           type="button"
           class="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"

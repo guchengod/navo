@@ -180,17 +180,17 @@ onBeforeUnmount(() => {
         </button>
         <div class="min-w-0">
           <p class="text-xs font-semibold">轮播</p>
-          <p class="font-mono text-[10px] text-white/45">
+          <p class="font-mono text-xs text-white/45">
             {{ order.length }} 张 · {{ reduced ? "减少动效：默认暂停" : "空格暂停 · ← → 切换" }}
           </p>
         </div>
-        <span class="ml-auto font-mono text-[11px] text-white/50">
+        <span class="ml-auto font-mono text-xs text-white/50">
           {{ index + 1 }} / {{ order.length }}
         </span>
       </header>
 
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-10 pt-2 md:px-16">
-        <img
+        <img decoding="async" loading="lazy"
           v-if="current"
           :key="current.key"
           :src="current.file"
@@ -219,8 +219,8 @@ onBeforeUnmount(() => {
         >
           ›
         </button>
-        <div v-if="current" class="absolute bottom-3 left-1/2 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-baseline gap-2 text-[11px] text-white/60">
-          <b class="truncate font-mono text-[11px] font-medium text-white/85">{{ current.name }}</b>
+        <div v-if="current" class="absolute bottom-3 left-1/2 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 items-baseline gap-2 text-xs text-white/60">
+          <b class="truncate font-mono text-xs font-medium text-white/85">{{ current.name }}</b>
           <span class="shrink-0">{{ formatTime(current.mtime) }}</span>
         </div>
       </div>
@@ -259,13 +259,13 @@ onBeforeUnmount(() => {
           >
             ›
           </button>
-          <span class="ml-1 font-mono text-[11px] text-white/45">{{ index + 1 }} / {{ order.length }}</span>
+          <span class="ml-1 font-mono text-xs text-white/45">{{ index + 1 }} / {{ order.length }}</span>
           <div class="ml-auto flex items-center gap-1">
             <button
               v-for="value in [3000, 5000, 8000]"
               :key="value"
               type="button"
-              class="rounded-md border px-2 py-1 text-[11px] font-medium"
+              class="rounded-md border px-2 py-1 text-xs font-medium"
               :class="
                 speed === value
                   ? 'border-white/30 bg-white/15 text-white'

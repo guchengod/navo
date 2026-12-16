@@ -326,9 +326,9 @@ onBeforeUnmount(() => {
         </button>
         <div class="min-w-0">
           <h2 class="text-xl font-bold leading-tight">图库</h2>
-          <p class="truncate font-mono text-[11px] text-gray-500">{{ pathLabel }}</p>
+          <p class="truncate font-mono text-xs text-gray-500">{{ pathLabel }}</p>
         </div>
-        <span class="pt-1 font-mono text-[11px] text-gray-500">{{ total }} 项</span>
+        <span class="pt-1 font-mono text-xs text-gray-500">{{ total }} 项</span>
         <div class="ml-auto flex flex-wrap items-center gap-2">
           <select
             v-model="sort"
@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
           </select>
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
             :disabled="!canUpload"
             :title="canUpload ? '上传图片' : '没有可写的数据源'"
             @click="fileInput?.click()"
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
           @click="setFilter(item.key)"
         >
           {{ item.label }}
-          <span class="ml-1 font-mono text-[10px] opacity-60">{{ countFor(item.key) }}</span>
+          <span class="ml-1 font-mono text-xs opacity-60">{{ countFor(item.key) }}</span>
         </button>
         <span class="mx-1 h-4 w-px bg-gray-200"></span>
         <button
@@ -455,7 +455,7 @@ onBeforeUnmount(() => {
           </div>
           <div v-else class="flex flex-col gap-1.5">
             <template v-for="(group, gi) in groups" :key="gi">
-              <p v-if="group.label" class="mt-2 px-1 text-[11px] font-medium text-gray-500">{{ group.label }}</p>
+              <p v-if="group.label" class="mt-2 px-1 text-xs font-medium text-gray-500">{{ group.label }}</p>
               <div v-for="(row, ri) in group.rows" :key="ri" class="flex gap-1.5">
                 <button
                   v-for="cell in row"
@@ -475,19 +475,19 @@ onBeforeUnmount(() => {
                     decoding="async"
                     @load="onThumbLoad(cell.item, $event)"
                   />
-                  <span v-else class="flex h-full w-full items-center justify-center font-mono text-[11px] text-gray-400">
+                  <span v-else class="flex h-full w-full items-center justify-center font-mono text-xs text-gray-500">
                     {{ cell.item.kind === "video" ? "▶" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
                   </span>
                   <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
                   <span
                     v-if="showNames !== false"
-                    class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-[10px] text-white group-hover:block"
+                    class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-xs text-white group-hover:block"
                   >
                     {{ cell.item.name }}
                   </span>
                   <span
                     v-if="cell.item.kind === 'video'"
-                    class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[9px] text-white"
+                    class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs text-white"
                   >
                     ▶
                   </span>
@@ -510,7 +510,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="queue.length" class="border-t border-gray-200 bg-white px-4 py-2">
-        <div class="flex items-center gap-2 text-[11px] text-gray-500">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
           <span>上传 {{ doneCount }} / {{ queue.length }}</span>
           <button type="button" class="ml-auto hover:text-gray-800" @click="clearQueue">
             清除已完成
@@ -519,7 +519,7 @@ onBeforeUnmount(() => {
         <div
           v-for="task in queue.slice(-3)"
           :key="task.file.name + task.status"
-          class="mt-1 flex items-center gap-2 text-[11px]"
+          class="mt-1 flex items-center gap-2 text-xs"
         >
           <span class="w-40 truncate text-gray-700">{{ task.file.name }}</span>
           <span class="h-1 flex-1 overflow-hidden rounded bg-gray-100">
@@ -534,7 +534,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <input
+      <input aria-label="上传图片"
         ref="fileInput"
         class="sr-only"
         type="file"

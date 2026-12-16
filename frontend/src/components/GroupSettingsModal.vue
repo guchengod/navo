@@ -148,7 +148,7 @@ const bgAlpha = computed({
         class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
       >
         <h3 class="text-lg font-bold text-gray-800">分组设置</h3>
-        <button @click="close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+        <button @click="close" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-2xl leading-none">
           &times;
         </button>
       </div>
@@ -159,13 +159,13 @@ const bgAlpha = computed({
         <div>
           <label class="block text-sm font-bold text-gray-600 mb-2">分组标题</label>
           <div class="flex gap-3 mb-3">
-            <input
+            <input aria-label="分组标题"
               :value="group.title"
               @input="(e) => updateGroup({ title: (e.target as HTMLInputElement).value })"
               type="text"
               class="flex-1 px-4 py-2 rounded-lg border border-gray-200 focus:border-blue-500 outline-none transition-colors"
             />
-            <input
+            <input aria-label="分组标题颜色"
               type="color"
               :value="group.titleColor || store.appConfig.titleColor || '#374151'"
               @input="(e) => updateGroup({ titleColor: (e.target as HTMLInputElement).value })"
@@ -180,7 +180,7 @@ const bgAlpha = computed({
           >
             <div class="flex flex-col">
               <span class="text-xs font-bold text-gray-700">公开此分组（一次性执行）</span>
-              <span class="text-[10px] text-gray-400">允许未登录访客查看此分组内容</span>
+              <span class="text-xs text-gray-500">允许未登录访客查看此分组内容</span>
             </div>
             <div class="flex gap-2">
               <button
@@ -204,10 +204,10 @@ const bgAlpha = computed({
           >
             <div class="flex flex-col">
               <span class="text-xs font-bold text-gray-700">自动隐藏标题</span>
-              <span class="text-[10px] text-gray-400">鼠标悬停时才显示组名和操作按钮</span>
+              <span class="text-xs text-gray-500">鼠标悬停时才显示组名和操作按钮</span>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
-              <input
+              <input aria-label="自动隐藏分组标题"
                 type="checkbox"
                 :checked="!!group.autoHideTitle"
                 @change="
@@ -216,7 +216,7 @@ const bgAlpha = computed({
                 class="sr-only peer"
               />
               <div
-                class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"
+                class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
               ></div>
             </label>
           </div>
@@ -230,7 +230,7 @@ const bgAlpha = computed({
             <span>📐 布局与间距</span>
             <span
               v-if="group.cardLayout || group.gridGap"
-              class="text-[10px] px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full"
+              class="text-xs px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full"
               >已自定义</span
             >
           </h4>
@@ -242,7 +242,7 @@ const bgAlpha = computed({
               <div class="flex gap-2 bg-gray-100 p-1 rounded-lg">
                 <button
                   @click="updateGroup({ cardLayout: 'vertical' })"
-                  class="flex-1 py-1.5 text-xs rounded-md transition-all flex items-center justify-center gap-1"
+                  class="flex-1 py-1.5 text-xs rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-1"
                   :class="
                     (group.cardLayout || store.appConfig.cardLayout) === 'vertical'
                       ? 'bg-white shadow-sm text-blue-600 font-bold'
@@ -253,7 +253,7 @@ const bgAlpha = computed({
                 </button>
                 <button
                   @click="updateGroup({ cardLayout: 'horizontal' })"
-                  class="flex-1 py-1.5 text-xs rounded-md transition-all flex items-center justify-center gap-1"
+                  class="flex-1 py-1.5 text-xs rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-1"
                   :class="
                     (group.cardLayout || store.appConfig.cardLayout) === 'horizontal'
                       ? 'bg-white shadow-sm text-blue-600 font-bold'
@@ -273,7 +273,7 @@ const bgAlpha = computed({
                   >{{ group.gridGap ?? store.appConfig.gridGap }}px</span
                 >
               </div>
-              <input
+              <input aria-label="卡片间距"
                 type="range"
                 :value="group.gridGap ?? store.appConfig.gridGap"
                 @input="
@@ -294,7 +294,7 @@ const bgAlpha = computed({
                   >{{ group.cardSize ?? store.appConfig.cardSize ?? 120 }}px</span
                 >
               </div>
-              <input
+              <input aria-label="卡片大小"
                 type="range"
                 :value="group.cardSize ?? store.appConfig.cardSize ?? 120"
                 @input="
@@ -315,7 +315,7 @@ const bgAlpha = computed({
                   >{{ group.iconSize ?? store.appConfig.iconSize ?? 48 }}px</span
                 >
               </div>
-              <input
+              <input aria-label="图标大小"
                 type="range"
                 :value="group.iconSize ?? store.appConfig.iconSize ?? 48"
                 @input="
@@ -338,7 +338,7 @@ const bgAlpha = computed({
             <span>🎨 卡片样式</span>
             <span
               v-if="group.cardBgColor || group.showCardBackground !== undefined || group.iconShape"
-              class="text-[10px] px-2 py-0.5 bg-purple-100 text-purple-600 rounded-full"
+              class="text-xs px-2 py-0.5 bg-purple-100 text-purple-600 rounded-full"
               >已自定义</span
             >
           </h4>
@@ -348,13 +348,13 @@ const bgAlpha = computed({
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-xs font-bold text-gray-600">卡片外观</div>
-                <div class="text-[10px] text-gray-400">背景色 / 字体颜色</div>
+                <div class="text-xs text-gray-500">背景色 / 字体颜色</div>
               </div>
               <div class="flex items-center gap-3">
                 <!-- Card Title Color -->
                 <div class="flex flex-col items-center gap-1" title="卡片标题颜色">
-                  <span class="text-[10px] text-gray-400">文字</span>
-                  <input
+                  <span class="text-xs text-gray-500">文字</span>
+                  <input aria-label="卡片标题颜色"
                     type="color"
                     :value="group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'"
                     @input="
@@ -368,8 +368,8 @@ const bgAlpha = computed({
 
                 <!-- Card Background Color -->
                 <div class="flex flex-col items-center gap-1" title="卡片背景颜色">
-                  <span class="text-[10px] text-gray-400">背景</span>
-                  <input
+                  <span class="text-xs text-gray-500">背景</span>
+                  <input aria-label="bg hex"
                     v-if="group.showCardBackground ?? store.appConfig.showCardBackground"
                     type="color"
                     v-model="bgHex"
@@ -382,10 +382,10 @@ const bgAlpha = computed({
                   class="flex flex-col items-center gap-1 w-16"
                   v-if="group.showCardBackground ?? store.appConfig.showCardBackground"
                 >
-                  <span class="text-[10px] text-gray-400"
+                  <span class="text-xs text-gray-500"
                     >透明度 {{ Math.round(bgAlpha * 100) }}%</span
                   >
-                  <input
+                  <input aria-label="bg alpha"
                     type="range"
                     min="0"
                     max="1"
@@ -397,9 +397,9 @@ const bgAlpha = computed({
 
                 <!-- Show Background Toggle -->
                 <div class="flex flex-col items-center gap-1">
-                  <span class="text-[10px] text-gray-400">显示</span>
+                  <span class="text-xs text-gray-500">显示</span>
                   <label class="relative inline-flex items-center cursor-pointer">
-                    <input
+                    <input aria-label="显示卡片背景"
                       type="checkbox"
                       :checked="group.showCardBackground ?? store.appConfig.showCardBackground"
                       @change="
@@ -411,7 +411,7 @@ const bgAlpha = computed({
                       class="sr-only peer"
                     />
                     <div
-                      class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"
+                      class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                     ></div>
                   </label>
                 </div>
@@ -422,11 +422,11 @@ const bgAlpha = computed({
             <div class="border-t border-gray-100 pt-4">
               <label class="text-xs font-bold text-gray-500 mb-2 block">
                 卡片背景图
-                <span class="text-[10px] font-normal text-gray-400">(应用到组内所有卡片)</span>
+                <span class="text-xs font-normal text-gray-500">(应用到组内所有卡片)</span>
               </label>
               <div class="space-y-3">
                 <div class="flex items-center gap-2">
-                  <input
+                  <input aria-label="背景图 URL..."
                     :value="group.backgroundImage"
                     @input="
                       (e) => updateGroup({ backgroundImage: (e.target as HTMLInputElement).value })
@@ -438,7 +438,7 @@ const bgAlpha = computed({
                   <button
                     v-if="group.backgroundImage"
                     @click="updateGroup({ backgroundImage: '' })"
-                    class="text-gray-400 hover:text-red-500 px-2"
+                    class="text-gray-500 hover:text-red-500 px-2"
                     title="清除背景"
                   >
                     ✕
@@ -464,11 +464,11 @@ const bgAlpha = computed({
                   class="grid grid-cols-2 gap-4 mt-2 p-3 bg-gray-50 rounded-lg"
                 >
                   <div>
-                    <label class="block text-[10px] text-gray-400 mb-1 flex justify-between">
+                    <label class="block text-xs text-gray-500 mb-1 flex justify-between">
                       <span>模糊半径</span>
                       <span>{{ group.backgroundBlur ?? 6 }}px</span>
                     </label>
-                    <input
+                    <input aria-label="模糊半径 px"
                       type="range"
                       :value="group.backgroundBlur ?? 6"
                       @input="
@@ -484,11 +484,11 @@ const bgAlpha = computed({
                     />
                   </div>
                   <div>
-                    <label class="block text-[10px] text-gray-400 mb-1 flex justify-between">
+                    <label class="block text-xs text-gray-500 mb-1 flex justify-between">
                       <span>遮罩浓度</span>
                       <span>{{ Math.round((group.backgroundMask ?? 0.3) * 100) }}%</span>
                     </label>
-                    <input
+                    <input aria-label="遮罩浓度 %"
                       type="range"
                       :value="group.backgroundMask ?? 0.3"
                       @input="

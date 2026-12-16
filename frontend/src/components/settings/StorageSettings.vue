@@ -193,7 +193,7 @@ onMounted(() => void refresh());
     <section class="rounded-xl border border-gray-200 bg-white p-4">
       <div class="flex flex-wrap items-center gap-2">
         <h3 class="text-sm font-bold">存储连接</h3>
-        <span class="text-[11px] text-gray-400">
+        <span class="text-xs text-gray-500">
           共 {{ profiles.length }} 个<span v-if="needCount"> · {{ needCount }} 个被引用中</span>
         </span>
         <span class="ml-auto flex gap-2">
@@ -228,19 +228,19 @@ onMounted(() => void refresh());
         <li v-for="p in profiles" :key="p.id" class="rounded-lg border border-gray-200 bg-gray-50 p-3">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold">{{ p.name }}</span>
-            <span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-700">
+            <span class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
               {{ p.type === "s3" ? "S3 兼容" : "本地目录" }}
             </span>
-            <span v-if="p.type === 's3'" class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-700">
+            <span v-if="p.type === 's3'" class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
               {{ p.hasSecret ? "密钥已保存" : "未保存密钥" }}
             </span>
-            <span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-700">
+            <span class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
               被引用 {{ p.refCount }} 处
             </span>
             <span class="ml-auto flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+                class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                 :disabled="testing === p.id"
                 @click="testProfile(p)"
               >
@@ -248,14 +248,14 @@ onMounted(() => void refresh());
               </button>
               <button
                 type="button"
-                class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100"
+                class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100"
                 @click="startEdit(p)"
               >
                 编辑
               </button>
               <button
                 type="button"
-                class="rounded-md border px-2 py-0.5 text-[11px] disabled:opacity-50"
+                class="rounded-md border px-2 py-0.5 text-xs disabled:opacity-50"
                 :class="deletingId === p.id ? 'border-red-300 bg-red-50 text-red-600' : 'border-red-200 text-red-600 hover:bg-red-50'"
                 :disabled="p.refCount > 0"
                 :title="p.refCount > 0 ? '仍有引用，先移除挂载' : ''"
@@ -265,13 +265,13 @@ onMounted(() => void refresh());
               </button>
             </span>
           </div>
-          <p class="mt-1 truncate font-mono text-[11px] text-gray-600">{{ locationOf(p) }}</p>
+          <p class="mt-1 truncate font-mono text-xs text-gray-600">{{ locationOf(p) }}</p>
           <p v-if="p.refs?.length" class="mt-1 flex flex-wrap gap-1.5">
             <button
               v-for="r in p.refs"
               :key="r.id"
               type="button"
-              class="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 hover:border-blue-300 hover:text-blue-600"
+              class="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-xs font-semibold text-gray-600 hover:border-blue-300 hover:text-blue-600"
               @click="emit('goto-component', r.component)"
             >
               {{ componentLabel(r.component) }} · {{ r.name }}
@@ -279,7 +279,7 @@ onMounted(() => void refresh());
           </p>
           <p
             v-if="testResult && testResult.id === p.id"
-            class="mt-1 text-[11px] font-semibold"
+            class="mt-1 text-xs font-semibold"
             :class="testResult.ok ? 'text-green-600' : 'text-red-600'"
           >
             {{ testResult.text }}
@@ -294,7 +294,7 @@ onMounted(() => void refresh());
           <span class="ml-auto flex gap-1">
             <button
               type="button"
-              class="rounded-md px-2 py-1 text-[11px]"
+              class="rounded-md px-2 py-1 text-xs"
               :class="draft.type === 'local' ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'"
               :disabled="!!editingId"
               @click="draft.type = 'local'"
@@ -303,7 +303,7 @@ onMounted(() => void refresh());
             </button>
             <button
               type="button"
-              class="rounded-md px-2 py-1 text-[11px]"
+              class="rounded-md px-2 py-1 text-xs"
               :class="draft.type === 's3' ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'"
               :disabled="!!editingId"
               @click="draft.type = 's3'"
@@ -312,57 +312,57 @@ onMounted(() => void refresh());
             </button>
           </span>
         </div>
-        <p v-if="editingId" class="mt-1 text-[11px] text-gray-400">已有引用的连接不能改类型；需要换类型时新建一条连接。</p>
+        <p v-if="editingId" class="mt-1 text-xs text-gray-500">已有引用的连接不能改类型；需要换类型时新建一条连接。</p>
 
         <div class="mt-3 grid gap-2 sm:grid-cols-2">
-          <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-gray-500">
             连接名称
-            <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="例如：家庭 MinIO" />
+            <input aria-label="连接名称" v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="例如：家庭 MinIO" />
           </label>
-          <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-gray-500">
             备注（可选）
-            <input v-model="draft.note" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="仅自己可见" />
+            <input aria-label="备注（可选）" v-model="draft.note" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="仅自己可见" />
           </label>
           <template v-if="draft.type === 'local'">
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500 sm:col-span-2">
+            <label class="flex flex-col gap-1 text-xs text-gray-500 sm:col-span-2">
               根目录（绝对路径）
-              <input v-model="draft.root" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="/volume1/media" />
-              <span class="text-gray-400">必须是 FlatNas 所在机器上的真实路径；Docker 部署时填容器内挂载路径。</span>
+              <input aria-label="根目录（绝对路径） 必须是 FlatNas 所在机器上的真实路径；Docker 部署时填容器内挂载路径。" v-model="draft.root" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="/volume1/media" />
+              <span class="text-gray-500">必须是 FlatNas 所在机器上的真实路径；Docker 部署时填容器内挂载路径。</span>
             </label>
           </template>
           <template v-else>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-gray-500">
               Endpoint
-              <input v-model="draft.endpoint" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="https://minio.home:9000" />
+              <input aria-label="Endpoint" v-model="draft.endpoint" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="https://minio.home:9000" />
             </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-gray-500">
               区域
-              <input v-model="draft.region" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="auto" />
+              <input aria-label="区域" v-model="draft.region" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="auto" />
             </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-gray-500">
               Access Key
-              <input v-model="draft.accessKey" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" />
+              <input aria-label="Access Key" v-model="draft.accessKey" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" />
             </label>
-            <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-gray-500">
               Secret Key
               <span class="flex gap-1.5">
-                <input
+                <input aria-label="Secret Key 桶不在连接里配置，各组件挂载时选桶与前缀。"
                   v-model="draft.secret"
                   :type="showSecret ? 'text' : 'password'"
                   class="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs"
                   :placeholder="editingId ? '留空表示不修改' : 'Secret Key'"
                   autocomplete="new-password"
                 />
-                <button type="button" class="rounded-lg border border-gray-200 px-2 text-[11px] text-gray-600" @click="showSecret = !showSecret">
+                <button type="button" class="rounded-lg border border-gray-200 px-2 text-xs text-gray-600" @click="showSecret = !showSecret">
                   {{ showSecret ? "隐藏" : "显示" }}
                 </button>
               </span>
-              <span class="text-gray-400">桶不在连接里配置，各组件挂载时选桶与前缀。</span>
+              <span class="text-gray-500">桶不在连接里配置，各组件挂载时选桶与前缀。</span>
             </label>
           </template>
         </div>
-        <label v-if="draft.type === 's3'" class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-600">
-          <input v-model="draft.pathStyle" type="checkbox" class="accent-blue-500" />
+        <label v-if="draft.type === 's3'" class="mt-2 flex items-center gap-1.5 text-xs text-gray-600">
+          <input aria-label="路径风格寻址（MinIO 需要）" v-model="draft.pathStyle" type="checkbox" class="accent-blue-500" />
           路径风格寻址（MinIO 需要）
         </label>
         <div class="mt-3 flex items-center gap-2">
@@ -384,7 +384,7 @@ onMounted(() => void refresh());
     <section class="rounded-xl border border-gray-200 bg-white p-4">
       <div class="flex items-center gap-2">
         <h3 class="text-sm font-bold">引用关系</h3>
-        <span class="text-[11px] text-gray-400">连接改一次，下表挂载同步生效；点组件名去改挂载</span>
+        <span class="text-xs text-gray-500">连接改一次，下表挂载同步生效；点组件名去改挂载</span>
       </div>
       <div v-if="!mounts.length" class="mt-3 rounded-lg border border-dashed border-gray-300 p-3 text-xs text-gray-500">
         还没有挂载。到图库、书库或音乐设置页添加。
@@ -393,15 +393,15 @@ onMounted(() => void refresh());
         <li v-for="m in mounts" :key="m.id" class="flex flex-wrap items-center gap-2 py-2">
           <button
             type="button"
-            class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+            class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-600"
             @click="emit('goto-component', m.component)"
           >
             {{ componentLabel(m.component) }}
           </button>
           <span class="text-xs font-semibold">{{ m.name }}</span>
-          <span v-if="m.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600">默认</span>
-          <span class="font-mono text-[11px] text-gray-400">{{ m.profileName }} · {{ mountLocation(m) }}</span>
-          <span class="ml-auto text-[11px]" :class="m.writeable ? 'font-semibold text-green-700' : 'text-gray-400'">
+          <span v-if="m.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-600">默认</span>
+          <span class="font-mono text-xs text-gray-500">{{ m.profileName }} · {{ mountLocation(m) }}</span>
+          <span class="ml-auto text-xs" :class="m.writeable ? 'font-semibold text-green-700' : 'text-gray-500'">
             {{ m.writeable ? "可写" : "只读" }}
           </span>
         </li>

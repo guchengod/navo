@@ -154,7 +154,7 @@ const pathD = computed(() => {
           y="0"
           width="100"
           height="100"
-          class="transition-all duration-300"
+          class="transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
           :class="resolvedFillClass"
           :style="fillStyle"
         />

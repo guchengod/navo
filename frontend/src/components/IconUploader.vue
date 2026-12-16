@@ -106,10 +106,10 @@ const confirmCrop = () => {
 
 <template>
   <div class="w-full">
-    <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileChange" />
+    <input aria-label="上传图标" ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileChange" />
 
-    <div
-      class="w-full h-32 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all group relative overflow-hidden"
+    <div v-pressable
+      class="w-full h-32 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative overflow-hidden"
       @click="triggerSelect"
     >
       <!--
@@ -118,13 +118,13 @@ const confirmCrop = () => {
          同时叠加 overlayStyle
       -->
       <div v-if="modelValue" class="absolute inset-0 z-0 overflow-hidden">
-        <img
+        <img decoding="async" loading="lazy" alt=""
           :src="store.getAssetUrl(modelValue)"
-          class="w-full h-full object-cover transition-all duration-300"
+          class="w-full h-full object-cover transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
           :style="previewStyle"
         />
         <!-- 叠加遮罩层 -->
-        <div class="absolute inset-0 transition-all duration-300" :style="overlayStyle"></div>
+        <div class="absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300" :style="overlayStyle"></div>
       </div>
 
       <div
@@ -135,7 +135,7 @@ const confirmCrop = () => {
             : ''
         "
       >
-        <span class="text-2xl text-gray-400 mb-1 group-hover:text-blue-500">+</span>
+        <span class="text-2xl text-gray-500 mb-1 group-hover:text-blue-500">+</span>
         <span class="text-xs text-gray-500 group-hover:text-blue-600">{{
           uploadOnly ? "点击上传" : crop ? "点击上传 / 裁剪" : "从壁纸库选择"
         }}</span>
@@ -153,7 +153,7 @@ const confirmCrop = () => {
       >
         <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
           <h3 class="font-bold text-gray-700">裁剪图片</h3>
-          <button @click="showCropper = false" class="text-gray-400 hover:text-gray-600 text-xl">
+          <button @click="showCropper = false" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-xl">
             &times;
           </button>
         </div>
@@ -173,8 +173,8 @@ const confirmCrop = () => {
 
         <!-- Zoom Slider -->
         <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
-          <span class="text-gray-400 text-xs">🔍</span>
-          <input
+          <span class="text-gray-500 text-xs">🔍</span>
+          <input aria-label="图标缩放"
             type="range"
             min="0.1"
             max="3"
@@ -183,7 +183,7 @@ const confirmCrop = () => {
             @input="onZoomChange"
             class="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
           />
-          <span class="text-gray-400 text-xs font-mono w-10 text-right"
+          <span class="text-gray-500 text-xs font-mono w-10 text-right"
             >{{ Math.round(zoom * 100) }}%</span
           >
         </div>
@@ -197,7 +197,7 @@ const confirmCrop = () => {
           </button>
           <button
             @click="confirmCrop"
-            class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all"
+            class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           >
             确认使用
           </button>

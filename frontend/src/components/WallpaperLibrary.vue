@@ -844,7 +844,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center bg-gray-100 rounded-lg p-1">
               <button
                 @click="activeTab = 'pc'"
-                class="px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-2"
+                class="px-3 py-1.5 text-xs font-bold rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2"
                 :class="
                   activeTab === 'pc'
                     ? 'bg-white text-blue-600 shadow-sm'
@@ -852,13 +852,13 @@ onBeforeUnmount(() => {
                 "
               >
                 PC 壁纸
-                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">{{
+                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-xs">{{
                   wallpapers.length
                 }}</span>
               </button>
               <button
                 @click="activeTab = 'mobile'"
-                class="px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-2"
+                class="px-3 py-1.5 text-xs font-bold rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2"
                 :class="
                   activeTab === 'mobile'
                     ? 'bg-white text-blue-600 shadow-sm'
@@ -866,13 +866,13 @@ onBeforeUnmount(() => {
                 "
               >
                 手机壁纸
-                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">{{
+                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-xs">{{
                   mobileWallpapers.length
                 }}</span>
               </button>
               <button
                 @click="activeTab = 'api'"
-                class="px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-2"
+                class="px-3 py-1.5 text-xs font-bold rounded-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2"
                 :class="
                   activeTab === 'api'
                     ? 'bg-white text-blue-600 shadow-sm'
@@ -896,7 +896,7 @@ onBeforeUnmount(() => {
         <div
           class="px-4 py-3 md:px-6 bg-white border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-0"
         >
-          <div class="text-xs text-gray-400 hidden md:block">请拖动选择</div>
+          <div class="text-xs text-gray-500 hidden md:block">请拖动选择</div>
           <div class="flex flex-wrap gap-2 md:gap-3 items-center w-full md:w-auto">
             <!-- Rotation Controls -->
             <div
@@ -931,7 +931,7 @@ onBeforeUnmount(() => {
                 >
                   <span>{{ currentRotationEnabled ? "轮播中" : "开启轮播" }}</span>
                 </button>
-                <input
+                <input aria-label="current rotation interval"
                   v-if="!currentRotationEnabled"
                   type="number"
                   v-model="currentRotationInterval"
@@ -939,14 +939,14 @@ onBeforeUnmount(() => {
                   class="w-10 text-xs border border-gray-200 rounded px-1 py-0.5 text-center outline-none focus:border-blue-500"
                   title="轮播间隔(分钟)"
                 />
-                <span v-if="!currentRotationEnabled" class="text-[10px] text-gray-400">分</span>
+                <span v-if="!currentRotationEnabled" class="text-xs text-gray-500">分</span>
               </div>
             </div>
 
             <!-- Lock Wallpaper Button -->
             <button
               @click="stopAndLockRotation"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 shadow-sm"
               :class="
                 isWallpaperLocked
                   ? 'bg-blue-500 text-white hover:bg-blue-600 shadow-blue-200'
@@ -963,7 +963,7 @@ onBeforeUnmount(() => {
             >
               <div class="flex items-center gap-1 px-1">
                 <span class="text-[13px] text-gray-500">模糊</span>
-                <input
+                <input aria-label="background blur"
                   type="range"
                   v-model.number="store.appConfig.backgroundBlur"
                   min="0"
@@ -976,7 +976,7 @@ onBeforeUnmount(() => {
               <div class="w-px h-3 bg-gray-300"></div>
               <div class="flex items-center gap-1 px-1">
                 <span class="text-[13px] text-gray-500">遮罩</span>
-                <input
+                <input aria-label="background mask"
                   type="range"
                   v-model.number="store.appConfig.backgroundMask"
                   min="0"
@@ -994,7 +994,7 @@ onBeforeUnmount(() => {
             >
               <div class="flex items-center gap-1 px-1">
                 <span class="text-[13px] text-gray-500">模糊</span>
-                <input
+                <input aria-label="mobile background blur"
                   type="range"
                   v-model.number="store.appConfig.mobileBackgroundBlur"
                   min="0"
@@ -1007,7 +1007,7 @@ onBeforeUnmount(() => {
               <div class="w-px h-3 bg-gray-300"></div>
               <div class="flex items-center gap-1 px-1">
                 <span class="text-[13px] text-gray-500">遮罩</span>
-                <input
+                <input aria-label="mobile background mask"
                   type="range"
                   v-model.number="store.appConfig.mobileBackgroundMask"
                   min="0"
@@ -1024,7 +1024,7 @@ onBeforeUnmount(() => {
               @click="
                 store.appConfig.enableMobileWallpaper = !store.appConfig.enableMobileWallpaper
               "
-              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 shadow-sm"
               :class="
                 store.appConfig.enableMobileWallpaper
                   ? 'bg-green-500 text-white hover:bg-green-600 shadow-green-200'
@@ -1045,13 +1045,13 @@ onBeforeUnmount(() => {
             </button>
             <button
               @click="triggerUpload"
-              class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-200 transition-all flex items-center gap-1"
+              class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1"
               :disabled="uploading"
             >
               <span v-if="uploading">上传中...</span>
               <span v-else>上传壁纸</span>
             </button>
-            <input
+            <input aria-label="上传壁纸图片"
               ref="fileInput"
               type="file"
               accept="image/*"
@@ -1079,7 +1079,7 @@ onBeforeUnmount(() => {
 
           <div
             v-if="loading"
-            class="h-full flex flex-col items-center justify-center text-gray-400"
+            class="h-full flex flex-col items-center justify-center text-gray-500"
           >
             <div
               class="w-8 h-8 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mb-2"
@@ -1092,7 +1092,7 @@ onBeforeUnmount(() => {
               (activeTab === 'pc' && wallpapers.length === 0) ||
               (activeTab === 'mobile' && mobileWallpapers.length === 0)
             "
-            class="h-full flex flex-col items-center justify-center text-gray-400"
+            class="h-full flex flex-col items-center justify-center text-gray-500"
           >
             <span class="text-4xl mb-2">🖼️</span>
             <span class="text-sm">暂无壁纸，请先上传</span>
@@ -1113,13 +1113,13 @@ onBeforeUnmount(() => {
             <div
               v-for="(img, index) in draggableList"
               :key="img"
-              class="group relative rounded-xl overflow-hidden cursor-grab border-2 border-transparent hover:border-blue-500 transition-all shadow-sm hover:shadow-md bg-white"
+              class="group relative rounded-xl overflow-hidden cursor-grab border-2 border-transparent hover:border-blue-500 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm hover:shadow-md bg-white"
               :class="activeTab === 'pc' ? 'aspect-video' : 'aspect-[9/16]'"
             >
-              <img
+              <img loading="lazy" alt=""
                 :src="getWallpaperDisplayUrl(img, activeTab === 'pc' ? 'pc' : 'mobile')"
                 v-show="!getWallpaperPreviewError(img, activeTab === 'pc' ? 'pc' : 'mobile')"
-                class="w-full h-full object-cover transition-all duration-300 group-hover:scale-110"
+                class="w-full h-full object-cover transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover:scale-110"
                 decoding="async"
                 @load="clearWallpaperPreviewError(img, activeTab === 'pc' ? 'pc' : 'mobile')"
                 @error="handleWallpaperPreviewError(img, activeTab === 'pc' ? 'pc' : 'mobile', $event)"
@@ -1130,14 +1130,14 @@ onBeforeUnmount(() => {
               >
                 <span class="text-2xl">⚠️</span>
                 <span class="text-xs font-medium">图片已失效</span>
-                <span class="text-[10px] opacity-70">将自动移除</span>
+                <span class="text-xs opacity-70">将自动移除</span>
                 <div class="w-4 h-4 border-2 border-red-300 border-t-red-500 rounded-full animate-spin"></div>
               </div>
 
               <!-- Mask Overlay for index 0 (Removed for better preview clarity) -->
               <!-- <div
               v-if="index === 0"
-              class="absolute inset-0 transition-all duration-300 pointer-events-none"
+              class="absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 pointer-events-none"
               :style="{
                 backgroundColor: `rgba(0,0,0,${
                   activeTab === 'pc'
@@ -1150,7 +1150,7 @@ onBeforeUnmount(() => {
               <!-- Current Wallpaper Badge -->
               <div
                 v-if="index === 0"
-                class="absolute top-2 left-2 bg-green-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm z-10 flex items-center gap-1"
+                class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm z-10 flex items-center gap-1"
               >
                 <span>默认壁纸</span>
               </div>
@@ -1217,27 +1217,27 @@ onBeforeUnmount(() => {
                 <div v-if="customApiUrl" class="grid grid-cols-2 gap-4">
                   <!-- PC Preview -->
                   <div class="space-y-2">
-                    <div class="text-[10px] text-gray-500 text-center font-bold">PC 端预览</div>
+                    <div class="text-xs text-gray-500 text-center font-bold">PC 端预览</div>
                     <div
                       class="relative h-48 w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-100 group"
                     >
-                      <img
+                      <img decoding="async" loading="lazy" alt=""
                         v-if="previewDisplayUrl"
                         :src="previewDisplayUrl"
-                        class="w-full h-full object-cover transition-all duration-700"
+                        class="w-full h-full object-cover transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-700"
                         :style="{
                           filter: `blur(${store.appConfig.backgroundBlur}px)`,
                         }"
                       />
                       <div
                         v-else
-                        class="absolute inset-0 flex items-center justify-center text-xs text-gray-400"
+                        class="absolute inset-0 flex items-center justify-center text-xs text-gray-500"
                       >
                         点击上方预设或刷新按钮获取预览
                       </div>
                       <!-- Mask Preview -->
                       <div
-                        class="absolute inset-0 pointer-events-none transition-all duration-300"
+                        class="absolute inset-0 pointer-events-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
                         :style="{
                           backgroundColor: `rgba(0,0,0,${store.appConfig.backgroundMask})`,
                         }"
@@ -1249,8 +1249,8 @@ onBeforeUnmount(() => {
                       class="bg-gray-50 p-2 rounded-lg border border-gray-100 flex items-center justify-center gap-4"
                     >
                       <div class="flex items-center gap-1">
-                        <span class="text-[10px] text-gray-500">模糊</span>
-                        <input
+                        <span class="text-xs text-gray-500">模糊</span>
+                        <input aria-label="background blur"
                           type="range"
                           v-model.number="store.appConfig.backgroundBlur"
                           min="0"
@@ -1261,8 +1261,8 @@ onBeforeUnmount(() => {
                       </div>
                       <div class="w-px h-3 bg-gray-300"></div>
                       <div class="flex items-center gap-1">
-                        <span class="text-[10px] text-gray-500">遮罩</span>
-                        <input
+                        <span class="text-xs text-gray-500">遮罩</span>
+                        <input aria-label="background mask"
                           type="range"
                           v-model.number="store.appConfig.backgroundMask"
                           min="0"
@@ -1298,29 +1298,29 @@ onBeforeUnmount(() => {
 
                   <!-- Mobile Preview -->
                   <div class="space-y-2">
-                    <div class="text-[10px] text-gray-500 text-center font-bold">手机端预览</div>
+                    <div class="text-xs text-gray-500 text-center font-bold">手机端预览</div>
                     <div
                       class="relative h-48 w-full flex justify-center rounded-lg border border-gray-200 bg-gray-100 overflow-hidden"
                     >
                       <!-- Inner Container for aspect ratio -->
                       <div class="relative h-full aspect-[9/16]">
-                        <img
+                        <img decoding="async" loading="lazy" alt=""
                           v-if="previewDisplayUrl"
                           :src="previewDisplayUrl"
-                          class="w-full h-full object-cover transition-all duration-700"
+                          class="w-full h-full object-cover transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-700"
                           :style="{
                             filter: `blur(${store.appConfig.mobileBackgroundBlur}px)`,
                           }"
                         />
                         <div
                           v-else
-                          class="absolute inset-0 flex items-center justify-center text-xs text-gray-400"
+                          class="absolute inset-0 flex items-center justify-center text-xs text-gray-500"
                         >
                           点击上方预设或刷新按钮获取预览
                         </div>
                         <!-- Mask Preview -->
                         <div
-                          class="absolute inset-0 pointer-events-none transition-all duration-300"
+                          class="absolute inset-0 pointer-events-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
                           :style="{
                             backgroundColor: `rgba(0,0,0,${store.appConfig.mobileBackgroundMask})`,
                           }"
@@ -1333,8 +1333,8 @@ onBeforeUnmount(() => {
                       class="bg-gray-50 p-2 rounded-lg border border-gray-100 flex items-center justify-center gap-4"
                     >
                       <div class="flex items-center gap-1">
-                        <span class="text-[10px] text-gray-500">模糊</span>
-                        <input
+                        <span class="text-xs text-gray-500">模糊</span>
+                        <input aria-label="mobile background blur"
                           type="range"
                           v-model.number="store.appConfig.mobileBackgroundBlur"
                           min="0"
@@ -1345,8 +1345,8 @@ onBeforeUnmount(() => {
                       </div>
                       <div class="w-px h-3 bg-gray-300"></div>
                       <div class="flex items-center gap-1">
-                        <span class="text-[10px] text-gray-500">遮罩</span>
-                        <input
+                        <span class="text-xs text-gray-500">遮罩</span>
+                        <input aria-label="mobile background mask"
                           type="range"
                           v-model.number="store.appConfig.mobileBackgroundMask"
                           min="0"
@@ -1391,9 +1391,9 @@ onBeforeUnmount(() => {
                     >图片 URL / API 地址</label
                   >
                   <div class="flex gap-2">
-                    <input
+                    <input aria-label="https://example.com/image.jpg 或 随机图片API"
                       v-model="customApiUrl"
-                      class="flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none transition-all"
+                      class="flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                       placeholder="https://example.com/image.jpg 或 随机图片API"
                     />
                     <button
@@ -1422,7 +1422,7 @@ onBeforeUnmount(() => {
                 <div class="pt-4 flex items-center gap-3 border-t border-gray-100 mt-4">
                   <button
                     @click="applyCustomApi('pc')"
-                    class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+                    class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 flex items-center justify-center gap-2"
                     :disabled="!customApiUrl || applyingApi || resolvingUrl"
                     :class="!customApiUrl || applyingApi || resolvingUrl ? 'opacity-50 cursor-not-allowed' : ''"
                   >
@@ -1434,7 +1434,7 @@ onBeforeUnmount(() => {
                   </button>
                   <button
                     @click="applyCustomApi('mobile')"
-                    class="flex-1 px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+                    class="flex-1 px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-bold rounded-lg shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 flex items-center justify-center gap-2"
                     :disabled="!customApiUrl || applyingApi || resolvingUrl"
                     :class="!customApiUrl || applyingApi || resolvingUrl ? 'opacity-50 cursor-not-allowed' : ''"
                   >

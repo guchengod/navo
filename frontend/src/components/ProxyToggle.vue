@@ -1,15 +1,15 @@
 <template>
   <div v-if="isProxyAvailable" class="flex items-center gap-2">
-    <span class="text-[10px] text-gray-400 font-medium">代理</span>
+    <span class="text-xs text-gray-500 font-medium">代理</span>
     <label class="relative inline-flex items-center cursor-pointer">
-      <input
+      <input aria-label="启用代理"
         type="checkbox"
         :checked="modelValue"
         @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
         class="sr-only peer"
       />
       <div
-        class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-500"
+        class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
       ></div>
     </label>
   </div>

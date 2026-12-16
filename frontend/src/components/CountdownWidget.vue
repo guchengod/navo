@@ -139,7 +139,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
 
 <template>
   <div
-    class="w-full h-full relative group overflow-hidden rounded-2xl transition-all select-none"
+    class="w-full h-full relative group overflow-hidden rounded-2xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] select-none"
     :class="[
       widget.data?.style === 'neon'
         ? 'bg-gray-900 text-white border border-purple-500/30'
@@ -163,7 +163,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
         >
           <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
             <div class="font-bold text-lg">倒计时设置</div>
-            <button @click="saveConfig" class="text-gray-400 hover:text-gray-600">
+            <button aria-label="保存设置" @click="saveConfig" class="text-gray-500 hover:text-gray-600">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -184,9 +184,9 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >标题</label
               >
-              <input
+              <input aria-label="标题"
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                 placeholder="例如：春节"
               />
             </div>
@@ -195,10 +195,10 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >目标时间</label
               >
-              <input
+              <input aria-label="目标时间"
                 type="datetime-local"
                 v-model="formData.targetDate"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               />
             </div>
 
@@ -211,7 +211,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
                   v-for="s in styles"
                   :key="s.value"
                   @click="formData.style = s.value"
-                  class="px-2 py-2 text-xs font-medium rounded-lg border transition-all text-center"
+                  class="px-2 py-2 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center"
                   :class="
                     formData.style === s.value
                       ? 'border-blue-500 bg-blue-50 text-blue-600'
@@ -238,7 +238,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
     </OverlayMotion>
 
     <!-- Placeholder when no data -->
-    <div
+    <div v-pressable
       v-if="!widget.data?.targetDate"
       class="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-black/10 transition-colors p-2 text-center"
       @click="openConfig"
@@ -302,7 +302,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
           >
             {{ displayDays }}
           </div>
-          <span class="text-[10px] opacity-80 mt-0.5">天</span>
+          <span class="text-xs opacity-80 mt-0.5">天</span>
         </div>
 
         <template v-if="!isSmall">
@@ -313,7 +313,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             >
               {{ formatNum(timeLeft.hours) }}
             </div>
-            <span class="text-[10px] opacity-80 mt-0.5">时</span>
+            <span class="text-xs opacity-80 mt-0.5">时</span>
           </div>
           <div class="text-xl font-bold -mt-3">:</div>
           <div class="flex flex-col items-center">
@@ -322,7 +322,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             >
               {{ formatNum(timeLeft.minutes) }}
             </div>
-            <span class="text-[10px] opacity-80 mt-0.5">分</span>
+            <span class="text-xs opacity-80 mt-0.5">分</span>
           </div>
         </template>
       </div>
@@ -331,9 +331,9 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <div v-else-if="widget.data.style === 'simple'" class="flex flex-col items-center">
         <div class="font-bold font-mono text-blue-600" :class="isSmall ? 'text-5xl' : 'text-4xl'">
           {{ displayDays
-          }}<span class="text-sm font-normal text-gray-400 ml-1" v-if="!isSmall">天</span>
+          }}<span class="text-sm font-normal text-gray-500 ml-1" v-if="!isSmall">天</span>
         </div>
-        <div v-if="isSmall" class="text-xs text-gray-400">天</div>
+        <div v-if="isSmall" class="text-xs text-gray-500">天</div>
         <div v-else class="text-sm font-mono text-gray-500 mt-1">
           {{ formatNum(timeLeft.hours) }}:{{ formatNum(timeLeft.minutes) }}:{{
             formatNum(timeLeft.seconds)
@@ -344,7 +344,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <!-- Neon Style -->
       <div v-else-if="widget.data.style === 'neon'" class="flex flex-col items-center">
         <div
-          class="font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 drop-shadow-[0_0_5px_rgba(168,85,247,0.5)]"
+          class="font-bold font-mono text-purple-300 drop-shadow-[0_0_5px_rgba(168,85,247,0.5)]"
           :class="isSmall ? 'text-5xl' : 'text-3xl'"
         >
           {{ displayDays }} <span v-if="!isSmall" class="text-lg">DAY</span>

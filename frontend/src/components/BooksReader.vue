@@ -455,7 +455,7 @@ onBeforeUnmount(() => {
         </button>
         <div class="min-w-0 flex-1">
           <h2 class="truncate text-[13px] font-bold leading-tight sm:text-sm">{{ book.title }}</h2>
-          <p class="truncate text-[10px] text-gray-500 sm:text-[11px]">
+          <p class="truncate text-xs text-gray-500 sm:text-xs">
             {{ book.author || book.series || "未知作者" }}
             <template v-if="book.format === 'epub'"> · {{ chapterTitle }}</template>
             <template v-else-if="book.format === 'cbz'">
@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
 
       <div
         v-if="book.format === 'pdf'"
-        class="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] leading-tight text-amber-900 sm:hidden"
+        class="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-xs leading-tight text-amber-900 sm:hidden"
       >
         <span class="min-w-0 flex-1">手机浏览器里 PDF 可能只显示部分页面。</span>
         <a :href="links.file" target="_blank" rel="noopener" class="shrink-0 font-semibold underline">
@@ -517,7 +517,7 @@ onBeforeUnmount(() => {
             class="relative flex h-full w-[84vw] max-w-[320px] flex-col overflow-y-auto bg-white pb-4 pl-1 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] shadow-xl dark:bg-[#182028]"
           >
             <div class="flex items-center justify-between px-2 pb-1">
-              <span class="text-[11px] font-bold tracking-wide text-gray-400">目录</span>
+              <span class="text-xs font-bold tracking-wide text-gray-500">目录</span>
               <button
                 type="button"
                 class="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"
@@ -604,7 +604,7 @@ onBeforeUnmount(() => {
             v-else-if="book.format === 'cbz' && currentPageSrc"
             class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0f1319]"
           >
-            <img
+            <img decoding="async" loading="lazy"
               :key="currentPageSrc"
               :src="currentPageSrc"
               :alt="`第 ${page + 1} 页`"
@@ -623,7 +623,7 @@ onBeforeUnmount(() => {
               @click="nextUnit"
             ></button>
             <span
-              class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] tabular-nums text-white/85"
+              class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-2 py-0.5 text-xs tabular-nums text-white/85"
             >
               {{ page + 1 }} / {{ pages.length }}
             </span>
@@ -653,11 +653,11 @@ onBeforeUnmount(() => {
 
           <footer
             v-if="book.format === 'epub' || book.format === 'cbz' || book.format === 'pdf'"
-            class="flex items-center gap-1.5 border-t border-gray-200 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 text-[11px] text-gray-500 sm:gap-2 sm:px-3 sm:py-2 dark:border-white/10"
+            class="flex items-center gap-1.5 border-t border-gray-200 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 text-xs text-gray-500 sm:gap-2 sm:px-3 sm:py-2 dark:border-white/10"
           >
             <button
               type="button"
-              class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-[11px] dark:border-white/15 dark:hover:bg-white/5"
+              class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs dark:border-white/15 dark:hover:bg-white/5"
               :disabled="book.format === 'epub' ? chapter <= 0 : book.format === 'pdf' ? pdfPage <= 0 : page <= 0"
               @click="prevUnit"
             >
@@ -665,7 +665,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-[11px] dark:border-white/15 dark:hover:bg-white/5"
+              class="h-10 flex-1 rounded-lg border border-gray-200 text-[13px] transition-colors hover:bg-gray-50 disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs dark:border-white/15 dark:hover:bg-white/5"
               :disabled="
                 book.format === 'epub'
                   ? chapter >= chapters.length - 1

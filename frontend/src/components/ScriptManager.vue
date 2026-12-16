@@ -127,7 +127,7 @@ const toggleProxy = (item: CustomScript) => {
   >
     <div
       v-if="dragState.active && dragState.isFiles && dragState.scope === 'script-manager'"
-      class="fixed z-50 bg-blue-50 bg-opacity-90 border-2 border-dashed border-blue-500 rounded-xl flex flex-col items-center justify-center text-blue-500 pointer-events-none transition-all -translate-x-1/2 -translate-y-1/2 px-6 py-4"
+      class="fixed z-50 bg-blue-50 bg-opacity-90 border-2 border-dashed border-blue-500 rounded-xl flex flex-col items-center justify-center text-blue-500 pointer-events-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] -translate-x-1/2 -translate-y-1/2 px-6 py-4"
       :style="{ left: `${dragState.point.x}px`, top: `${dragState.point.y}px` }"
     >
       <svg
@@ -158,15 +158,15 @@ const toggleProxy = (item: CustomScript) => {
         <div
           v-for="element in list"
           :key="element.id"
-          class="border border-gray-200 rounded-xl bg-white overflow-hidden transition-all"
+          class="border border-gray-200 rounded-xl bg-white overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           :class="{ 'ring-2 ring-blue-500 ring-opacity-50': activeId === element.id }"
         >
           <!-- Header -->
-          <div
+          <div v-pressable
             class="flex items-center p-3 gap-3 bg-gray-50 hover:bg-gray-100 cursor-pointer select-none"
             @click="activeId = activeId === element.id ? null : element.id"
           >
-            <div class="drag-handle cursor-move text-gray-400 hover:text-gray-600">
+            <div class="drag-handle cursor-move text-gray-500 hover:text-gray-600">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -193,39 +193,39 @@ const toggleProxy = (item: CustomScript) => {
                 class="relative inline-flex items-center cursor-pointer mr-1"
                 title="通过本地网络"
               >
-                <input
+                <input aria-label="通过本地网络"
                   type="checkbox"
                   :checked="!!element.useProxy"
                   @change="toggleProxy(element)"
                   class="sr-only peer"
                 />
                 <div
-                  class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-purple-500"
+                  class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-purple-500"
                 ></div>
                 <span class="ml-1 text-xs text-gray-500 font-medium">通过本地网络</span>
               </label>
 
               <!-- Enable Switch -->
               <label class="relative inline-flex items-center cursor-pointer">
-                <input
+                <input aria-label="启用脚本"
                   type="checkbox"
                   :checked="element.enable"
                   @change="toggleEnable(element)"
                   class="sr-only peer"
                 />
                 <div
-                  class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"
+                  class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                 ></div>
               </label>
 
               <!-- Delete Button -->
               <button
                 @click="deleteItem(element.id)"
-                class="p-1.5 rounded-lg transition-all flex items-center gap-1 overflow-hidden"
+                class="p-1.5 rounded-lg transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 overflow-hidden"
                 :class="
                   deleteConfirmId === element.id
                     ? 'bg-red-500 text-white w-20 justify-center'
-                    : 'text-gray-400 hover:text-red-500 hover:bg-red-50 w-8 justify-center'
+                    : 'text-gray-500 hover:text-red-500 hover:bg-red-50 w-8 justify-center'
                 "
                 :title="deleteConfirmId === element.id ? '点击确认删除' : '删除'"
               >
@@ -252,7 +252,7 @@ const toggleProxy = (item: CustomScript) => {
               </button>
             </div>
 
-            <div class="text-gray-400">
+            <div class="text-gray-500">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4 transition-transform duration-200"
@@ -275,7 +275,7 @@ const toggleProxy = (item: CustomScript) => {
           <div v-if="activeId === element.id" class="p-4 border-t border-gray-100 space-y-3">
             <div>
               <label class="text-xs font-bold text-gray-500 mb-1 block">名称</label>
-              <input
+              <input aria-label="名称"
                 v-model="element.name"
                 @change="updateList"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:border-blue-500 outline-none text-sm"
@@ -298,7 +298,7 @@ const toggleProxy = (item: CustomScript) => {
 
       <button
         @click="addItem"
-        class="w-full py-2 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 transition-all flex items-center justify-center gap-2 font-bold text-sm"
+        class="w-full py-2 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-2 font-bold text-sm"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -11,16 +11,16 @@
       <span class="text-blue-600">{{ formatSize(currentCols) }} x {{ formatSize(currentRows) }}</span>
     </div>
     <div class="grid grid-cols-8 gap-1.5" @mouseleave="hoverIndex = null">
-      <div
+      <div v-pressable
         v-for="i in 64"
         :key="i"
-        class="w-5 h-5 rounded-md border-2 transition-all cursor-pointer"
+        class="w-5 h-5 rounded-md border-2 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer"
         :class="getCellClass(i)"
         @mouseenter="hoverIndex = i"
         @click="selectSize(i)"
       ></div>
     </div>
-    <div class="mt-2 text-[10px] text-gray-400 text-center">
+    <div class="mt-2 text-xs text-gray-500 text-center">
       点击选择网格大小
     </div>
   </div>

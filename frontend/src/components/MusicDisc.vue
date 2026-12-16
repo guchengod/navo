@@ -15,7 +15,7 @@ const props = withDefaults(
     artClass: "art--slate",
     isPlaying: false,
     progress: null,
-    labelClass: "h-6 w-6 text-[11px]",
+    labelClass: "h-6 w-6 text-xs",
     coverUrl: "",
   },
 );
@@ -69,7 +69,7 @@ watch(
         animationPlayState: isPlaying ? 'running' : 'paused',
       }"
     >
-      <img
+      <img decoding="async" loading="lazy"
         v-if="coverUrl && !coverFailed"
         :src="coverUrl"
         alt=""

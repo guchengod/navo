@@ -789,7 +789,7 @@ const toggle = () => {
 
   <div
     ref="sidebarRef"
-    class="flex flex-col transition-all duration-300 fixed text-black"
+    class="flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 fixed text-black"
     :class="[
       isMobile
         ? [
@@ -836,7 +836,7 @@ const toggle = () => {
       :class="[
         isMobile && isCollapsed
           ? 'p-0'
-          : 'px-3 h-[50px] transition-all duration-300 ease-in-out border-b mb-1',
+          : 'px-3 h-[50px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b mb-1',
         'border-white/15',
         isCollapsed ? 'justify-center' : 'justify-between',
       ]"
@@ -867,11 +867,11 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="store.isLogged ? props.onOpenEdit() : null"
-          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border rim rim-light"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light"
           :class="[
             store.isLogged
               ? 'hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black bg-white/10 border-white/15 cursor-pointer'
-              : 'text-gray-400 bg-gray-200/20 border-gray-200/10 cursor-not-allowed opacity-50'
+              : 'text-gray-500 bg-gray-200/20 border-gray-200/10 cursor-not-allowed opacity-50'
           ]"
           :title="store.isLogged ? '编辑模式' : '无编辑权限'"
         >
@@ -893,7 +893,7 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggleHiddenMode"
-          class="p-1.5 rounded-xl transition-all group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
           :class="[
             isHiddenMode
               ? 'text-blue-500 bg-blue-50/10 border-blue-500/30'
@@ -924,7 +924,7 @@ const toggle = () => {
         <button
           v-if="store.isLogged && !isCollapsed && viewMode === 'bookmarks'"
           @click="handleImportClick"
-          class="p-1.5 rounded-xl transition-all group relative bg-white/10 backdrop-blur-[8px] border border-white/15 rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative bg-white/10 backdrop-blur-[8px] border border-white/15 rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black"
           title="导入书签"
         >
           <svg
@@ -945,7 +945,7 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggle"
-          class="p-1.5 transition-all group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
           :class="[
             isCollapsed
               ? 'w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg'
@@ -986,10 +986,10 @@ const toggle = () => {
     <!-- Collapsed Title (Desktop Only) -->
     <div
       v-if="isCollapsed && !isMobile && !isHiddenMode"
-      class="px-2 h-[50px] transition-all duration-300 ease-in-out border-b border-white/15 mb-1 flex justify-center items-center"
+      class="px-2 h-[50px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b border-white/15 mb-1 flex justify-center items-center"
     >
       <div
-        class="text-[10px] font-bold opacity-60 text-black leading-tight tracking-wider vertical-lr select-none"
+        class="text-xs font-bold opacity-60 text-black leading-tight tracking-wider vertical-lr select-none"
         style="writing-mode: vertical-lr; text-orientation: mixed"
       >
         {{ viewMode === "bookmarks" ? "收藏夹" : "导航" }}
@@ -1024,12 +1024,12 @@ const toggle = () => {
             ghost-class="ghost-card"
             group="bookmarks"
           >
-            <div
+            <div v-pressable
               v-for="category in draggableBookmarkGroups"
               :key="category.id"
               @click="handleCategoryClick(category)"
               @contextmenu.prevent="onCategoryContextMenu($event, category)"
-              class="w-full h-10 px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-black transition-all cursor-pointer group/header rounded-lg hover:bg-white/10 shrink-0"
+              class="w-full h-10 px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-black transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/header rounded-lg hover:bg-white/10 shrink-0"
               :class="[
                 activeCategory?.id === category.id
                   ? 'bg-white/20 opacity-100'
@@ -1063,7 +1063,7 @@ const toggle = () => {
               >
                 <div
                   v-if="isCollapsed"
-                  class="drag-handle flex-shrink-0 w-8 h-8 rounded-lg bg-black/5 flex items-center justify-center text-[10px] font-bold cursor-grab active:cursor-grabbing"
+                  class="drag-handle flex-shrink-0 w-8 h-8 rounded-lg bg-black/5 flex items-center justify-center text-xs font-bold cursor-grab active:cursor-grabbing"
                 >
                   <template
                     v-if="
@@ -1072,13 +1072,13 @@ const toggle = () => {
                   >
                     {{ (category.title || '').substring(0, 2) }}
                   </template>
-                  <img
+                  <img decoding="async" loading="lazy"
                     v-else-if="getLinkIcon(category as BookmarkItem)"
                     :src="getLinkIcon(category as BookmarkItem)"
                     class="w-4 h-4 object-contain"
                     alt=""
                   />
-                  <span v-else class="text-[10px] font-bold opacity-70 leading-none">{{
+                  <span v-else class="text-xs font-bold opacity-70 leading-none">{{
                     (category.title || '').substring(0, 1).toUpperCase()
                   }}</span>
                 </div>
@@ -1122,7 +1122,7 @@ const toggle = () => {
             <div
               v-for="item in ungroupedCategory.children"
               :key="item.id"
-              class="w-full h-10 px-2 flex items-center justify-between text-black transition-all cursor-pointer group/item rounded-lg hover:bg-white/10 shrink-0"
+              class="w-full h-10 px-2 flex items-center justify-between text-black transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/item rounded-lg hover:bg-white/10 shrink-0"
               :class="[isCollapsed ? 'justify-center' : '']"
               @contextmenu.prevent="onItemContextMenu($event, item, ungroupedCategory!)"
             >
@@ -1136,13 +1136,13 @@ const toggle = () => {
                 <div
                   class="flex-shrink-0 w-4 h-4 rounded flex items-center justify-center overflow-hidden"
                 >
-                  <img
+                  <img decoding="async" loading="lazy"
                     v-if="getLinkIcon(item)"
                     :src="getLinkIcon(item)"
                     class="w-full h-full object-contain"
                     alt=""
                   />
-                  <span v-else class="text-[10px] font-bold opacity-70 leading-none">{{
+                  <span v-else class="text-xs font-bold opacity-70 leading-none">{{
                     (item.title || '').substring(0, 1).toUpperCase()
                   }}</span>
                 </div>
@@ -1158,7 +1158,7 @@ const toggle = () => {
               <button
                 v-if="store.isLogged && !isCollapsed"
                 @click.stop="togglePin(item as BookmarkItem, ungroupedCategory!)"
-                class="opacity-0 group-hover/item:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-all shrink-0 hover:bg-black/10 ml-1"
+                class="opacity-0 group-hover/item:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-black/10 ml-1"
                 :class="[
                   (item as BookmarkItem).pinned
                     ? 'opacity-100 text-black'
@@ -1202,7 +1202,7 @@ const toggle = () => {
         <div
           v-if="activeCategory && (!isCollapsed || isMobile)"
           @wheel.stop
- class="bg-white/90 backdrop-blur-xl border-l border-white/20 shadow-2xl flex flex-col z-40 transition-all duration-300 overflow-hidden rim rim-light" v-fade-in
+ class="bg-white/90 backdrop-blur-xl border-l border-white/20 shadow-2xl flex flex-col z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 overflow-hidden rim rim-light" v-fade-in
           :class="[
             isMobile
               ? 'fixed inset-x-4 top-24 bottom-24 rounded-xl border border-white/20'
@@ -1215,7 +1215,7 @@ const toggle = () => {
               class="flex items-center gap-1 overflow-x-auto no-scrollbar mask-gradient-right flex-1 min-w-0 mr-2"
             >
               <template v-for="(cat, index) in activePath" :key="cat.id">
-                <span v-if="index > 0" class="text-gray-400 text-xs shrink-0">/</span>
+                <span v-if="index > 0" class="text-gray-500 text-xs shrink-0">/</span>
                 <button
                   @click="navigateToLevel(index)"
                   class="text-sm font-bold whitespace-nowrap hover:underline shrink-0"
@@ -1229,7 +1229,7 @@ const toggle = () => {
                 </button>
               </template>
             </div>
-            <button
+            <button aria-label="关闭分类"
               @click="activeCategory = null"
               class="p-2 md:p-1 hover:bg-black/5 rounded transition-colors shrink-0"
             >
@@ -1255,10 +1255,10 @@ const toggle = () => {
               group="bookmarks"
               @end="store.markDirty()"
             >
-              <div
+              <div v-pressable
                 v-for="item in currentFolder.children"
                 :key="item.id"
-                class="w-full flex items-center gap-2 transition-all group relative hover:bg-black/5 text-inherit p-2 rounded-lg cursor-pointer"
+                class="w-full flex items-center gap-2 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative hover:bg-black/5 text-inherit p-2 rounded-lg cursor-pointer"
                 @contextmenu.prevent="onItemContextMenu($event, item, currentFolder!)"
                 @click="
                   item.type === 'category' || 'children' in item
@@ -1317,7 +1317,7 @@ const toggle = () => {
                     <div
                       class="flex-shrink-0 flex items-center justify-center overflow-hidden w-6 h-6 rounded bg-black/5"
                     >
-                      <img
+                      <img decoding="async" loading="lazy"
                         v-if="item.icon"
                         :src="store.getAssetUrl(item.icon)"
                         class="max-w-full max-h-full object-contain"
@@ -1326,7 +1326,7 @@ const toggle = () => {
                           item.icon = `https://www.favicon.vip/get.php?url=${encodeURIComponent(item.url)}`
                         "
                       />
-                      <span v-else class="text-[10px] font-bold opacity-70 leading-none">{{
+                      <span v-else class="text-xs font-bold opacity-70 leading-none">{{
                         (item.title || '').substring(0, 2).toUpperCase()
                       }}</span>
                     </div>
@@ -1340,7 +1340,7 @@ const toggle = () => {
                   <button
                     v-if="store.isLogged"
                     @click.stop="togglePin(item as BookmarkItem, currentFolder!)"
-                    class="opacity-0 group-hover:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-all shrink-0 hover:bg-black/10"
+                    class="opacity-0 group-hover:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-black/10"
                     :class="[
                       (item as BookmarkItem).pinned
                         ? 'opacity-100 text-black'
@@ -1406,7 +1406,7 @@ const toggle = () => {
             v-for="group in store.groups"
             :key="group.id"
             @click="scrollToGroup(group.id)"
-            class="w-full flex items-center transition-all group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
+            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
             :class="[
               isCollapsed
                 ? 'justify-center w-10 h-10 p-0 rounded-xl'
@@ -1418,20 +1418,20 @@ const toggle = () => {
               class="flex-shrink-0 flex items-center justify-center"
               :class="[isCollapsed ? 'w-5 h-5' : 'w-5 h-5']"
             >
-              <img
+              <img decoding="async" loading="lazy"
                 v-if="group.icon"
                 :src="store.getAssetUrl(group.icon)"
                 class="w-full h-full object-contain"
                 alt=""
               />
-              <span v-else class="text-[10px] font-bold opacity-70 leading-none">{{
+              <span v-else class="text-xs font-bold opacity-70 leading-none">{{
                 (group.title || '').substring(0, 2)
               }}</span>
             </div>
 
             <!-- Label -->
             <span
-              class="font-medium whitespace-nowrap transition-all duration-300 origin-left flex-1 truncate text-sm"
+              class="font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 origin-left flex-1 truncate text-sm"
               :class="isCollapsed ? 'hidden' : 'opacity-100 w-auto'"
             >
               {{ group.title }}
@@ -1468,7 +1468,7 @@ const toggle = () => {
             v-for="group in store.groups"
             :key="group.id"
             @click="scrollToGroup(group.id)"
-            class="w-full flex items-center transition-all group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
+            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
             :class="[
               isCollapsed ? 'justify-center w-10 h-10 p-0 rounded-xl' : 'p-2 rounded-lg gap-2',
             ]"
@@ -1477,18 +1477,18 @@ const toggle = () => {
               class="flex-shrink-0 flex items-center justify-center"
               :class="isCollapsed ? 'w-5 h-5' : 'w-5 h-5'"
             >
-              <img
+              <img decoding="async" loading="lazy"
                 v-if="group.icon"
                 :src="store.getAssetUrl(group.icon)"
                 class="w-full h-full object-contain"
                 alt=""
               />
-              <span v-else class="text-[10px] font-bold opacity-70 leading-none">{{
+              <span v-else class="text-xs font-bold opacity-70 leading-none">{{
                 (group.title || '').substring(0, 2)
               }}</span>
             </div>
             <span
-              class="font-medium whitespace-nowrap transition-all duration-300 origin-left flex-1 truncate text-sm"
+              class="font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 origin-left flex-1 truncate text-sm"
               :class="isCollapsed ? 'hidden' : 'opacity-100 w-auto'"
             >
               {{ group.title }}
@@ -1537,7 +1537,7 @@ const toggle = () => {
       </button>
     </div>
 
-    <input ref="fileInput" type="file" accept=".html" class="hidden" @change="handleFileUpload" />
+    <input aria-label="导入书签文件" ref="fileInput" type="file" accept=".html" class="hidden" @change="handleFileUpload" />
 
     <OverlayMotion
       :show="showAddModal"
@@ -1567,7 +1567,7 @@ const toggle = () => {
                   :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
                   >网址</label
                 >
-                <input
+                <input aria-label="网址"
                   ref="addInputRef"
                   v-model="newBookmarkUrl"
                   placeholder="请输入网址 (https://...)"
@@ -1587,7 +1587,7 @@ const toggle = () => {
                   :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
                   >分组</label
                 >
-                <select
+                <select aria-label="分组"
                   v-model="selectedCategoryForAdd"
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors appearance-none"
                   :class="
@@ -1659,7 +1659,7 @@ const toggle = () => {
                   :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
                   >标题</label
                 >
-                <input
+                <input aria-label="标题"
                   ref="editInputRef"
                   v-model="editingBookmarkTitle"
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
@@ -1678,7 +1678,7 @@ const toggle = () => {
                     :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
                     >分组</label
                   >
-                  <select
+                  <select aria-label="分组"
                     v-model="selectedCategoryForEdit"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors appearance-none"
                     :class="
@@ -1703,7 +1703,7 @@ const toggle = () => {
                     :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
                     >链接</label
                   >
-                  <input
+                  <input aria-label="链接"
                     v-model="editingBookmarkUrl"
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                     :class="
@@ -1724,15 +1724,15 @@ const toggle = () => {
                     <div
                       class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden border border-gray-200/50"
                     >
-                      <img
+                      <img decoding="async" loading="lazy" alt=""
                         v-if="editingBookmarkIcon"
                         :src="store.getAssetUrl(editingBookmarkIcon)"
                         class="w-5 h-5 object-contain"
                         @error="editingBookmarkIcon = ''"
                       />
-                      <span v-else class="text-[10px] text-gray-400">icon</span>
+                      <span v-else class="text-xs text-gray-500">icon</span>
                     </div>
-                    <input
+                    <input aria-label="editing bookmark icon"
                       v-model="editingBookmarkIcon"
                       class="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                       :class="
@@ -1790,7 +1790,7 @@ const toggle = () => {
             >
               添加分组
             </h3>
-            <input
+            <input aria-label="请输入分组名称"
               ref="addCategoryInputRef"
               v-model="newCategoryTitle"
               placeholder="请输入分组名称"
@@ -1879,7 +1879,7 @@ const toggle = () => {
       <button
         v-if="isMobile"
         @click="toggle"
-        class="fixed bottom-6 left-6 z-[60] p-1.5 transition-all group backdrop-blur-[8px] border hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg"
+        class="fixed bottom-6 left-6 z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group backdrop-blur-[8px] border hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg"
         :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
       >
         <svg

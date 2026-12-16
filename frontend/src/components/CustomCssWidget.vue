@@ -334,7 +334,7 @@ watch(
           <!-- Import -->
           <label class="cursor-pointer px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs flex items-center gap-1 text-gray-700">
             <span>📂</span><span>导入</span>
-            <input type="file" accept=".json,.txt,.html,.css" class="hidden" @change="handleFileUpload" />
+            <input aria-label="导入自定义样式文件" type="file" accept=".json,.txt,.html,.css" class="hidden" @change="handleFileUpload" />
           </label>
           <!-- Export -->
           <button
@@ -365,7 +365,7 @@ watch(
       <!-- Title Field -->
       <div class="px-3 pt-2 pb-1 flex-shrink-0">
         <label class="text-xs font-semibold text-gray-500 block mb-1">标题</label>
-        <input
+        <input aria-label="标题"
           v-model="titleContent"
           class="w-full p-1.5 border rounded text-xs focus:border-blue-500 outline-none text-gray-900"
           placeholder="自定义组件"
@@ -394,7 +394,7 @@ watch(
       <div class="flex-1 flex flex-col min-h-0 p-3 gap-1">
         <!-- HTML Tab -->
         <template v-if="activeTab === 'html'">
-          <label class="text-xs text-gray-400">HTML 结构</label>
+          <label class="text-xs text-gray-500">HTML 结构</label>
           <textarea
             v-model="htmlContent"
             class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
@@ -405,21 +405,21 @@ watch(
 
         <!-- CSS Tab -->
         <template v-if="activeTab === 'css'">
-          <label class="text-xs text-gray-400">CSS 样式（自动作用域隔离，实时预览）</label>
+          <label class="text-xs text-gray-500">CSS 样式（自动作用域隔离，实时预览）</label>
           <textarea
             v-model="cssContent"
             class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
             placeholder=".my-widget { color: red; }"
             spellcheck="false"
           ></textarea>
-          <p class="text-[10px] text-gray-400">
+          <p class="text-xs text-gray-500">
             提示：选择器自动加 <code>#widget-{{ widget.id }}</code> 前缀隔离。支持 <code>@media</code>、<code>@keyframes</code>。使用 <code>:root</code> 映射为当前 widget 容器。CSS 变化后 300ms 自动预览。
           </p>
         </template>
 
         <!-- JS Tab -->
         <template v-if="activeTab === 'js'">
-          <label class="text-xs text-gray-400">JavaScript（保存后生效）</label>
+          <label class="text-xs text-gray-500">JavaScript（保存后生效）</label>
           <textarea
             v-model="jsContent"
             class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
@@ -435,7 +435,7 @@ ctx.onCleanup(() => {
 });"
             spellcheck="false"
           ></textarea>
-          <p class="text-[10px] text-amber-600 bg-amber-50 rounded px-2 py-1 mt-0.5">
+          <p class="text-xs text-amber-600 bg-amber-50 rounded px-2 py-1 mt-0.5">
             ⚠️ JS 保存后才会重新执行。非模块脚本可直接使用 <code>ctx</code> 变量访问 widget 上下文。
           </p>
         </template>
@@ -447,12 +447,12 @@ ctx.onCleanup(() => {
           <span class="text-sm">🤖</span>
           <span class="text-xs font-bold text-purple-700">AI 辅助生成</span>
         </div>
-        <div
-          class="bg-white p-1.5 rounded border border-purple-100 text-[10px] text-gray-500 font-mono cursor-pointer hover:border-purple-300 transition-colors relative group/ai"
+        <div v-pressable
+          class="bg-white p-1.5 rounded border border-purple-100 text-xs text-gray-500 font-mono cursor-pointer hover:border-purple-300 transition-colors relative group/ai"
           @click="copyPrompt"
           title="点击复制提示词"
         >
-          <div class="hidden group-hover/ai:block absolute right-1 top-1 bg-purple-100 text-purple-600 px-1 py-0.5 rounded text-[10px]">
+          <div class="hidden group-hover/ai:block absolute right-1 top-1 bg-purple-100 text-purple-600 px-1 py-0.5 rounded text-xs">
             点击复制
           </div>
           <span class="text-purple-600 select-none">Prompt: </span>请帮我写一个简洁的 HTML/CSS 卡片组件...

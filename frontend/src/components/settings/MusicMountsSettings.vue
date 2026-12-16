@@ -166,7 +166,7 @@ onMounted(() => void refresh());
   <section class="rounded-xl border border-gray-200 bg-white p-4">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="text-sm font-bold">{{ title }}</h3>
-      <span class="text-[11px] text-gray-400">
+      <span class="text-xs text-gray-500">
         {{ mounts.length }} 个来源 · 可写挂载都可接收上传
       </span>
       <button
@@ -198,17 +198,17 @@ onMounted(() => void refresh());
       <li v-for="m in mounts" :key="m.id" class="rounded-lg border border-gray-200 bg-gray-50 p-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold">{{ m.name }}</span>
-          <span class="rounded bg-gray-100 px-1.5 text-[10px] font-semibold text-gray-700">
+          <span class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
             {{ m.profileType === "s3" ? "S3" : "本地" }}
           </span>
-          <span v-if="m.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600">{{ targetLabel }}</span>
-          <span class="text-[10px] font-semibold" :class="m.writeable ? 'text-green-600' : 'text-gray-400'">
+          <span v-if="m.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-600">{{ targetLabel }}</span>
+          <span class="text-xs font-semibold" :class="m.writeable ? 'text-green-600' : 'text-gray-500'">
             {{ m.writeable ? "可写" : "只读" }}
           </span>
           <span class="ml-auto flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+              class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50"
               :disabled="testing === m.id"
               @click="testMount(m)"
             >
@@ -216,14 +216,14 @@ onMounted(() => void refresh());
             </button>
             <button
               type="button"
-              class="rounded-md border border-gray-200 px-2 py-0.5 text-[11px] text-gray-600 hover:bg-gray-100"
+              class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100"
               @click="startEdit(m)"
             >
               编辑
             </button>
             <button
               type="button"
-              class="rounded-md border px-2 py-0.5 text-[11px]"
+              class="rounded-md border px-2 py-0.5 text-xs"
               :class="deletingId === m.id ? 'border-red-300 bg-red-50 text-red-600' : 'border-red-200 text-red-600 hover:bg-red-50'"
               @click="removeMount(m)"
             >
@@ -231,10 +231,10 @@ onMounted(() => void refresh());
             </button>
           </span>
         </div>
-        <p class="mt-1 truncate font-mono text-[11px] text-gray-600">{{ m.profileName }} · {{ locationOf(m) }}</p>
+        <p class="mt-1 truncate font-mono text-xs text-gray-600">{{ m.profileName }} · {{ locationOf(m) }}</p>
         <p
           v-if="testResult && testResult.id === m.id"
-          class="mt-1 text-[11px] font-semibold"
+          class="mt-1 text-xs font-semibold"
           :class="testResult.ok ? 'text-green-600' : 'text-red-600'"
         >
           {{ testResult.text }}
@@ -245,50 +245,50 @@ onMounted(() => void refresh());
     <div v-if="draft" class="mt-3 rounded-lg border border-gray-300 p-3">
       <div class="text-xs font-bold">{{ draft.id ? "编辑挂载" : "添加挂载" }}</div>
       <div class="mt-3 grid gap-2 sm:grid-cols-2">
-        <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+        <label class="flex flex-col gap-1 text-xs text-gray-500">
           选择存储连接
-          <select v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
+          <select aria-label="选择存储连接 （ ） 先到存储中心新建一条连接。" v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
             <option v-for="p in profiles" :key="p.id" :value="p.id">
               {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
             </option>
           </select>
-          <span v-if="selectedProfile" class="font-mono text-gray-400">
+          <span v-if="selectedProfile" class="font-mono text-gray-500">
             {{ selectedProfile.type === "s3" ? selectedProfile.endpoint : selectedProfile.root }}
           </span>
-          <span v-else class="text-gray-400">先到存储中心新建一条连接。</span>
+          <span v-else class="text-gray-500">先到存储中心新建一条连接。</span>
         </label>
-        <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+        <label class="flex flex-col gap-1 text-xs text-gray-500">
           挂载名称
-          <input v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" :placeholder="component === 'transfer' ? '在文件传输助手中显示的名称' : '在音乐库中显示的名称'" />
+          <input aria-label="挂载名称" v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" :placeholder="component === 'transfer' ? '在文件传输助手中显示的名称' : '在音乐库中显示的名称'" />
         </label>
         <template v-if="selectedProfile?.type === 'local'">
-          <label class="flex flex-col gap-1 text-[11px] text-gray-500 sm:col-span-2">
+          <label class="flex flex-col gap-1 text-xs text-gray-500 sm:col-span-2">
             子目录（相对连接根目录）
-            <input v-model="draft.subPath" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
+            <input aria-label="子目录（相对连接根目录）" v-model="draft.subPath" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
           </label>
         </template>
         <template v-else>
-          <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-gray-500">
             桶（Bucket）
-            <input v-model="draft.bucket" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer' : 'music'" />
+            <input aria-label="桶（Bucket）" v-model="draft.bucket" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer' : 'music'" />
           </label>
-          <label class="flex flex-col gap-1 text-[11px] text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-gray-500">
             前缀（Prefix）
-            <input v-model="draft.prefix" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
+            <input aria-label="前缀（Prefix）" v-model="draft.prefix" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
           </label>
         </template>
       </div>
-      <div class="mt-2 flex flex-wrap gap-4 text-[11px] text-gray-600">
+      <div class="mt-2 flex flex-wrap gap-4 text-xs text-gray-600">
         <label class="flex items-center gap-1.5">
-          <input v-model="draft.writeable" type="checkbox" class="accent-blue-500" />
+          <input aria-label="允许上传到此挂载" v-model="draft.writeable" type="checkbox" class="accent-blue-500" />
           允许上传到此挂载
         </label>
         <label class="flex items-center gap-1.5">
-          <input v-model="draft.recursive" type="checkbox" class="accent-blue-500" />
+          <input aria-label="递归扫描子文件夹" v-model="draft.recursive" type="checkbox" class="accent-blue-500" />
           递归扫描子文件夹
         </label>
         <label class="flex items-center gap-1.5">
-          <input v-model="draft.isDefault" type="checkbox" class="accent-blue-500" />
+          <input aria-label="设为上传目标" v-model="draft.isDefault" type="checkbox" class="accent-blue-500" />
           设为上传目标
         </label>
       </div>

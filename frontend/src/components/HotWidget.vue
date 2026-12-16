@@ -192,7 +192,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
         v-for="tab in tabs"
         :key="tab.id"
         @click="fetchHot(tab.id, activeTab === tab.id)"
-        class="flex-1 py-2.5 text-xs font-bold transition-all flex items-center justify-center gap-1.5 relative overflow-hidden cursor-move"
+        class="flex-1 py-2.5 text-xs font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-1.5 relative overflow-hidden cursor-move"
         :class="
           activeTab === tab.id
             ? tab.activeClass

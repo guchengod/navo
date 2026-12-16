@@ -519,7 +519,7 @@ watch(
         }}</span>
         <span
           v-if="fileExt"
-          class="truncate text-[11px] leading-tight text-white/70 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
+          class="truncate text-xs leading-tight text-white/70 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
           >{{ fileExt }}</span
         >
       </div>

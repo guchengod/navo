@@ -11,6 +11,7 @@ import { installFetchUrlPatch } from "./utils/runtimeUrls";
 import { installNetworkFetchPatch } from "./utils/networkFetch";
 import { installFocusModality } from "./utils/focusModality";
 import { vFadeIn } from "./utils/motion";
+import { vPressable } from "./utils/pressable";
 
 if (typeof document !== "undefined" && typeof navigator !== "undefined") {
   const ua = navigator.userAgent || "";
@@ -31,6 +32,7 @@ installFocusModality();
 
 const app = createApp(App);
 app.directive("fade-in", vFadeIn);
+app.directive("pressable", vPressable);
 const pinia = createPinia();
 const i18n = createAppI18n();
 

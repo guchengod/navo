@@ -525,7 +525,7 @@ const listIcon = computed(() => {
         <path d="M7.9 17V12h4.2v5" />
       </svg>
       <span class="truncate text-xs font-bold">{{ activeListName }}</span>
-      <span v-if="openTasks.length" class="flex-none text-[11px] text-white/55">{{ openTasks.length }} 项</span>
+      <span v-if="openTasks.length" class="flex-none text-xs text-white/55">{{ openTasks.length }} 项</span>
       <span class="flex-1"></span>
       <button
         type="button"
@@ -550,7 +550,7 @@ const listIcon = computed(() => {
           :style="listPopStyle"
           @click.stop
         >
-          <div class="px-2 py-1 text-[11px] font-semibold tracking-wide text-white/45">智能列表</div>
+          <div class="px-2 py-1 text-xs font-semibold tracking-wide text-white/45">智能列表</div>
           <button
             v-for="list in TODO_SMART_LISTS"
             :key="list.id"
@@ -561,7 +561,7 @@ const listIcon = computed(() => {
             @click="selectList(list.id)"
           >
             <span class="flex-1 truncate">{{ list.name }}</span>
-            <span class="text-[11px] text-white/45">{{ listCounts[list.id] || "" }}</span>
+            <span class="text-xs text-white/45">{{ listCounts[list.id] || "" }}</span>
           </button>
         </div>
       </Teleport>
@@ -651,7 +651,7 @@ const listIcon = computed(() => {
         aria-label="添加任务"
         @keyup.enter="add"
       />
-      <span v-if="saveStatus !== 'saved'" class="flex-none text-[10px] text-white/45">
+      <span v-if="saveStatus !== 'saved'" class="flex-none text-xs text-white/45">
         {{ saveStatus === "saving" ? "保存中…" : "待保存" }}
       </span>
     </div>

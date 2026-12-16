@@ -203,6 +203,9 @@
   },
   "footer": {
     "stats": "统计信息",
-    "copyright": "© 2026 Navo"
+    "copyright": "© 2026 Navo",
+    "visitorStats": "访客记录",
+    "todayVisitors": "今日访客",
+    "onlineDuration": "在线时长"
   }
 }

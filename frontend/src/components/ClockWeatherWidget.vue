@@ -190,7 +190,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="h-full w-full relative overflow-hidden text-white group select-none transition-all duration-500 rounded-2xl"
+    class="h-full w-full relative overflow-hidden text-white group select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 rounded-2xl"
   >
     <!-- 动态背景层 -->
     <div class="absolute inset-0 transition-colors duration-1000 ease-in-out" :class="bgClass">
@@ -289,14 +289,14 @@ onUnmounted(() => {
 
     <!-- 玻璃质感遮罩 -->
     <div
-      class="absolute inset-0 backdrop-blur-[0px] group-hover:backdrop-blur-[2px] transition-all duration-500"
+      class="absolute inset-0 backdrop-blur-[0px] group-hover:backdrop-blur-[2px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
       :class="isBrightWeather ? 'bg-black/30' : 'bg-black/5'"
     ></div>
 
     <!-- 开发调试标签 -->
     <div
       v-if="showDebugBadge"
-      class="absolute left-2 bottom-2 z-20 px-2 py-1 rounded-md bg-black/45 text-[10px] leading-tight text-white/90 backdrop-blur-sm border border-white/15"
+      class="absolute left-2 bottom-2 z-20 px-2 py-1 rounded-md bg-black/45 text-xs leading-tight text-white/90 backdrop-blur-sm border border-white/15"
     >
       <div>定位: {{ formatLocationSource(locationSource) }}</div>
       <div>请求城市: {{ weather.city }}</div>
@@ -332,19 +332,19 @@ onUnmounted(() => {
     <!-- 内容区域 -->
     <div class="relative z-10 h-full flex flex-col justify-between p-2 sm:p-3">
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-[10px] text-white/40 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 text-xs text-white/40 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }}
       </div>
       <!-- 顶部：日期与城市 -->
       <div class="flex items-start justify-between">
         <!-- 日期 -->
         <span
-          class="text-[10px] sm:text-xs font-bold tracking-widest uppercase bg-white/10 px-1.5 py-0.5 rounded backdrop-blur-md border border-white/10 shadow-sm"
+          class="text-xs sm:text-xs font-bold tracking-widest uppercase bg-white/10 px-1.5 py-0.5 rounded backdrop-blur-md border border-white/10 shadow-sm"
           >{{ date }}</span
         >
         <!-- 城市 -->
         <div class="relative z-20">
-          <div
+          <div v-pressable
             @click="
               showCityInput = true;
               customCityInput = weather.city;
@@ -378,11 +378,11 @@ onUnmounted(() => {
                 class="bg-gray-900/90 p-6 rounded-2xl border border-white/10 shadow-2xl w-full backdrop-blur-xl"
               >
                 <div class="text-lg font-medium mb-4 text-white">设置城市</div>
-                <input
+                <input aria-label="输入城市 (为空自动)"
                   v-model="customCityInput"
                   @keyup.enter="saveCity"
                   placeholder="输入城市 (为空自动)"
-                  class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-white/20 focus:border-white/40 mb-4 transition-all"
+                  class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-white/20 focus:border-white/40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                   autofocus
                 />
 
@@ -469,7 +469,7 @@ onUnmounted(() => {
         class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pt-8"
       >
         <div
-          class="text-3xl sm:text-4xl font-bold tracking-tighter font-mono leading-none bg-gradient-to-b from-white to-white/80 bg-clip-text text-transparent"
+          class="text-3xl sm:text-4xl font-bold tracking-tighter font-mono leading-none text-white"
           :class="isBrightWeather ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : 'drop-shadow-lg'"
         >
           {{ time }}

@@ -194,15 +194,15 @@ onBeforeUnmount(() => {
           ← 返回
         </button>
         <h2 class="text-lg font-bold leading-tight">书库</h2>
-        <span class="font-mono text-[11px] text-gray-500">{{ total }} 本</span>
+        <span class="font-mono text-xs text-gray-500">{{ total }} 本</span>
 
         <label class="ml-2 flex h-8 min-w-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2">
-          <span class="text-[11px] text-gray-400">⌕</span>
-          <input
+          <span class="text-xs text-gray-500">⌕</span>
+          <input aria-label="⌕"
             v-model="query"
             type="search"
             placeholder="书名、作者、系列"
-            class="w-36 bg-transparent text-xs outline-none placeholder:text-gray-400 sm:w-52"
+            class="w-36 bg-transparent text-xs outline-none placeholder:text-gray-500 sm:w-52"
             @input="onSearchInput"
           />
         </label>
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
           >
             上传
           </button>
-          <input
+          <input aria-label="导入书籍文件"
             ref="fileInput"
             type="file"
             class="hidden"
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
           />
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-400"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-500"
             :disabled="scan?.running"
             @click="startScan"
           >
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div v-if="uploading || uploadError" class="flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-1.5 text-[11px]">
+      <div v-if="uploading || uploadError" class="flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-1.5 text-xs">
         <template v-if="uploading">
           <span class="text-gray-600">上传中</span>
           <span class="h-0.5 w-32 overflow-hidden rounded-full bg-gray-200">
@@ -267,14 +267,14 @@ onBeforeUnmount(() => {
         <span v-if="uploadError" class="text-red-500">{{ uploadError }}</span>
       </div>
 
-      <div v-if="scan?.running" class="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-[11px] text-amber-900">
+      <div v-if="scan?.running" class="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-900">
         <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-amber-500"></span>
         正在扫描，已发现 {{ scan.scanned }} 个文件，新增 {{ scan.added }}，更新 {{ scan.updated }}
       </div>
 
       <div class="flex min-h-0 flex-1">
         <aside class="hidden w-44 shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-2 py-3 sm:block">
-          <p class="px-2 pb-1 text-[10px] font-bold uppercase tracking-wide text-gray-400">状态</p>
+          <p class="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-gray-500">状态</p>
           <button
             v-for="f in filters"
             :key="f.id"
@@ -287,7 +287,7 @@ onBeforeUnmount(() => {
             {{ f.label }}
           </button>
 
-          <p class="px-2 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-gray-400">格式</p>
+          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-gray-500">格式</p>
           <button
             v-for="f in formats"
             :key="f"
@@ -299,9 +299,9 @@ onBeforeUnmount(() => {
             {{ FORMAT_LABEL[f] ?? f }}
           </button>
 
-          <p class="px-2 pb-1 pt-4 text-[10px] font-bold uppercase tracking-wide text-gray-400">数据源</p>
-          <p v-for="s in sources" :key="s.id" class="truncate px-2.5 py-0.5 text-[11px] text-gray-500">
-            {{ s.name }}<span v-if="!s.writeable" class="text-gray-400"> · 只读</span>
+          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-gray-500">数据源</p>
+          <p v-for="s in sources" :key="s.id" class="truncate px-2.5 py-0.5 text-xs text-gray-500">
+            {{ s.name }}<span v-if="!s.writeable" class="text-gray-500"> · 只读</span>
           </p>
         </aside>
 
@@ -353,17 +353,17 @@ onBeforeUnmount(() => {
               @click="open(entry)"
             >
               <span class="relative block w-full overflow-hidden rounded-md border border-gray-200 bg-gray-100" style="aspect-ratio: 2 / 3">
-                <img
+                <img decoding="async"
                   v-if="entry.book.cover && entry.links.cover"
                   :src="entry.links.cover"
                   :alt="entry.book.title"
                   class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
-                <span v-else class="flex h-full w-full items-center justify-center px-2 text-center text-[10px] font-semibold text-gray-500">
+                <span v-else class="flex h-full w-full items-center justify-center px-2 text-center text-xs font-semibold text-gray-500">
                   {{ entry.book.title }}
                 </span>
-                <span class="absolute right-1 top-1 rounded bg-white/90 px-1 text-[9px] font-bold tracking-wide text-gray-700">
+                <span class="absolute right-1 top-1 rounded bg-white/90 px-1 text-xs font-bold tracking-wide text-gray-700">
                   {{ FORMAT_LABEL[entry.book.format] ?? entry.book.format }}
                 </span>
                 <span
@@ -375,17 +375,17 @@ onBeforeUnmount(() => {
                 </span>
               </span>
               <span class="truncate text-xs font-semibold leading-tight">{{ entry.book.title }}</span>
-              <span class="truncate text-[11px] text-gray-500">
+              <span class="truncate text-xs text-gray-500">
                 {{ entry.book.author || entry.book.series || "未知作者" }}
               </span>
-              <span v-if="!entry.book.readable" class="text-[10px] text-amber-700">
+              <span v-if="!entry.book.readable" class="text-xs text-amber-700">
                 {{ entry.book.note || "仅下载" }}
               </span>
             </button>
           </div>
 
           <table v-else class="w-full border-collapse text-xs">
-            <thead class="sticky top-0 bg-[#f8fafc] text-left text-[10px] uppercase tracking-wide text-gray-400">
+            <thead class="sticky top-0 bg-[#f8fafc] text-left text-xs uppercase tracking-wide text-gray-500">
               <tr>
                 <th class="px-4 py-2 font-bold">书名</th>
                 <th class="px-2 py-2 font-bold">作者</th>
@@ -395,7 +395,7 @@ onBeforeUnmount(() => {
               </tr>
             </thead>
             <tbody>
-              <tr
+              <tr v-pressable
                 v-for="entry in items"
                 :key="entry.book.id"
                 class="cursor-pointer border-b border-gray-100 transition-colors hover:bg-white"
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
         </main>
       </div>
 
-      <footer class="flex items-center gap-2 border-t border-gray-200 bg-white px-4 py-2 text-[11px] text-gray-500">
+      <footer class="flex items-center gap-2 border-t border-gray-200 bg-white px-4 py-2 text-xs text-gray-500">
         <span>{{ items.length }} / {{ total }} 本</span>
         <span class="ml-auto">
           {{ sources.length }} 个数据源 · {{ props.settings?.maxUploadMB ?? 512 }} MB 单文件上限

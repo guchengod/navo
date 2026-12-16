@@ -85,7 +85,7 @@ const hourDeg = computed(() => hours.value * 30);
 
 <template>
   <div
-    class="w-full h-full relative group transition-all overflow-hidden rounded-2xl border border-white/10"
+    class="w-full h-full relative group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] overflow-hidden rounded-2xl border border-white/10"
     :class="[
       widget.data?.style === 'digital'
         ? `backdrop-blur hover:bg-black/30 ${!widget.textColor ? 'text-white' : ''}`
@@ -233,7 +233,7 @@ const hourDeg = computed(() => hours.value * 30);
             x="50"
             y="16"
             text-anchor="middle"
-            class="text-[8px] font-serif font-bold fill-[#5c3a1e]"
+            class="text-xs font-serif font-bold fill-[#5c3a1e]"
             :transform="`rotate(${i * 30} 50 50)`"
           >
             {{ n }}

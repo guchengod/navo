@@ -61,7 +61,7 @@ const calc = () => {
     :style="{ backgroundColor: `rgba(17, 24, 39, ${props.widget?.opacity ?? 0.9})` }"
   >
     <div class="flex-none flex flex-col justify-end items-end mb-1 px-1 h-8">
-      <div class="text-[8px] text-gray-400 truncate w-full text-right">{{ expression }}</div>
+      <div class="text-xs text-gray-500 truncate w-full text-right">{{ expression }}</div>
       <div class="text-lg font-mono font-bold truncate w-full text-right leading-none">
         {{ display }}
       </div>
@@ -70,14 +70,14 @@ const calc = () => {
     <div class="flex-1 grid grid-cols-4 gap-1">
       <button
         @click="clear"
-        class="bg-red-500/20 text-red-400 rounded hover:bg-red-500/40 text-[10px]"
+        class="bg-red-500/20 text-red-400 rounded hover:bg-red-500/40 text-xs"
       >
         C
       </button>
-      <button @click="append('/')" class="bg-white/10 hover:bg-white/20 rounded text-[10px]">
+      <button @click="append('/')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
         ÷
       </button>
-      <button @click="append('*')" class="bg-white/10 hover:bg-white/20 rounded text-[10px]">
+      <button @click="append('*')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
         ×
       </button>
       <button
@@ -86,7 +86,7 @@ const calc = () => {
             display = display.slice(0, -1) || '0';
           }
         "
-        class="bg-white/10 hover:bg-white/20 rounded text-[10px]"
+        class="bg-white/10 hover:bg-white/20 rounded text-xs"
       >
         ⌫
       </button>
@@ -100,7 +100,7 @@ const calc = () => {
       <button @click="append('9')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
         9
       </button>
-      <button @click="append('-')" class="bg-white/10 hover:bg-white/20 rounded text-[10px]">
+      <button @click="append('-')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
         -
       </button>
 
@@ -113,7 +113,7 @@ const calc = () => {
       <button @click="append('6')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
         6
       </button>
-      <button @click="append('+')" class="bg-white/10 hover:bg-white/20 rounded text-[10px]">
+      <button @click="append('+')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
         +
       </button>
 

@@ -1051,7 +1051,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <input
+    <input aria-label="上传文件"
       ref="fileInputRef"
       type="file"
       multiple
@@ -1062,7 +1062,7 @@ onBeforeUnmount(() => {
     <div v-if="!isSmallLayout" class="border-b border-white/10 px-3 py-2">
       <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-tight">
         <div class="text-sm font-bold text-white">文件传输助手</div>
-        <div class="text-[11px] text-white/70">支持拖拽、多选、断点续传</div>
+        <div class="text-xs text-white/70">支持拖拽、多选、断点续传</div>
       </div>
 
       <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
@@ -1134,7 +1134,7 @@ onBeforeUnmount(() => {
             <div class="text-xs font-semibold text-white truncate">
               {{ q.file.name }}
             </div>
-            <div class="text-[11px] text-white/60 shrink-0">
+            <div class="text-xs text-white/60 shrink-0">
               {{ formatBytes(q.file.size) }}
             </div>
           </div>
@@ -1145,7 +1145,7 @@ onBeforeUnmount(() => {
             ></div>
           </div>
           <div class="mt-1 flex items-center justify-between">
-            <div class="text-[11px] text-white/60">
+            <div class="text-xs text-white/60">
               {{
                 q.status === "uploading"
                   ? "上传中"
@@ -1162,20 +1162,20 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-1">
               <button
                 v-if="q.status === 'uploading'"
-                class="px-2 py-1 text-[11px] rounded-lg bg-white/10 text-white hover:bg-white/15"
+                class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
                 @click="pauseUpload(q)"
               >
                 暂停
               </button>
               <button
                 v-if="q.status === 'paused' || q.status === 'failed'"
-                class="px-2 py-1 text-[11px] rounded-lg bg-blue-500/20 text-blue-100 hover:bg-blue-500/30"
+                class="px-2 py-1 text-xs rounded-lg bg-blue-500/20 text-blue-100 hover:bg-blue-500/30"
                 @click="resumeUpload(q)"
               >
                 继续
               </button>
               <button
-                class="px-2 py-1 text-[11px] rounded-lg bg-red-500/20 text-red-100 hover:bg-red-500/30"
+                class="px-2 py-1 text-xs rounded-lg bg-red-500/20 text-red-100 hover:bg-red-500/30"
                 @click="removeQueueItem(q)"
               >
                 移除
@@ -1383,14 +1383,14 @@ onBeforeUnmount(() => {
               <div v-for="g in groupedChatItems" :key="g.key" class="space-y-1.5">
                 <div class="flex justify-center">
                   <div
-                    class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-[10px] text-white/60"
+                    class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-xs text-white/60"
                   >
                     {{ formatGroupTime(g.timestamp) }}
                   </div>
                 </div>
 
                 <div v-for="it in g.items" :key="it.id" class="flex">
-                  <div
+                  <div v-pressable
                     v-if="it.type === 'text'"
                     class="max-w-[90%] rounded-xl bg-white/10 text-white border border-white/10 transition-shadow select-text"
                     :class="[
@@ -1454,7 +1454,7 @@ onBeforeUnmount(() => {
                       <div
                         class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10 overflow-hidden"
                       >
-                        <img
+                        <img decoding="async" loading="lazy" alt=""
                           v-if="
                             String(it.file.type || '').startsWith('image/') && thumbUrlFor(it, '64')
                           "
@@ -1469,6 +1469,8 @@ onBeforeUnmount(() => {
                         </span>
                         <span
                           v-else
+                          v-pressable
+                          aria-label="生成缩略图"
                           @click.stop="
                             String(it.file.type || '').startsWith('image/') &&
                               !thumbUrlFor(it, '64') &&
@@ -1485,7 +1487,7 @@ onBeforeUnmount(() => {
                         >
                           {{ it.file.name }}
                         </div>
-                        <div class="text-[11px] text-white/60">{{ formatBytes(it.file.size) }}</div>
+                        <div class="text-xs text-white/60">{{ formatBytes(it.file.size) }}</div>
                       </div>
                     </div>
                   </button>
@@ -1507,7 +1509,7 @@ onBeforeUnmount(() => {
                 class="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors px-3 py-2 flex items-center gap-3"
                 :ref="(el) => observeItem(el, it.id)"
               >
-                <input
+                <input aria-label="选择文件"
                   v-if="it.type === 'file'"
                   type="checkbox"
                   class="accent-blue-600"
@@ -1521,7 +1523,7 @@ onBeforeUnmount(() => {
                 <div
                   class="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden"
                 >
-                  <img
+                  <img decoding="async" loading="lazy" alt=""
                     v-if="
                       it.type === 'file' &&
                       String(it.file.type || '').startsWith('image/') &&
@@ -1536,7 +1538,7 @@ onBeforeUnmount(() => {
                   >
                     ⟳
                   </span>
-                  <span
+                  <span v-pressable
                     v-else-if="
                       it.type === 'file' && String(it.file.type || '').startsWith('image/')
                     "
@@ -1554,23 +1556,23 @@ onBeforeUnmount(() => {
                   <div class="text-sm font-bold text-white truncate">
                     {{ it.type === "file" ? it.file.name : "" }}
                   </div>
-                  <div class="text-[11px] text-white/60">
+                  <div class="text-xs text-white/60">
                     {{ it.type === "file" ? formatBytes(it.file.size) : "" }} ·
                     {{ formatTime(it.timestamp) }}
-                    <span v-if="it.type === 'file' && it.file.mountName" class="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/80">{{ it.file.mountName }}</span>
+                    <span v-if="it.type === 'file' && it.file.mountName" class="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/80">{{ it.file.mountName }}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
                   <button
                     v-if="it.type === 'file'"
-                    class="px-2 py-1 text-[11px] rounded-lg bg-white/10 text-white hover:bg-white/15"
+                    class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
                     @click="openPreview(it)"
                   >
                     预览
                   </button>
                   <button
                     v-if="it.type === 'file'"
-                    class="px-2 py-1 text-[11px] rounded-lg bg-white/10 text-white hover:bg-white/15"
+                    class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
                     @click="
                       async () => {
                         try {
@@ -1584,7 +1586,7 @@ onBeforeUnmount(() => {
                     下载
                   </button>
                   <button
-                    class="px-2 py-1 text-[11px] rounded-lg bg-red-500/20 text-red-100 hover:bg-red-500/30"
+                    class="px-2 py-1 text-xs rounded-lg bg-red-500/20 text-red-100 hover:bg-red-500/30"
                     @click="deleteItem(it.id)"
                   >
                     删除
@@ -1608,7 +1610,7 @@ onBeforeUnmount(() => {
                 @click="thumbUrlFor(it, '128') ? openPreview(it) : it.type === 'file' && !thumbGenerating[it.id] && requestThumbGeneration(it)"
                 :ref="(el) => observeItem(el, it.id)"
               >
-                <img
+                <img decoding="async" loading="lazy"
                   v-if="it.type === 'file' && thumbUrlFor(it, '128')"
                   :src="thumbUrlFor(it, '128')"
                   class="w-full h-full object-cover"
@@ -1650,7 +1652,7 @@ onBeforeUnmount(() => {
                 }
               "
             ></textarea>
-            <button
+            <button aria-label="发送消息"
               v-if="isSmallLayout"
               class="absolute right-1 bottom-1 p-1 text-blue-400 hover:text-blue-300 transition-colors"
               @click="sendText"
@@ -1698,7 +1700,7 @@ onBeforeUnmount(() => {
               <div class="text-sm font-bold text-white truncate">
                 {{ previewItem.type === "file" ? previewItem.file.name : "预览" }}
               </div>
-              <div v-if="previewItem.type === 'file'" class="text-[11px] text-white/60">
+              <div v-if="previewItem.type === 'file'" class="text-xs text-white/60">
                 {{ formatBytes(previewItem.file.size) }} · {{ previewItem.file.type || "unknown" }}
               </div>
             </div>
@@ -1739,7 +1741,7 @@ onBeforeUnmount(() => {
 
           <div class="p-4">
             <div v-if="previewItem.type === 'file'">
-              <img
+              <img decoding="async" loading="lazy"
                 v-if="
                   String(previewItem.file.type || '').startsWith('image/') &&
                   (blobUrlById[previewItem.id] || previewPlaceholderUrl(previewItem))

@@ -203,6 +203,9 @@
   },
   "footer": {
     "stats": "Statistiken",
-    "copyright": "© 2026 Navo"
+    "copyright": "© 2026 Navo",
+    "visitorStats": "Besucherprotokoll",
+    "todayVisitors": "Heutige Besucher",
+    "onlineDuration": "Online-Zeit"
   }
 }

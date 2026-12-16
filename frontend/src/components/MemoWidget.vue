@@ -1017,15 +1017,15 @@ onUnmounted(() => {
     :style="containerStyle"
   >
     <!-- Page Curl Toggle -->
-    <div 
+    <div v-pressable
       class="absolute top-0 left-0 w-3 h-3 cursor-pointer z-50 overflow-hidden group/curl"
       @click="toggleMode"
       title="切换模式"
     >
       <!-- The shadow of the curl -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/0 border-r-black/20 transform translate-x-0.5 translate-y-0.5 blur-[1px] transition-all duration-300 group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/0 border-r-black/20 transform translate-x-0.5 translate-y-0.5 blur-[1px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:scale-105"></div>
       <!-- The curled part -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/90 border-r-transparent shadow-sm transition-all duration-300 group-hover/curl:border-t-white group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/90 border-r-transparent shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:border-t-white group-hover/curl:scale-105"></div>
     </div>
 
     <!-- Header / Controls -->
@@ -1081,7 +1081,7 @@ onUnmounted(() => {
             <button
               v-if="option.kind === 'history'"
               type="button"
-              class="shrink-0 p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-white/60"
+              class="shrink-0 p-1 rounded-md text-gray-500 hover:text-red-500 hover:bg-white/60"
               aria-label="删除版本"
               @click.stop="deleteVersionEntry(option)"
             >
@@ -1103,7 +1103,7 @@ onUnmounted(() => {
         v-if="mode === 'rich'"
         @click="triggerSave"
         class="
-          flex items-center justify-center gap-1 px-2 h-7 w-[72px] rounded-md text-xs font-medium text-white transition-all duration-300
+          flex items-center justify-center gap-1 px-2 h-7 w-[72px] rounded-md text-xs font-medium text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300
           focus:outline-none border border-white/10 border-t-0 border-r-0
         "
         :class="[
@@ -1165,7 +1165,7 @@ onUnmounted(() => {
         </svg>
         <span>检测到版本冲突 (Version Conflict)</span>
       </div>
-      <p class="text-[11px] text-red-500 leading-tight">
+      <p class="text-xs text-red-500 leading-tight">
         云端存在更新的版本。请选择保留您的本地更改(将覆盖云端)，还是放弃本地更改使用云端版本。
       </p>
       <div class="flex gap-2 mt-1">
@@ -1226,7 +1226,7 @@ onUnmounted(() => {
             <button
               v-if="option.kind === 'history'"
               type="button"
-              class="shrink-0 mr-2 p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-gray-100"
+              class="shrink-0 mr-2 p-1 rounded-md text-gray-500 hover:text-red-500 hover:bg-gray-100"
               aria-label="删除版本"
               @click.stop="deleteVersionEntry(option)"
             >

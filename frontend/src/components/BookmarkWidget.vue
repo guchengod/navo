@@ -376,10 +376,10 @@ const handleScrollIsolation = (e: WheelEvent) => {
       class="px-4 py-3 border-b border-white/10 flex justify-between items-center bg-white/10 shrink-0"
     >
       <div class="font-bold text-sm flex items-center gap-2 text-white">
-        📑 收藏夹
+        收藏夹
       </div>
       <div class="flex-1 mx-4">
-        <input
+        <input aria-label="搜索书签..."
           v-model="searchQuery"
           type="text"
           placeholder="搜索书签..."
@@ -390,7 +390,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
         v-if="store.isLogged"
         class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
       >
-        <input
+        <input aria-label="导入书签文件"
           type="file"
           ref="fileInputRef"
           accept=".html,.htm,text/html"
@@ -420,7 +420,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
       >
         <div class="text-xs font-bold text-white/80 mb-2">添加新分类</div>
         <div class="flex gap-2 items-center">
-          <input
+          <input aria-label="分类名称"
             ref="categoryInputRef"
             v-model="newCategoryTitle"
             placeholder="分类名称"
@@ -444,7 +444,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
       <div v-for="cat in filteredData" :key="cat.id">
         <div class="flex items-center justify-between mb-2 group/cat border-b border-white/10 pb-1">
-          <span
+          <span v-pressable
             class="font-bold text-sm flex items-center gap-1 cursor-pointer select-none text-white/70"
             @click="toggleCategory(cat)"
           >
@@ -483,10 +483,10 @@ const handleScrollIsolation = (e: WheelEvent) => {
             @end="onBookmarkDragEnd"
             :disabled="!isBookmarkDraggable"
           >
-            <div
+            <div v-pressable
               v-for="link in cat.children"
               :key="link.id"
-              class="flex items-center gap-2 px-2 py-1.5 hover:bg-white/10 rounded-lg cursor-pointer transition-all group/link border border-transparent hover:border-white/10"
+              class="flex items-center gap-2 px-2 py-1.5 hover:bg-white/10 rounded-lg cursor-pointer transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group/link border border-transparent hover:border-white/10"
               :class="{ 'cursor-grab': store.isLogged, 'dragging': false }"
               @click.stop="openUrl('url' in link ? (link as BookmarkItem).url : '')"
               :title="`${link.title}\n${'url' in link ? (link as BookmarkItem).url : ''}`"
@@ -507,7 +507,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
               <div
                 class="w-5 h-5 rounded bg-white/10 flex items-center justify-center shrink-0 overflow-hidden border border-white/10"
               >
-                <img
+                <img decoding="async" loading="lazy" alt=""
                   :src="store.getAssetUrl('url' in link ? (link as BookmarkItem).icon || '' : '')"
                   class="w-4 h-4 object-cover"
                   @error="('url' in link) && ((link as BookmarkItem).icon = 'https://www.favicon.vip/get.php?url=unknown')"
@@ -566,10 +566,10 @@ const handleScrollIsolation = (e: WheelEvent) => {
       </div>
       <div class="grid grid-cols-1 gap-3 mb-3">
         <div class="flex gap-2">
-          <input
+          <input aria-label="网址 (例如: www.example.com)"
             v-model="newUrl"
             placeholder="网址 (例如: www.example.com)"
-            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-all"
+            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             @blur="autoFetchIcon"
           />
           <button
@@ -585,26 +585,26 @@ const handleScrollIsolation = (e: WheelEvent) => {
             {{ isFetching ? "获取中" : "⚡" }}
           </button>
         </div>
-        <input
+        <input aria-label="标题 (自动获取)"
           v-model="newTitle"
           placeholder="标题 (自动获取)"
-          class="w-full text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-all"
+          class="w-full text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
         />
         <div class="flex gap-2 items-center">
           <div
             class="w-8 h-8 rounded bg-white/10 flex items-center justify-center border border-white/10 overflow-hidden shrink-0"
           >
-            <img
+            <img decoding="async" loading="lazy" alt=""
               v-if="newIcon"
               :src="store.getAssetUrl(newIcon)"
               class="w-full h-full object-cover"
             />
             <span v-else class="text-xs text-white/40">icon</span>
           </div>
-          <input
+          <input aria-label="图标地址 (自动获取)"
             v-model="newIcon"
             placeholder="图标地址 (自动获取)"
-            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-all"
+            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-white/10 text-white placeholder-white/50 focus:bg-white/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           />
         </div>
       </div>
@@ -617,7 +617,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
         </button>
         <button
           @click="confirmSubmit"
-          class="text-sm bg-white/20 text-white px-4 py-1.5 rounded hover:bg-white/30 shadow-md transition-all"
+          class="text-sm bg-white/20 text-white px-4 py-1.5 rounded hover:bg-white/30 shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
         >
           {{ editingLinkId ? "保存" : "添加" }}
         </button>

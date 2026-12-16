@@ -504,7 +504,7 @@ const pageBtn =
     </header>
 
     <div
-      class="flex items-center gap-2.5 border-b border-black/10 px-4 pb-2 pt-1.5 text-[11px] tabular-nums text-gray-500 dark:border-white/10 dark:text-gray-400"
+      class="flex items-center gap-2.5 border-b border-black/10 px-4 pb-2 pt-1.5 text-xs tabular-nums text-gray-500 dark:border-white/10 dark:text-gray-400"
       role="group"
       aria-label="播放进度"
     >
@@ -620,16 +620,16 @@ const pageBtn =
         data-queue-row
         class="grid min-h-11 grid-cols-[28px_36px_minmax(0,1fr)_36px_36px_36px] items-center gap-2.5 border-t border-black/5 px-1 dark:border-white/10 sm:grid-cols-[34px_32px_minmax(0,1fr)_32px_32px_32px]"
       >
-        <span class="text-xs tabular-nums text-gray-400">{{ entry.pos + 1 }}</span>
-        <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-[11px] font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
-          <img v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
+        <span class="text-xs tabular-nums text-gray-500">{{ entry.pos + 1 }}</span>
+        <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
+          <img decoding="async" loading="lazy" v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
           <span v-else>{{ trackInitial(entry.name) }}</span>
         </span>
-        <span class="min-w-0 cursor-pointer" @click="emit('upPlay', entry.pos)">
+        <span v-pressable class="min-w-0 cursor-pointer" @click="emit('upPlay', entry.pos)">
           <b class="block truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">{{
             trackTitle(entry.name)
           }}</b>
-          <span class="block truncate text-[11px] text-gray-500 dark:text-gray-400">{{
+          <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{
             upSub(entry.name)
           }}</span>
         </span>
@@ -697,7 +697,7 @@ const pageBtn =
         role="group"
         aria-label="待播放列表分页"
       >
-        <span class="text-[11px] tabular-nums text-gray-500 dark:text-gray-400"
+        <span class="text-xs tabular-nums text-gray-500 dark:text-gray-400"
           >第 {{ queuePage }} / {{ queuePageCount }} 页</span
         >
         <span class="ml-auto flex items-center gap-1">
@@ -713,7 +713,7 @@ const pageBtn =
             </svg>
           </button>
           <template v-for="(p, pi) in queuePageWindow" :key="`q-${p}-${pi}`">
-            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-400">…</span>
+            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-500">…</span>
             <button
               v-else
               type="button"
@@ -754,7 +754,7 @@ const pageBtn =
             type="search"
             placeholder="搜索歌曲 / 歌手 / 专辑"
             aria-label="搜索歌曲"
-            class="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100"
+            class="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-gray-100"
           />
         </label>
         <span class="inline-flex overflow-hidden rounded-lg border border-black/10 bg-white/60 dark:border-white/15 dark:bg-white/10" role="group" aria-label="全部歌曲查看方式">
@@ -779,7 +779,7 @@ const pageBtn =
       <div class="min-h-[120px] flex-1 overflow-y-auto">
         <template v-if="tracks.length">
           <div
-            class="songs-head grid items-center gap-2.5 bg-[rgba(127,140,160,.10)] px-4 text-[11px] font-bold tracking-wide text-gray-400"
+            class="songs-head grid items-center gap-2.5 bg-[rgba(127,140,160,.10)] px-4 text-xs font-bold tracking-wide text-gray-500"
           >
             <span>曲序</span><span>歌曲</span>
             <span class="flex items-center gap-2 justify-self-end">
@@ -822,7 +822,7 @@ const pageBtn =
               <span>{{ group.key }}</span>
               <span class="rounded-md bg-[rgba(127,140,160,.20)] px-2 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-200">{{ group.items.length }} 首</span>
             </div>
-            <div
+            <div v-pressable
               v-for="entry in group.items"
               :key="entry.name"
               data-song-row
@@ -830,7 +830,7 @@ const pageBtn =
               :class="entry.name === currentName && 'bg-[rgba(59,130,246,.12)]'"
               @click="emit('playIndex', entry.srcIdx)"
             >
-              <span class="flex items-center text-xs tabular-nums text-gray-400">
+              <span class="flex items-center text-xs tabular-nums text-gray-500">
                 <span
                   v-if="entry.name === currentName"
                   class="flex h-3 items-end gap-[2px]"
@@ -843,13 +843,13 @@ const pageBtn =
                 </span>
                 <span v-else>{{ entry.srcIdx + 1 }}</span>
               </span>
-              <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-[11px] font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
-                <img v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
+              <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
+                <img decoding="async" loading="lazy" v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
                 <span v-else>{{ trackInitial(entry.name) }}</span>
               </span>
               <span class="min-w-0">
                 <b class="block truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">{{ trackTitle(entry.name) }}</b>
-                <span class="block truncate text-[11px] text-gray-500 dark:text-gray-400">{{ trackSub(entry.name) }}</span>
+                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ trackSub(entry.name) }}</span>
               </span>
               <span
                 role="button"
@@ -889,7 +889,7 @@ const pageBtn =
         </template>
         <div v-else class="px-5 py-10 text-center">
           <div
-            class="mx-auto mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-400 dark:border-white/20"
+            class="mx-auto mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-500 dark:border-white/20"
           >
             <svg
               class="h-6 w-6"
@@ -917,7 +917,7 @@ const pageBtn =
         role="group"
         aria-label="全部歌曲分页"
       >
-        <span class="text-[11px] tabular-nums"
+        <span class="text-xs tabular-nums"
           >共 {{ filteredEntries.length }} 首 · 第 {{ songsPage }} / {{ songsPageCount }} 页</span
         >
         <span class="ml-auto flex items-center gap-1">
@@ -933,7 +933,7 @@ const pageBtn =
             </svg>
           </button>
           <template v-for="(p, pi) in songsPageWindow" :key="`s-${p}-${pi}`">
-            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-400">…</span>
+            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-500">…</span>
             <button
               v-else
               type="button"
@@ -987,7 +987,7 @@ const pageBtn =
       </div>
       <div v-else class="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
         <div
-          class="mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-400 dark:border-white/20"
+          class="mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-500 dark:border-white/20"
         >
           <svg
             class="h-6 w-6"

@@ -680,14 +680,14 @@ watch(rssCollapsed, (value) => {
 
 <template>
   <div class="space-y-6">
-    <div v-if="!props.embedded" class="flex flex-wrap items-center justify-between gap-3 border-l-4 border-orange-500 pl-3">
+    <div v-if="!props.embedded" class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-2">
       <div>
         <h4 class="text-lg font-bold text-gray-800">RSS 订阅管理</h4>
-        <p class="mt-1 text-xs text-gray-400">支持批量导入、列表编辑、删除和云端同步。</p>
+        <p class="mt-1 text-xs text-gray-500">支持批量导入、列表编辑、删除和云端同步。</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span
-          class="flex items-center gap-1 rounded-full border border-green-100 bg-green-50 px-2 py-1 text-[10px] text-green-600"
+          class="flex items-center gap-1 rounded-full border border-green-100 bg-green-50 px-2 py-1 text-xs text-green-600"
         >
           <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-green-500"></span>
           云端同步已开启
@@ -710,12 +710,12 @@ watch(rssCollapsed, (value) => {
           <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-sm">📡</div>
           <div>
             <h5 class="font-bold text-gray-700">RSS 阅读器组件</h5>
-            <p class="text-xs text-gray-400">桌面组件总开关</p>
+            <p class="text-xs text-gray-500">桌面组件总开关</p>
           </div>
         </div>
         <div class="flex items-center gap-6">
           <label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-500">
-            <input
+            <input aria-label="公开"
               v-model="rssWidget.isPublic"
               type="checkbox"
               class="accent-blue-500"
@@ -724,7 +724,7 @@ watch(rssCollapsed, (value) => {
             公开
           </label>
           <label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-500">
-            <input
+            <input aria-label="启用"
               v-model="rssWidget.enable"
               type="checkbox"
               class="accent-green-500"
@@ -739,12 +739,12 @@ watch(rssCollapsed, (value) => {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h5 class="text-sm font-bold text-gray-800">站内阅读</h5>
-            <p class="mt-1 text-xs text-gray-400">
+            <p class="mt-1 text-xs text-gray-500">
               开启后点击条目会在站内弹层里直接阅读正文；关闭则维持新标签页打开。
             </p>
           </div>
           <label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-600">
-            <input v-model="openInApp" type="checkbox" class="accent-orange-500" />
+            <input aria-label="站内打开" v-model="openInApp" type="checkbox" class="accent-orange-500" />
             站内打开
           </label>
         </div>
@@ -752,11 +752,11 @@ watch(rssCollapsed, (value) => {
         <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
           <div class="mr-auto">
             <h5 class="text-sm font-bold text-gray-800">OPML 导入 / 导出</h5>
-            <p class="mt-1 text-xs text-gray-400">
+            <p class="mt-1 text-xs text-gray-500">
               与其他 RSS 阅读器互换订阅列表，分类会保留为 OPML 分组，导入时按地址去重。
             </p>
           </div>
-          <input
+          <input aria-label="导入 OPML 文件"
             ref="opmlInputRef"
             type="file"
             accept=".opml,.xml,text/xml,application/xml"
@@ -786,16 +786,16 @@ watch(rssCollapsed, (value) => {
               <h5 class="text-sm font-bold text-orange-800">快速新增</h5>
               <p class="mt-1 text-xs text-orange-700/70">适合补一两个订阅源，标题可留空自动生成。</p>
             </div>
-            <span class="text-[11px] text-orange-700/70">共 {{ rssFeeds.length }} 个订阅源</span>
+            <span class="text-xs text-orange-700/70">共 {{ rssFeeds.length }} 个订阅源</span>
           </div>
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <input
+            <input aria-label="标题（可选）"
               v-model="quickFeed.title"
               class="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm outline-none focus:border-orange-400"
               placeholder="标题（可选）"
             />
-            <input
+            <input aria-label="RSS 地址，例如 https://example.com/feed"
               v-model="quickFeed.url"
               class="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm outline-none focus:border-orange-400 md:col-span-2"
               placeholder="RSS 地址，例如 https://example.com/feed"
@@ -804,18 +804,18 @@ watch(rssCollapsed, (value) => {
           </div>
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto_auto]">
-            <input
+            <input aria-label="分类（可选）"
               v-model="quickFeed.category"
               list="rss-categories"
               class="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm outline-none focus:border-orange-400"
               placeholder="分类（可选）"
             />
             <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="quickFeed.enable" type="checkbox" class="accent-orange-500" />
+              <input aria-label="启用" v-model="quickFeed.enable" type="checkbox" class="accent-orange-500" />
               启用
             </label>
             <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="quickFeed.isPublic" type="checkbox" class="accent-blue-500" />
+              <input aria-label="公开" v-model="quickFeed.isPublic" type="checkbox" class="accent-blue-500" />
               公开
             </label>
             <button
@@ -830,7 +830,7 @@ watch(rssCollapsed, (value) => {
         <section class="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
           <div>
             <h5 class="text-sm font-bold text-gray-800">批量导入</h5>
-            <p class="mt-1 text-xs text-gray-400">
+            <p class="mt-1 text-xs text-gray-500">
               支持每行一个 URL，或每行一条 `标题 URL`、`标题,URL`、`标题 | URL`。
             </p>
           </div>
@@ -842,18 +842,18 @@ watch(rssCollapsed, (value) => {
           ></textarea>
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto]">
-            <input
+            <input aria-label="导入后统一归类到某个分类（可选）"
               v-model="importCategory"
               list="rss-categories"
               class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
               placeholder="导入后统一归类到某个分类（可选）"
             />
             <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="importEnable" type="checkbox" class="accent-orange-500" />
+              <input aria-label="默认启用" v-model="importEnable" type="checkbox" class="accent-orange-500" />
               默认启用
             </label>
             <label class="flex items-center gap-2 text-xs text-gray-600">
-              <input v-model="importPublic" type="checkbox" class="accent-blue-500" />
+              <input aria-label="默认公开" v-model="importPublic" type="checkbox" class="accent-blue-500" />
               默认公开
             </label>
           </div>
@@ -901,10 +901,10 @@ watch(rssCollapsed, (value) => {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h5 class="text-sm font-bold text-gray-800">分类</h5>
-            <p class="mt-1 text-xs text-gray-400">分类会作为订阅源的下拉候选项，可随时删除。</p>
+            <p class="mt-1 text-xs text-gray-500">分类会作为订阅源的下拉候选项，可随时删除。</p>
           </div>
           <div class="flex w-full gap-2 md:w-auto">
-            <input
+            <input aria-label="新增分类"
               v-model="newCategoryName"
               class="min-w-[220px] flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
               placeholder="新增分类"
@@ -931,7 +931,7 @@ watch(rssCollapsed, (value) => {
         </div>
         <div
           v-else
-          class="rounded-lg border border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-400"
+          class="rounded-lg border border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-500"
         >
           还没有分类，导入或新增时填写分类会自动补充到这里。
         </div>
@@ -941,18 +941,18 @@ watch(rssCollapsed, (value) => {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h5 class="text-sm font-bold text-gray-800">订阅源</h5>
-            <p class="mt-1 text-xs text-gray-400">
+            <p class="mt-1 text-xs text-gray-500">
               共 {{ rssFeeds.length }} 个 · 启用 {{ rssFeeds.filter((feed) => feed.enable).length }}
               <span v-if="issueCount" class="ml-1 font-medium text-red-500">· {{ issueCount }} 个抓取异常</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input
+            <input aria-label="搜索标题或地址"
               v-model="feedQuery"
               class="w-full rounded-lg border border-gray-200 px-3 py-1.5 text-xs outline-none focus:border-orange-400 md:w-52"
               placeholder="搜索标题或地址"
             />
-            <select
+            <select aria-label="feed category"
               v-model="feedCategory"
               class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-600 outline-none focus:border-orange-400"
             >
@@ -980,14 +980,14 @@ watch(rssCollapsed, (value) => {
 
         <div
           v-if="rssFeeds.length === 0"
-          class="rounded-lg border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-400"
+          class="rounded-lg border border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500"
         >
           还没有订阅源，先在上方快速新增或批量导入。
         </div>
 
         <div v-else class="overflow-hidden rounded-lg border border-gray-200">
           <div
-            class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_84px_112px_72px_64px] items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] text-gray-400"
+            class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_84px_112px_72px_64px] items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500"
           >
             <span>标题</span>
             <span>地址</span>
@@ -1001,19 +1001,19 @@ watch(rssCollapsed, (value) => {
             :key="feed.id"
             class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_84px_112px_72px_64px] items-center gap-2 border-b border-gray-100 px-3 py-2 last:border-0"
           >
-            <input
+            <input aria-label="标题"
               v-model="feed.title"
               class="min-w-0 rounded-md border border-transparent px-1.5 py-1 text-xs font-medium text-gray-800 outline-none hover:border-gray-200 focus:border-orange-400"
               placeholder="标题"
               @blur="sanitizeFeed(feed); touchFeeds()"
             />
-            <input
+            <input aria-label="RSS 地址"
               v-model="feed.url"
               class="min-w-0 rounded-md border border-transparent px-1.5 py-1 text-xs text-gray-500 outline-none hover:border-gray-200 focus:border-orange-400"
               placeholder="RSS 地址"
               @blur="sanitizeFeed(feed); touchFeeds()"
             />
-            <input
+            <input aria-label="分类"
               v-model="feed.category"
               list="rss-categories"
               class="min-w-0 rounded-md border border-transparent px-1.5 py-1 text-xs text-gray-500 outline-none hover:border-gray-200 focus:border-orange-400"
@@ -1027,12 +1027,12 @@ watch(rssCollapsed, (value) => {
             >
               <span class="h-1 w-1 rounded-full bg-current"></span>{{ healthLabel(feed).text }}
             </span>
-            <span class="flex flex-col gap-0.5 text-[10px] text-gray-500">
+            <span class="flex flex-col gap-0.5 text-xs text-gray-500">
               <label class="flex items-center gap-1">
-                <input v-model="feed.enable" type="checkbox" class="accent-orange-500" @change="touchFeeds" />启用
+                <input aria-label="启用" v-model="feed.enable" type="checkbox" class="accent-orange-500" @change="touchFeeds" />启用
               </label>
               <label class="flex items-center gap-1">
-                <input v-model="feed.isPublic" type="checkbox" class="accent-blue-500" @change="touchFeeds" />公开
+                <input aria-label="公开" v-model="feed.isPublic" type="checkbox" class="accent-blue-500" @change="touchFeeds" />公开
               </label>
             </span>
             <span class="flex flex-col items-end gap-1 text-[10.5px]">
@@ -1046,7 +1046,7 @@ watch(rssCollapsed, (value) => {
               <button class="text-red-500 hover:text-red-600" @click="deleteFeed(feed.id)">删除</button>
             </span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 px-3 py-2 text-[11px] text-gray-400">
+          <div class="flex flex-wrap items-center gap-2 px-3 py-2 text-xs text-gray-500">
             <span>每页 {{ FEED_PAGE_SIZE }} 条 · 共 {{ filteredFeeds.length }} 条</span>
             <span v-if="healthCheckedAt" class="text-gray-300">
               · 状态读取于 {{ new Date(healthCheckedAt).toLocaleTimeString() }}

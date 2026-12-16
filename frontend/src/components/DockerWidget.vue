@@ -1819,7 +1819,7 @@ onUnmounted(() => {
                 </button>
                 <label class="dp-menu-check">
                   禁止升级
-                  <input
+                  <input aria-label="禁止升级"
                     type="checkbox"
                     :checked="isAutoUpdateDisabled(c.Id)"
                     @change="toggleAutoUpdateDisabled(c.Id, ($event.target as HTMLInputElement).checked)"

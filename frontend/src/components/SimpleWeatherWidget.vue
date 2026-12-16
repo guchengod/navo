@@ -189,7 +189,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="h-full w-full relative overflow-hidden text-white group select-none transition-all duration-500 rounded-2xl"
+    class="h-full w-full relative overflow-hidden text-white group select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 rounded-2xl"
   >
     <!-- 动态背景层 -->
     <div
@@ -285,18 +285,18 @@ onUnmounted(() => {
 
     <!-- 玻璃质感遮罩 -->
     <div
-      class="absolute inset-0 backdrop-blur-[0px] group-hover:backdrop-blur-[2px] transition-all duration-500"
+      class="absolute inset-0 backdrop-blur-[0px] group-hover:backdrop-blur-[2px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
       :class="isBrightWeather ? 'bg-black/30' : 'bg-black/5'"
       :style="{ opacity: widget?.opacity ?? 1 }"
     ></div>
 
     <!-- 内容区域 -->
     <div
-      class="relative z-10 h-full flex flex-col items-center p-4 transition-all"
+      class="relative z-10 h-full flex flex-col items-center p-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
       :class="showForecast ? 'justify-between' : 'justify-center'"
     >
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-[10px] text-white/40 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 text-xs text-white/40 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }} · {{ networkStatusText }}
       </div>
       <div class="flex flex-col items-center justify-center" :class="{ 'flex-1': showForecast }">
@@ -372,11 +372,11 @@ onUnmounted(() => {
           class="bg-gray-900/90 p-6 rounded-2xl border border-white/10 shadow-2xl w-full backdrop-blur-xl"
         >
           <div class="text-lg font-medium mb-4 text-white">设置城市</div>
-          <input
+          <input aria-label="输入城市 (为空自动)"
             v-model="customCityInput"
             @keyup.enter="saveCity"
             placeholder="输入城市 (为空自动)"
-            class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-white/20 focus:border-white/40 mb-4 transition-all"
+            class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-white/20 focus:border-white/40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             autofocus
           />
 

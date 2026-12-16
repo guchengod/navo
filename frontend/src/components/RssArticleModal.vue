@@ -85,7 +85,7 @@ onUnmounted(() => {
       >
         <header class="flex items-start gap-3 border-b border-white/10 px-4 py-3 md:px-5">
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[11px] text-white/50">
+            <p class="truncate text-xs text-white/50">
               {{ article?.site || props.site || feedTitle || "" }}
             </p>
             <h3 class="mt-1 line-clamp-2 text-base font-semibold leading-snug md:text-lg">
@@ -132,7 +132,7 @@ onUnmounted(() => {
           </div>
 
           <article v-else-if="article" class="rss-reader">
-            <p v-if="article.excerpt" class="mb-4 border-l-2 border-orange-400/60 pl-3 text-sm leading-relaxed text-white/60">
+            <p v-if="article.excerpt" class="mb-4 rounded-lg bg-white/10 p-3 text-sm leading-relaxed text-white/80">
               {{ article.excerpt }}
             </p>
             <!-- 正文由后端 /api/rss/article 白名单清洗后返回 -->
@@ -140,7 +140,7 @@ onUnmounted(() => {
           </article>
         </div>
 
-        <footer class="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 text-[11px] text-white/45 md:px-5">
+        <footer class="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 text-xs text-white/45 md:px-5">
           <span v-if="article" class="tabular-nums">{{ article.chars }} 字 · 约 {{ Math.ceil(readingSeconds / 60) }} 分钟</span>
           <span v-else class="truncate">{{ props.url }}</span>
           <button class="ml-auto text-white/70 underline-offset-2 hover:text-white hover:underline" @click="openInBrowser">

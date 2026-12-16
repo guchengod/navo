@@ -1784,7 +1784,7 @@ watch(syncPlayerState, (enabled) => {
 
 <template>
   <div
-    class="w-full h-full backdrop-blur-md border border-white/20 rounded-2xl flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-all group relative"
+    class="w-full h-full backdrop-blur-md border border-white/20 rounded-2xl flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative"
     :style="{
       backgroundColor: `rgba(255, 255, 255, ${(widget.opacity ?? 0.1) * 0.4})`,
     }"
@@ -1792,12 +1792,12 @@ watch(syncPlayerState, (enabled) => {
     <!-- Background Layer -->
     <div
       v-if="currentCoverUrl"
-      class="absolute inset-0 bg-cover bg-center transition-all duration-700 blur-md opacity-80 pointer-events-none"
+      class="absolute inset-0 bg-cover bg-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-700 blur-md opacity-80 pointer-events-none"
       :style="{ backgroundImage: `url('${currentCoverUrl}')` }"
     ></div>
     <div
       v-else
-      class="absolute inset-0 bg-white/5 transition-all pointer-events-none"
+      class="absolute inset-0 bg-white/5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] pointer-events-none"
     ></div>
 
     <!-- Audio Element (Hidden) -->
@@ -1940,7 +1940,7 @@ watch(syncPlayerState, (enabled) => {
                       class="aplayer-volume-panel"
                       @click.stop
                     >
-                      <input
+                      <input aria-label="音量"
                         type="range"
                         min="0"
                         max="1"
@@ -1955,7 +1955,7 @@ watch(syncPlayerState, (enabled) => {
               </div>
 
               <div class="aplayer-bar-container">
-                <div class="aplayer-bar-wrap" @click.stop="onBarClick">
+                <div v-pressable class="aplayer-bar-wrap" @click.stop="onBarClick">
                   <div class="aplayer-bar">
                     <div
                       class="aplayer-loaded"
@@ -1967,7 +1967,7 @@ watch(syncPlayerState, (enabled) => {
                     >
                       <span class="aplayer-thumb"></span>
                     </div>
-                    <input
+                    <input aria-label="播放进度"
                       class="aplayer-seek"
                       type="range"
                       :min="0"
@@ -2109,7 +2109,7 @@ watch(syncPlayerState, (enabled) => {
                       class="aplayer-volume-panel"
                       @click.stop
                     >
-                      <input
+                      <input aria-label="音量"
                         type="range"
                         min="0"
                         max="1"
@@ -2124,7 +2124,7 @@ watch(syncPlayerState, (enabled) => {
               </div>
 
               <div class="aplayer-bar-container">
-                <div class="aplayer-bar-wrap" @click.stop="onBarClick">
+                <div v-pressable class="aplayer-bar-wrap" @click.stop="onBarClick">
                   <div class="aplayer-bar">
                     <div
                       class="aplayer-loaded"
@@ -2136,7 +2136,7 @@ watch(syncPlayerState, (enabled) => {
                     >
                       <span class="aplayer-thumb"></span>
                     </div>
-                    <input
+                    <input aria-label="播放进度"
                       class="aplayer-seek"
                       type="range"
                       :min="0"
@@ -2177,7 +2177,7 @@ watch(syncPlayerState, (enabled) => {
       <div class="flex h-full relative z-10">
         <!-- Left Column: Player & Playlist -->
         <div
-          class="flex flex-col min-w-0 transition-all duration-300 w-[39.2%] border-r border-white/10"
+          class="flex flex-col min-w-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 w-[39.2%] border-r border-white/10"
         >
           <!-- Now Playing Info & Progress -->
           <div
@@ -2188,12 +2188,12 @@ watch(syncPlayerState, (enabled) => {
               <div
                 class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden shadow-sm shrink-0"
               >
-                <img
+                <img decoding="async" loading="lazy" alt=""
                   v-if="currentCoverUrl"
                   :src="currentCoverUrl"
                   class="w-full h-full object-cover"
                 />
-                <img
+                <img decoding="async" loading="lazy" alt=""
                   v-else
                   :src="daoliyuLogo"
                   class="w-6 h-6 object-contain opacity-50"
@@ -2213,7 +2213,7 @@ watch(syncPlayerState, (enabled) => {
               <!-- Playback Mode Button -->
               <button
                 @click="toggleMode"
-                class="absolute bottom-1 right-2 flex items-center justify-center text-[12px] scale-[1.8] transition-all duration-200 ease-out text-white/50 hover:text-white/90"
+                class="absolute bottom-1 right-2 flex items-center justify-center text-[12px] scale-[1.8] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-200 ease-out text-white/50 hover:text-white/90"
                 :title="
                   playerState.playbackMode === 'random'
                     ? '随机播放'
@@ -2238,7 +2238,7 @@ watch(syncPlayerState, (enabled) => {
                 <span class="tabular-nums w-9 text-right">{{
                   formatTime(playerState.currentTime)
                 }}</span>
-                <input
+                <input aria-label="播放进度"
                   type="range"
                   :max="playerState.duration || 100"
                   :value="playerState.currentTime"
@@ -2263,7 +2263,7 @@ watch(syncPlayerState, (enabled) => {
                 v-for="mode in ['songs', 'artists', 'albums']"
                 :key="mode"
                 @click="setLibraryMode(mode)"
-                class="px-2 py-0.5 text-[10px] rounded whitespace-nowrap transition-colors"
+                class="px-2 py-0.5 text-xs rounded whitespace-nowrap transition-colors"
                 :class="
                   libraryMode === mode
                     ? 'bg-blue-500 text-white shadow-sm'
@@ -2275,7 +2275,7 @@ watch(syncPlayerState, (enabled) => {
             </div>
 
             <!-- Item Selector -->
-            <select
+            <select aria-label="current playlist id"
               v-if="libraryMode === 'playlists'"
               v-model="currentPlaylistId"
               @change="fetchTracks"
@@ -2309,7 +2309,7 @@ watch(syncPlayerState, (enabled) => {
                 v-if="libraryMode === 'artists' && !currentArtistId"
                 class="grid grid-cols-3 gap-2 p-2"
               >
-                <div
+                <div v-pressable
                   v-for="a in artists"
                   :key="a.id"
                   @click="selectArtist(a.id)"
@@ -2318,7 +2318,7 @@ watch(syncPlayerState, (enabled) => {
                   <div
                     class="w-14 h-14 rounded-full overflow-hidden bg-white/10 shadow-sm group-hover:scale-105 transition-transform border border-white/5"
                   >
-                    <img
+                    <img decoding="async" loading="lazy" alt=""
                       v-if="a.coverUrl"
                       :src="store.getAssetUrl(a.coverUrl)"
                       class="w-full h-full object-cover"
@@ -2331,7 +2331,7 @@ watch(syncPlayerState, (enabled) => {
                     </div>
                   </div>
                   <span
-                    class="text-[10px] text-white/80 text-center truncate w-full"
+                    class="text-xs text-white/80 text-center truncate w-full"
                     >{{ a.name }}</span
                   >
                 </div>
@@ -2341,7 +2341,7 @@ watch(syncPlayerState, (enabled) => {
                 v-else-if="libraryMode === 'albums' && !currentAlbumId"
                 class="grid grid-cols-3 gap-2 p-2"
               >
-                <div
+                <div v-pressable
                   v-for="a in albums"
                   :key="a.id"
                   @click="selectAlbum(a.id)"
@@ -2350,7 +2350,7 @@ watch(syncPlayerState, (enabled) => {
                   <div
                     class="w-14 h-14 rounded overflow-hidden bg-white/10 shadow-sm group-hover:scale-105 transition-transform border border-white/5"
                   >
-                    <img
+                    <img decoding="async" loading="lazy" alt=""
                       v-if="a.coverUrl"
                       :src="store.getAssetUrl(a.coverUrl)"
                       class="w-full h-full object-cover"
@@ -2363,7 +2363,7 @@ watch(syncPlayerState, (enabled) => {
                     </div>
                   </div>
                   <span
-                    class="text-[10px] text-white/80 text-center truncate w-full"
+                    class="text-xs text-white/80 text-center truncate w-full"
                     >{{ a.title }}</span
                   >
                 </div>
@@ -2382,7 +2382,7 @@ watch(syncPlayerState, (enabled) => {
                     ←
                   </button>
                   <div class="flex items-center gap-2 overflow-hidden flex-1">
-                    <img
+                    <img decoding="async" loading="lazy" alt=""
                       v-if="
                         artists.find((a) => a.id === currentArtistId)?.coverUrl
                       "
@@ -2403,7 +2403,7 @@ watch(syncPlayerState, (enabled) => {
                   </div>
                   <button
                     @click="playAll"
-                    class="text-[10px] bg-blue-500 hover:bg-blue-600 text-white px-2 py-0.5 rounded shadow-sm transition-colors"
+                    class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-0.5 rounded shadow-sm transition-colors"
                   >
                     播放全部
                   </button>
@@ -2421,7 +2421,7 @@ watch(syncPlayerState, (enabled) => {
                     ←
                   </button>
                   <div class="flex items-center gap-2 overflow-hidden flex-1">
-                    <img
+                    <img decoding="async" loading="lazy" alt=""
                       v-if="
                         albums.find((a) => a.id === currentAlbumId)?.coverUrl
                       "
@@ -2441,13 +2441,13 @@ watch(syncPlayerState, (enabled) => {
                   </div>
                   <button
                     @click="playAll"
-                    class="text-[10px] bg-blue-500 hover:bg-blue-600 text-white px-2 py-0.5 rounded shadow-sm transition-colors"
+                    class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-0.5 rounded shadow-sm transition-colors"
                   >
                     播放全部
                   </button>
                 </div>
 
-                <div
+                <div v-pressable
                   v-for="(track, idx) in tracks"
                   :key="track.id"
                   @click="playTrack(track)"
@@ -2483,12 +2483,12 @@ watch(syncPlayerState, (enabled) => {
                     >
                       {{ track.title }}
                     </div>
-                    <div class="text-[10px] text-white/50 truncate">
+                    <div class="text-xs text-white/50 truncate">
                       {{ track.artist }}
                     </div>
                   </div>
                   <div
-                    class="text-[10px] text-white/40 opacity-0 group-hover/item:opacity-100 transition-opacity"
+                    class="text-xs text-white/40 opacity-0 group-hover/item:opacity-100 transition-opacity"
                   >
                     {{ formatTime(track.duration || 0) }}
                   </div>
@@ -2514,7 +2514,7 @@ watch(syncPlayerState, (enabled) => {
           >
             <button
               @click="showVisualModeMenu = !showVisualModeMenu"
-              class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white hover:bg-black/60 transition-all border border-white/10"
+              class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white/70 hover:text-white hover:bg-black/60 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border border-white/10"
               title="切换播放效果"
             >
               {{
@@ -2555,7 +2555,7 @@ watch(syncPlayerState, (enabled) => {
                 v-for="(line, index) in parsedLyrics"
                 :key="index"
                 :class="[
-                  'transition-all duration-500 py-2 text-sm leading-relaxed tracking-wide origin-center break-words',
+                  'transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 py-2 text-sm leading-relaxed tracking-wide origin-center break-words',
                   index === activeLyricIndex
                     ? 'text-white font-bold scale-[1.5] opacity-100'
                     : index === activeLyricIndex + 1
@@ -2620,7 +2620,7 @@ watch(syncPlayerState, (enabled) => {
                   <!-- Next Lyric Preview -->
                   <div
                     v-if="parsedLyrics[activeLyricIndex + 1]"
-                    class="text-[11px] text-white/40 text-center line-clamp-1 italic"
+                    class="text-xs text-white/40 text-center line-clamp-1 italic"
                   >
                     {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                   </div>
@@ -2629,7 +2629,7 @@ watch(syncPlayerState, (enabled) => {
                   <span class="text-xs font-medium text-white/60"
                     >频谱分析</span
                   >
-                  <span class="text-[10px] opacity-50">Spectrum Analyzer</span>
+                  <span class="text-xs opacity-50">Spectrum Analyzer</span>
                 </div>
               </div>
             </div>
@@ -2650,7 +2650,11 @@ watch(syncPlayerState, (enabled) => {
               <div
                 class="absolute inset-8 rounded-full border border-pink-500/20 animate-pulse"
               ></div>
-              <div class="z-10 text-3xl animate-bounce">✨</div>
+              <div class="z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white" aria-hidden="true">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </div>
             </div>
             <div
               class="flex flex-col items-center gap-2 mt-8 w-full max-w-[80%]"
@@ -2668,14 +2672,14 @@ watch(syncPlayerState, (enabled) => {
                 <!-- Next Lyric Preview -->
                 <div
                   v-if="parsedLyrics[activeLyricIndex + 1]"
-                  class="text-[11px] text-white/40 text-center line-clamp-1 italic"
+                  class="text-xs text-white/40 text-center line-clamp-1 italic"
                 >
                   {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                 </div>
               </div>
               <div v-else class="flex flex-col items-center gap-1">
                 <span class="text-xs font-medium text-white/60">抽象动画</span>
-                <span class="text-[10px] opacity-50"
+                <span class="text-xs opacity-50"
                   >Abstract Visualizations</span
                 >
               </div>
@@ -2712,7 +2716,7 @@ watch(syncPlayerState, (enabled) => {
                 <div
                   class="w-20 h-20 rounded-full overflow-hidden border-4 border-[#111] z-10 shadow-inner"
                 >
-                  <img
+                  <img decoding="async" loading="lazy" alt=""
                     v-if="currentTrackDetail?.coverUrl"
                     :src="getCoverUrl(currentTrackDetail)"
                     class="w-full h-full object-cover"
@@ -2766,7 +2770,7 @@ watch(syncPlayerState, (enabled) => {
                 <!-- Next Lyric Preview -->
                 <div
                   v-if="parsedLyrics[activeLyricIndex + 1]"
-                  class="text-[11px] text-white/40 text-center line-clamp-1 italic"
+                  class="text-xs text-white/40 text-center line-clamp-1 italic"
                 >
                   {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                 </div>
@@ -2775,7 +2779,7 @@ watch(syncPlayerState, (enabled) => {
                 <span class="text-xs font-medium text-white/60"
                   >封面与黑胶</span
                 >
-                <span class="text-[10px] opacity-50"
+                <span class="text-xs opacity-50"
                   >Cover Art &amp; Vinyl</span
                 >
               </div>
@@ -2787,7 +2791,7 @@ watch(syncPlayerState, (enabled) => {
             class="absolute left-1/2 -translate-x-1/2 bottom-3 z-20 max-w-[calc(100vw-2rem)]"
           >
             <div
-              class="bg-black/40 backdrop-blur-md rounded-xl px-4 py-2 shadow-lg flex items-center gap-6 w-fit min-w-[280px] max-w-[calc(100vw-2rem)] transition-all opacity-0 group-hover:opacity-100 duration-300"
+              class="bg-black/40 backdrop-blur-md rounded-xl px-4 py-2 shadow-lg flex items-center gap-6 w-fit min-w-[280px] max-w-[calc(100vw-2rem)] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] opacity-0 group-hover:opacity-100 duration-300"
             >
               <div class="flex items-center justify-center gap-4 shrink-0">
                 <button
@@ -2825,7 +2829,7 @@ watch(syncPlayerState, (enabled) => {
                     />
                   </svg>
                 </span>
-                <input
+                <input aria-label="音量"
                   type="range"
                   min="0"
                   max="1"

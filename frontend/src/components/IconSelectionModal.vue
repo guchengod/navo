@@ -122,12 +122,12 @@ watch(
             v-for="icon in visibleCandidates"
             :key="icon"
             @click="selectIcon(icon)"
-            class="group flex flex-col items-center gap-3 p-3 rounded-xl hover:bg-blue-50 transition-all border border-gray-100 hover:border-blue-200 hover:shadow-md"
+            class="group flex flex-col items-center gap-3 p-3 rounded-xl hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border border-gray-100 hover:border-blue-200 hover:shadow-md"
           >
             <div
               class="w-12 h-12 flex items-center justify-center bg-white rounded-lg shadow-sm group-hover:scale-110 transition-transform"
             >
-              <img :src="store.getAssetUrl(icon)" class="w-8 h-8 object-contain" loading="lazy" />
+              <img decoding="async" alt="" :src="store.getAssetUrl(icon)" class="w-8 h-8 object-contain" loading="lazy" />
             </div>
             <span
               class="text-xs text-gray-600 truncate w-full text-center font-medium"

@@ -76,6 +76,7 @@ const handleSubmit = async () => {
     :z-index="50"
     overlay-class="bg-black/40 backdrop-blur-sm p-4"
     panel-class="max-w-sm"
+    @close="close"
   >
     <div class="bg-white rounded-2xl shadow-2xl w-full overflow-hidden">
       <div
@@ -92,7 +93,7 @@ const handleSubmit = async () => {
             </span>
           </template>
         </h3>
-        <button @click="close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+        <button @click="close" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-2xl leading-none">
           &times;
         </button>
       </div>
@@ -100,21 +101,21 @@ const handleSubmit = async () => {
       <div class="p-6">
         <div class="mb-5 space-y-4">
           <div v-if="authMode === 'multi'">
-            <input
+            <input aria-label="用户名"
               v-model="username"
               type="text"
               placeholder="用户名"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-all text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>
           <div>
-            <input
+            <input aria-label="密码"
               ref="inputRef"
               v-model="password"
               type="password"
               placeholder="密码"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-all text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>
@@ -122,7 +123,7 @@ const handleSubmit = async () => {
 
         <button
           @click="handleSubmit"
-          class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black active:scale-95 transition-all shadow-lg"
+          class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-lg"
         >
           {{ isRegister ? "注 册" : "登 录" }}
         </button>

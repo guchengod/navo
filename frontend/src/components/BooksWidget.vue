@@ -125,7 +125,7 @@ watch(
       <span class="truncate text-[13px] font-semibold">书库</span>
       <span
         v-if="stats && stats.total"
-        class="shrink-0 rounded-full border border-white/10 bg-white/10 px-1 text-[10px] tabular-nums text-white/70"
+        class="shrink-0 rounded-full border border-white/10 bg-white/10 px-1 text-xs tabular-nums text-white/70"
       >
         {{ stats.total }}
       </span>
@@ -158,17 +158,17 @@ watch(
       class="flex flex-1 flex-col items-center justify-center gap-1 px-3 text-center"
     >
       <span class="text-[12px] font-semibold text-white/85">登录后查看书库</span>
-      <span class="text-[10px] leading-relaxed text-white/50">书库读取需要账号权限</span>
+      <span class="text-xs leading-relaxed text-white/50">书库读取需要账号权限</span>
     </div>
 
     <div
       v-else-if="error"
       class="flex flex-1 flex-col items-center justify-center gap-2 px-3 text-center"
     >
-      <span class="text-[10px] leading-relaxed text-white/60">{{ error }}</span>
+      <span class="text-xs leading-relaxed text-white/60">{{ error }}</span>
       <button
         type="button"
-        class="rounded-md border border-white/15 px-2 py-0.5 text-[10px] text-white/80 hover:bg-white/10"
+        class="rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-white/10"
         @click="load"
       >
         重试
@@ -180,17 +180,17 @@ watch(
       class="flex flex-1 flex-col items-center justify-center gap-1 px-3 text-center"
     >
       <span class="text-[12px] font-semibold text-white/85">还没有数据源</span>
-      <span class="text-[10px] leading-relaxed text-white/50">
+      <span class="text-xs leading-relaxed text-white/50">
         在 设置 → 组件 → 书库 里添加本地目录或 S3 桶
       </span>
     </div>
 
     <div v-else-if="scan?.running" class="flex flex-1 flex-col justify-center gap-2 px-2.5 pb-2">
-      <span class="text-[11px] font-semibold text-white/85">正在扫描书库</span>
+      <span class="text-xs font-semibold text-white/85">正在扫描书库</span>
       <div class="h-0.5 overflow-hidden rounded-full bg-white/15">
         <span class="block h-full w-1/2 animate-pulse rounded-full bg-white/60"></span>
       </div>
-      <span class="text-[10px] leading-relaxed text-white/55">
+      <span class="text-xs leading-relaxed text-white/55">
         已发现 {{ scan.scanned }} 个文件 · 新增 {{ scan.added }} · 更新 {{ scan.updated }}
       </span>
     </div>
@@ -212,7 +212,7 @@ watch(
           <span
             class="relative block min-h-0 flex-1 overflow-hidden rounded-md border border-white/15 bg-white/10 shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:-translate-y-0.5"
           >
-            <img
+            <img decoding="async"
               v-if="entry.book.cover && entry.links.cover"
               :src="entry.links.cover"
               :alt="entry.book.title"
@@ -223,22 +223,22 @@ watch(
               v-else
               class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/10 px-1 text-center"
             >
-              <span class="text-[10px] font-bold tracking-wide text-white/75">
+              <span class="text-xs font-bold tracking-wide text-white/75">
                 {{ FORMAT_LABEL[entry.book.format] ?? "书" }}
               </span>
-              <span class="line-clamp-3 text-[9px] leading-tight text-white/45">
+              <span class="line-clamp-3 text-xs leading-tight text-white/45">
                 {{ entry.book.title }}
               </span>
             </span>
             <span
               v-if="entry.progress && percentOf(entry) >= 100"
-              class="absolute right-1 top-1 rounded-full bg-black/55 px-1 py-px text-[9px] leading-tight text-white/90"
+              class="absolute right-1 top-1 rounded-full bg-black/55 px-1 py-px text-xs leading-tight text-white/90"
             >
               已读完
             </span>
           </span>
           <span
-            class="mt-1 block w-full truncate text-[11px] font-semibold leading-tight"
+            class="mt-1 block w-full truncate text-xs font-semibold leading-tight"
             :title="entry.book.title"
           >
             {{ entry.book.title }}
@@ -250,7 +250,7 @@ watch(
               :style="{ width: `${percentOf(entry)}%` }"
             ></span>
           </span>
-          <span class="mt-0.5 block w-full truncate text-[10px] tabular-nums leading-tight text-white/50">
+          <span class="mt-0.5 block w-full truncate text-xs tabular-nums leading-tight text-white/50">
             {{ statusText(entry) }}
           </span>
         </button>
@@ -258,10 +258,10 @@ watch(
 
       <div v-else class="flex flex-1 flex-col items-center justify-center gap-1 text-center">
         <span class="text-[12px] font-semibold text-white/85">书库还没有书</span>
-        <span class="text-[10px] leading-relaxed text-white/50">在设置里添加目录或 S3 桶后扫描</span>
+        <span class="text-xs leading-relaxed text-white/50">在设置里添加目录或 S3 桶后扫描</span>
         <button
           type="button"
-          class="mt-0.5 rounded-md border border-white/15 px-2 py-0.5 text-[10px] text-white/80 hover:bg-white/10"
+          class="mt-0.5 rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-white/10"
           @click="openPanel"
         >
           打开书库
@@ -270,7 +270,7 @@ watch(
 
       <div
         v-if="shelf.length"
-        class="flex items-center justify-between pt-1.5 text-[10px] tabular-nums text-white/45"
+        class="flex items-center justify-between pt-1.5 text-xs tabular-nums text-white/45"
       >
         <span>最近阅读</span>
         <span>{{ stats?.reading ?? 0 }} 本在读 · 共 {{ stats?.total ?? 0 }} 本</span>

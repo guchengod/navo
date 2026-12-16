@@ -203,6 +203,9 @@
   },
   "footer": {
     "stats": "統計情報",
-    "copyright": "© 2026 Navo"
+    "copyright": "© 2026 Navo",
+    "visitorStats": "訪問者記録",
+    "todayVisitors": "今日の訪問者",
+    "onlineDuration": "オンライン時間"
   }
 }

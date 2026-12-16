@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
           </button>
           <div class="min-w-0">
             <p class="truncate font-mono text-xs text-white/90">{{ current?.name }}</p>
-            <p class="font-mono text-[10px] text-white/45">
+            <p class="font-mono text-xs text-white/45">
               {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
             </p>
           </div>
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
 
         <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4">
           <template v-if="current?.kind === 'photo'">
-            <img
+            <img aria-label="image click" v-pressable decoding="async" loading="lazy"
               :src="current.file"
               :alt="current.name"
               class="max-h-full max-w-full select-none object-contain transition-transform duration-200"
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
           </template>
           <template v-else-if="current">
             <div class="flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
-              <span class="rounded border border-white/15 px-2 py-1 font-mono text-[11px] text-white/60">
+              <span class="rounded border border-white/15 px-2 py-1 font-mono text-xs text-white/60">
                 {{ (current.name.split(".").pop() || "IMG").toUpperCase() }}
               </span>
               <h3 class="text-sm font-semibold">这个格式不能在浏览器里直接预览</h3>
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
           >
             ›
           </button>
-          <div class="absolute bottom-2 left-4 font-mono text-[10px] text-white/40">
+          <div class="absolute bottom-2 left-4 font-mono text-xs text-white/40">
             {{ index + 1 }} / {{ items.length }} · {{ Math.round(zoom * 100) }}%
           </div>
         </div>
@@ -306,20 +306,20 @@ onBeforeUnmount(() => {
         :class="infoOpen ? 'max-h-[45vh] border-t' : 'hidden md:flex'"
       >
         <p class="break-all font-mono text-sm text-white/90">{{ current?.name }}</p>
-        <p class="mb-4 font-mono text-[11px] text-white/45">
+        <p class="mb-4 font-mono text-xs text-white/45">
           {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
         </p>
         <div class="border-t border-white/10 py-3">
-          <h3 class="mb-1.5 text-[11px] font-semibold text-white/45">文件</h3>
+          <h3 class="mb-1.5 text-xs font-semibold text-white/45">文件</h3>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
             <dt class="text-white/45">路径</dt>
-            <dd class="break-all text-right font-mono text-[11px] text-white/85">{{ current?.key }}</dd>
+            <dd class="break-all text-right font-mono text-xs text-white/85">{{ current?.key }}</dd>
             <dt class="text-white/45">大小</dt>
-            <dd class="text-right font-mono text-[11px] text-white/85">{{ current ? formatBytes(current.size) : "" }}</dd>
+            <dd class="text-right font-mono text-xs text-white/85">{{ current ? formatBytes(current.size) : "" }}</dd>
             <dt class="text-white/45">类型</dt>
-            <dd class="text-right font-mono text-[11px] text-white/85">{{ current?.kind }}</dd>
+            <dd class="text-right font-mono text-xs text-white/85">{{ current?.kind }}</dd>
             <dt v-if="current?.w" class="text-white/45">尺寸</dt>
-            <dd v-if="current?.w" class="text-right font-mono text-[11px] text-white/85">
+            <dd v-if="current?.w" class="text-right font-mono text-xs text-white/85">
               {{ current.w }} × {{ current.h }}
             </dd>
           </dl>

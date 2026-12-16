@@ -129,7 +129,7 @@ watch(
       :key="refreshKey"
       ref="iframeRef"
       :src="currentUrl"
-      class="w-full h-full border-0 transition-all duration-300"
+      class="w-full h-full border-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
       :class="props.isEditMode ? 'pointer-events-none' : ''"
       :style="scaleStyle"
       allowfullscreen
@@ -146,15 +146,15 @@ watch(
       class="absolute inset-0 flex items-center justify-center text-red-400 text-xs flex-col gap-2 bg-red-50 dark:bg-red-900/20"
     >
       <span class="font-bold">⚠️ 禁止访问此链接</span>
-      <span class="text-[10px] opacity-70">Gitee 仓库页不支持嵌入</span>
+      <span class="text-xs opacity-70">Gitee 仓库页不支持嵌入</span>
     </div>
 
     <div
       v-else
-      class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-gray-500 text-xs flex-col gap-2"
+      class="absolute inset-0 flex items-center justify-center text-gray-500 dark:text-gray-500 text-xs flex-col gap-2"
     >
       <span>未设置 URL</span>
-      <span class="text-[10px] opacity-50">请在编辑模式下配置</span>
+      <span class="text-xs opacity-50">请在编辑模式下配置</span>
     </div>
 
     <!-- Controls Overlay (Visible on Hover for Desktop, Always for Mobile) -->
@@ -246,7 +246,7 @@ watch(
 
     <!-- Helper Tip (Only visible if Mixed Content might happen) -->
     <div
-      class="absolute bottom-0 left-0 right-0 bg-red-500/90 backdrop-blur text-white text-[10px] p-1.5 text-center transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 flex items-center justify-center gap-2"
+      class="absolute bottom-0 left-0 right-0 bg-red-500/90 backdrop-blur text-white text-xs p-1.5 text-center transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 flex items-center justify-center gap-2"
       v-if="currentUrl && currentUrl.startsWith('http://') && currentProtocol === 'https:'"
     >
       <span>⚠️ 检测到混合内容 (HTTPS引用HTTP)</span>

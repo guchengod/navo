@@ -29,7 +29,7 @@ const removeSearchEngine = (key: string) => {
 
 <template>
   <div class="space-y-6">
-    <h4 v-if="!props.embedded" class="text-lg font-bold mb-2 text-gray-800 border-l-4 border-blue-500 pl-3">
+    <h4 v-if="!props.embedded" class="text-lg font-bold mb-2 text-gray-800 border-b border-gray-200 pb-2">
       搜索引擎设置
     </h4>
     <div v-if="!props.embedded" class="text-xs text-gray-500 mb-2">
@@ -47,12 +47,12 @@ const removeSearchEngine = (key: string) => {
       <div
         v-for="e in store.appConfig.searchEngines"
         :key="e.id"
-        class="p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white transition-all flex flex-col gap-2"
+        class="p-3 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex flex-col gap-2"
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 flex-1">
             <div
-              class="drag-handle cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 p-1 select-none"
+              class="drag-handle cursor-grab active:cursor-grabbing text-gray-500 hover:text-gray-600 p-1 select-none"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -69,11 +69,11 @@ const removeSearchEngine = (key: string) => {
                 />
               </svg>
             </div>
-            <input
+            <input aria-label="label"
               v-model="e.label"
               class="font-bold text-gray-700 bg-transparent border-b border-transparent focus:border-blue-500 outline-none w-24"
             />
-            <span class="text-xs text-gray-400 font-mono select-none">{{ e.key }}</span>
+            <span class="text-xs text-gray-500 font-mono select-none">{{ e.key }}</span>
           </div>
           <div class="flex items-center gap-2">
             <label
@@ -86,7 +86,7 @@ const removeSearchEngine = (key: string) => {
               <span>{{
                 store.appConfig.defaultSearchEngine === e.key ? "当前默认" : "设为默认"
               }}</span>
-              <input
+              <input aria-label="default search engine"
                 type="radio"
                 :value="e.key"
                 v-model="store.appConfig.defaultSearchEngine"
@@ -102,8 +102,8 @@ const removeSearchEngine = (key: string) => {
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <label class="text-[10px] text-gray-500">URL 模板</label>
-          <input
+          <label class="text-xs text-gray-500">URL 模板</label>
+          <input aria-label="URL 模板"
             v-model="e.urlTemplate"
             class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-blue-500 outline-none"
             placeholder="例如：https://example.com/search?q={q}"
@@ -114,7 +114,7 @@ const removeSearchEngine = (key: string) => {
     <div class="flex items-center gap-3">
       <button
         @click="addSearchEngine"
-        class="flex-1 p-2 border-2 border-dashed border-gray-200 rounded-xl text-gray-400 hover:border-blue-400 hover:text-blue-500 hover:bg-blue-50 transition-all text-sm font-bold"
+        class="flex-1 p-2 border-2 border-dashed border-gray-200 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-500 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-sm font-bold"
       >
         + 添加搜索引擎
       </button>

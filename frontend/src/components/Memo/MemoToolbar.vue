@@ -74,7 +74,7 @@ const handleCommand = (item: CommandItem) => {
         v-else
         type="button"
         class="
-          p-1.5 rounded transition-all duration-200
+          p-1.5 rounded transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-200
           text-gray-600 hover:text-[#0052D9] hover:bg-white/40
           focus:outline-none
           disabled:opacity-40 disabled:cursor-not-allowed
@@ -90,7 +90,7 @@ const handleCommand = (item: CommandItem) => {
           class="w-4 h-4 fill-current" 
           v-html="item.icon"
         ></svg>
-        <span v-else class="text-[10px] font-bold w-4 h-4 flex items-center justify-center">{{ item.text }}</span>
+        <span v-else class="text-xs font-bold w-4 h-4 flex items-center justify-center">{{ item.text }}</span>
       </button>
     </template>
   </div>

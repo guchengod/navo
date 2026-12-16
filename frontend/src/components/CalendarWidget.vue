@@ -239,7 +239,7 @@ const toggleDay = (key: string) => {
 
 <template>
   <div
-    class="w-full h-full relative overflow-hidden group transition-all"
+    class="w-full h-full relative overflow-hidden group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
     :class="[
@@ -273,7 +273,7 @@ const toggleDay = (key: string) => {
       </svg>
     </button>
 
-    <div
+    <div v-pressable
       v-if="widget.data?.style === 'day'"
       class="w-full h-full flex flex-row cursor-pointer relative overflow-hidden"
       @click="toggleStyle"
@@ -301,7 +301,7 @@ const toggleDay = (key: string) => {
         >
           {{ now.getMonth() + 1 }}
         </div>
-        <div class="text-[10px] md:text-xs opacity-60 tracking-widest uppercase mb-0.5">
+        <div class="text-xs md:text-xs opacity-60 tracking-widest uppercase mb-0.5">
           {{ yearMonth }}
         </div>
         <div class="text-lg md:text-2xl font-bold opacity-90 leading-tight truncate">
@@ -309,13 +309,13 @@ const toggleDay = (key: string) => {
         </div>
         <div class="flex items-center gap-2 mt-1">
           <span
-            class="text-[10px] md:text-xs bg-white/20 px-1.5 py-0.5 rounded backdrop-blur-md whitespace-nowrap"
+            class="text-xs md:text-xs bg-white/20 px-1.5 py-0.5 rounded backdrop-blur-md whitespace-nowrap"
           >
             {{ weekDay }}
           </span>
-          <span class="text-[10px] md:text-xs opacity-60 truncate">{{ lunarYear }}</span>
+          <span class="text-xs md:text-xs opacity-60 truncate">{{ lunarYear }}</span>
         </div>
-        <div class="mt-1 truncate text-[10px] md:text-xs text-white/70">
+        <div class="mt-1 truncate text-xs md:text-xs text-white/70">
           {{ todaySummary }}
         </div>
       </div>
@@ -323,7 +323,7 @@ const toggleDay = (key: string) => {
 
     <div v-else class="w-full h-full flex flex-col p-2 md:p-3 min-h-0">
       <div class="flex items-center justify-center gap-1 mb-1 leading-none">
-        <button
+        <button aria-label="上个月"
           @click.stop="prevMonth"
           class="p-0.5 md:p-1 hover:bg-white/10 rounded text-white/70 transition-colors"
         >
@@ -340,13 +340,13 @@ const toggleDay = (key: string) => {
             />
           </svg>
         </button>
-        <span
+        <span v-pressable
           class="text-xs md:text-sm font-bold cursor-pointer select-none text-white"
           @click="goToday"
         >
           {{ currentMonth.getFullYear() }}.{{ currentMonth.getMonth() + 1 }}
         </span>
-        <button
+        <button aria-label="下个月"
           @click.stop="nextMonth"
           class="p-0.5 md:p-1 hover:bg-white/10 rounded text-white/70 transition-colors"
         >
@@ -366,7 +366,7 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-[10px] md:text-[12px] leading-none text-white/60"
+        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-xs md:text-[12px] leading-none text-white/60"
       >
         <div v-for="d in ['日', '一', '二', '三', '四', '五', '六']" :key="d" class="font-medium">
           {{ d }}
@@ -374,12 +374,12 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-[10px] md:text-[12px] content-start text-white/90"
+        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-xs md:text-[12px] content-start text-white/90"
       >
-        <div
+        <div v-pressable
           v-for="(d, i) in calendarDays"
           :key="i"
-          class="aspect-auto md:aspect-square flex items-center justify-center rounded-xl transition-all"
+          class="aspect-auto md:aspect-square flex items-center justify-center rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           :class="{
             'text-blue-300 font-bold': d.today,
             'hover:bg-white/10': d.current && !d.today,
@@ -399,7 +399,7 @@ const toggleDay = (key: string) => {
                 (widget.data?.style === 'month-memorial' &&
                   (d.origin === 'holiday' || d.origin === 'solarFest' || d.origin === 'lunarFest'))
               "
-              class="text-[9px] md:text-[11px] opacity-80 mt-0 whitespace-nowrap"
+              class="text-xs md:text-xs opacity-80 mt-0 whitespace-nowrap"
               :class="{ 'scale-90': d.lunar.length > 3 }"
               >{{ d.today ? "[" + d.lunar + "]" : d.lunar }}</span
             >
@@ -418,7 +418,7 @@ const toggleDay = (key: string) => {
               ></i>
               <span
                 v-if="tasksOn(d.key).filter((item) => !item.done).length > 3"
-                class="text-[8px] leading-none opacity-70"
+                class="text-xs leading-none opacity-70"
                 >+{{ tasksOn(d.key).filter((item) => !item.done).length - 3 }}</span
               >
             </span>
@@ -431,18 +431,18 @@ const toggleDay = (key: string) => {
         class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg backdrop-blur"
         @click.stop
       >
-        <div class="px-1.5 pb-1 text-[10px] text-white/50">{{ selectedLabel }}</div>
+        <div class="px-1.5 pb-1 text-xs text-white/50">{{ selectedLabel }}</div>
         <button
           v-for="task in selectedTasks"
           :key="task.id"
           type="button"
-          class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[11px] transition-colors hover:bg-white/10"
+          class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/10"
           :class="task.done ? 'text-white/40 line-through' : 'text-white/85'"
           @click="requestTodoEdit(task.id)"
         >
           <span class="flex-1 truncate">{{ task.text }}</span>
         </button>
-        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-[11px] text-white/40">
+        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-xs text-white/40">
           这天没有任务。
         </div>
       </div>

@@ -382,11 +382,11 @@ watch(
 
 <template>
   <div
-    class="group w-full h-full relative overflow-hidden flex flex-col rounded-2xl p-3 transition-all shadow-sm border border-white/20"
+    class="group w-full h-full relative overflow-hidden flex flex-col rounded-2xl p-3 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/20"
   >
     <!-- Dynamic Background Layer -->
     <div
-      :class="['absolute inset-0 transition-all duration-1000 opacity-90', weatherBgClass]"
+      :class="['absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-1000 opacity-90', weatherBgClass]"
     ></div>
 
     <!-- Animation Layers -->
@@ -420,7 +420,7 @@ watch(
       <div>
         <label class="text-xs text-gray-500">选择城市</label>
         <div class="flex flex-col gap-2">
-          <select
+          <select aria-label="省份"
             v-model="selectedProvince"
             @change="handleProvinceChange"
             class="w-full border rounded px-2 py-1 text-sm bg-white text-gray-900"
@@ -431,7 +431,7 @@ watch(
             </option>
           </select>
 
-          <select
+          <select aria-label="城市"
             v-if="cities.length > 0"
             v-model="selectedCity"
             @change="handleCityChange"
@@ -443,7 +443,7 @@ watch(
             </option>
           </select>
 
-          <select
+          <select aria-label="区县"
             v-if="districts.length > 0"
             v-model="selectedDistrict"
             @change="handleDistrictChange"
@@ -456,7 +456,7 @@ watch(
           </select>
         </div>
 
-        <div class="text-[10px] text-gray-400 mt-1">
+        <div class="text-xs text-gray-500 mt-1">
           当前 Adcode: {{ configForm.city || "自动定位" }}
         </div>
       </div>
@@ -476,10 +476,10 @@ watch(
 
     <!-- Display Mode -->
     <div v-else class="relative z-10 flex flex-col h-full">
-      <button
+      <button aria-label="配置天气"
         v-if="store.isLogged"
         @click="isConfiguring = true"
-        class="absolute top-2 right-2 z-20 text-gray-500 hover:text-blue-600 transition-all bg-white/30 p-1 rounded-full opacity-0 group-hover:opacity-100"
+        class="absolute top-2 right-2 z-20 text-gray-500 hover:text-blue-600 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-white/30 p-1 rounded-full opacity-0 group-hover:opacity-100"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -549,7 +549,7 @@ watch(
             <span class="font-medium text-gray-700">{{
               index === 0 ? "今天" : formatWeek(cast.week)
             }}</span>
-            <span class="text-[10px] text-gray-500">{{ cast.date.slice(5) }}</span>
+            <span class="text-xs text-gray-500">{{ cast.date.slice(5) }}</span>
           </div>
           <div class="flex flex-col items-center w-[30%]">
             <span class="text-gray-700 truncate w-full text-center">{{

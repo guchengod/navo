@@ -137,7 +137,7 @@ watch(
       <span class="truncate text-sm font-semibold">图库</span>
       <span
         v-if="total"
-        class="rounded-full border border-white/10 bg-white/10 px-1.5 text-[10px] tabular-nums text-white/70"
+        class="rounded-full border border-white/10 bg-white/10 px-1.5 text-xs tabular-nums text-white/70"
       >
         {{ total }}
       </span>
@@ -170,14 +170,14 @@ watch(
 
     <div v-else-if="needLogin" class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
       <span class="text-sm font-semibold text-white/85">登录后查看图库</span>
-      <span class="text-[11px] text-white/50">图库读取需要账号权限</span>
+      <span class="text-xs text-white/50">图库读取需要账号权限</span>
     </div>
 
     <div v-else-if="error" class="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
-      <span class="text-[11px] text-white/60">{{ error }}</span>
+      <span class="text-xs text-white/60">{{ error }}</span>
       <button
         type="button"
-        class="rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-white/80 hover:bg-white/10"
+        class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10"
         @click="load"
       >
         重试
@@ -186,7 +186,7 @@ watch(
 
     <div v-else-if="!sources.length" class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
       <span class="text-sm font-semibold text-white/85">还没有数据源</span>
-      <span class="text-[11px] leading-relaxed text-white/50">在 设置 → 组件 → 图库 里添加本地目录或 S3</span>
+      <span class="text-xs leading-relaxed text-white/50">在 设置 → 组件 → 图库 里添加本地目录或 S3</span>
     </div>
 
     <div
@@ -210,13 +210,13 @@ watch(
           loading="lazy"
           decoding="async"
         />
-        <span v-else class="flex h-full w-full items-center justify-center text-[10px] text-white/50">
+        <span v-else class="flex h-full w-full items-center justify-center text-xs text-white/50">
           {{ item.kind === "video" ? "▶" : ext(item) }}
         </span>
         <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 transition-colors group-hover:ring-white/35"></span>
         <span
           v-if="item.kind === 'video'"
-          class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[9px] tabular-nums"
+          class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs tabular-nums"
         >
           ▶
         </span>
@@ -225,10 +225,10 @@ watch(
 
     <div v-else class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
       <span class="text-sm font-semibold text-white/85">这个目录还没有照片</span>
-      <span class="text-[11px] text-white/50">支持 jpg、png、webp、gif、mp4</span>
+      <span class="text-xs text-white/50">支持 jpg、png、webp、gif、mp4</span>
     </div>
 
-    <div class="flex items-center gap-2 px-3 pb-2 pt-1 text-[11px] text-white/55">
+    <div class="flex items-center gap-2 px-3 pb-2 pt-1 text-xs text-white/55">
       <span class="truncate">{{ source?.name || "未选择数据源" }}</span>
       <button
         type="button"

@@ -2,7 +2,7 @@ import { computed, type Ref } from "vue";
 import { useWindowSize } from "@vueuse/core";
 
 export function useDevice(deviceMode?: Ref<"auto" | "desktop" | "tablet" | "mobile" | undefined>) {
-  const { width, height } = useWindowSize();
+  const { width } = useWindowSize();
 
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   const uaLower = ua.toLowerCase();
@@ -13,22 +13,11 @@ export function useDevice(deviceMode?: Ref<"auto" | "desktop" | "tablet" | "mobi
   const isAlook = /alook/i.test(ua);
   const isMobileUA = /(mobi|mobile|android|iphone|ipod|ipad)/i.test(ua);
 
+  // 与 Tailwind 的 md(768)/xl(1280) 断点保持同一真相来源。
   const autoKey = computed(() => {
     const w = width.value;
-    const h = height.value;
     const mode = deviceMode?.value || "auto";
     if (mode !== "auto") return mode as "desktop" | "tablet" | "mobile";
-
-    const treatAsHandheld =
-      isHarmony || isHuaweiBrowser || isAndroid || isiOS || isMobileUA || isAlook;
-
-    if (treatAsHandheld) {
-      const minSide = Math.min(w, h);
-      if (minSide < 768) return "mobile" as const;
-      if (minSide < 1024) return "tablet" as const;
-      return "desktop" as const;
-    }
-
     if (w < 768) return "mobile" as const;
     if (w < 1024) return "tablet" as const;
     return "desktop" as const;

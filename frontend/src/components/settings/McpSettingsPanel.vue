@@ -348,11 +348,11 @@ const submitDelete = async () => {
   <div class="p-4 space-y-4">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h4 class="text-base font-bold text-gray-900 border-l-4 border-gray-900 pl-3">MCP 服务</h4>
+        <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">MCP 服务</h4>
         <p class="text-xs text-gray-500 mt-1">让模型客户端查询和修改项目、卡片与图标。</p>
       </div>
       <span
-        class="text-[11px] font-bold px-2 py-1 rounded-full border"
+        class="text-xs font-bold px-2 py-1 rounded-full border"
         :class="runtime.forcedDisabled ? 'bg-red-50 text-red-700 border-red-200' : mcpConfig.enabled ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-100 text-gray-500 border-gray-200'"
       >
         {{ runtime.forcedDisabled ? "已禁用" : mcpConfig.enabled ? "已开启" : "已关闭" }}
@@ -360,7 +360,7 @@ const submitDelete = async () => {
     </div>
 
     <div class="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2">
-      <code class="text-[11px] text-gray-600 truncate">{{ endpoint }}</code>
+      <code class="text-xs text-gray-600 truncate">{{ endpoint }}</code>
       <button class="text-xs font-bold text-blue-600 shrink-0" type="button" @click="copyEndpoint">
         {{ endpointCopied ? "已复制" : "复制" }}
       </button>
@@ -379,9 +379,9 @@ const submitDelete = async () => {
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-sm font-bold text-gray-800">MCP 客户端配置示例</div>
-            <div class="text-[11px] text-gray-500 mt-0.5">凭据只写占位符，不要把真实令牌写入配置文件。</div>
+            <div class="text-xs text-gray-500 mt-0.5">凭据只写占位符，不要把真实令牌写入配置文件。</div>
           </div>
-          <button type="button" class="text-[11px] font-bold text-blue-600 shrink-0" @click="copyConfig">
+          <button type="button" class="text-xs font-bold text-blue-600 shrink-0" @click="copyConfig">
             {{ configCopied ? "已复制" : "复制 JSON" }}
           </button>
         </div>
@@ -392,7 +392,7 @@ const submitDelete = async () => {
           <div class="flex items-center justify-between gap-3">
             <div>
               <div class="text-sm font-bold text-gray-800">启用 MCP 服务</div>
-              <div class="text-[11px] text-gray-500 mt-0.5">关闭后 /api/mcp 返回 404，客户端立即断开。</div>
+              <div class="text-xs text-gray-500 mt-0.5">关闭后 /api/mcp 返回 404，客户端立即断开。</div>
             </div>
             <button
               type="button"
@@ -434,7 +434,7 @@ const submitDelete = async () => {
               登录 JWT
             </button>
           </div>
-          <p class="text-[11px] text-gray-500 mt-2 leading-relaxed">
+          <p class="text-xs text-gray-500 mt-2 leading-relaxed">
             Token 模式支持单条撤销、scope 和过期时间；JWT 模式复用登录令牌，无法单条撤销。
           </p>
         </div>
@@ -444,7 +444,7 @@ const submitDelete = async () => {
           <div class="flex items-center justify-between gap-3 py-1.5 border-t border-gray-100">
             <span>
               <span class="block text-xs font-bold text-gray-700">全局只读</span>
-              <span class="block text-[11px] text-gray-500">开启后所有写工具返回 mcp_readonly</span>
+              <span class="block text-xs text-gray-500">开启后所有写工具返回 mcp_readonly</span>
             </span>
             <button
               type="button"
@@ -462,7 +462,7 @@ const submitDelete = async () => {
           <div class="flex items-center justify-between gap-3 py-1.5 border-t border-gray-100">
             <span>
               <span class="block text-xs font-bold text-gray-700">允许删除工具</span>
-              <span class="block text-[11px] text-gray-500">关闭时 delete_* 不出现在 tools/list</span>
+              <span class="block text-xs text-gray-500">关闭时 delete_* 不出现在 tools/list</span>
             </span>
             <button
               type="button"
@@ -482,7 +482,7 @@ const submitDelete = async () => {
         <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 space-y-3">
           <div class="text-sm font-bold text-gray-800">访问限制</div>
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">允许来源（每行一个，留空不限制）</span>
+            <span class="block text-xs font-bold text-gray-600 mb-1">允许来源（每行一个，留空不限制）</span>
             <textarea
               v-model="originsText"
               rows="3"
@@ -493,16 +493,16 @@ const submitDelete = async () => {
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label class="block">
-              <span class="block text-[11px] font-bold text-gray-600 mb-1">请求 / 分钟</span>
-              <input v-model.number="draft.rateLimitPerMinute" type="number" min="1" max="600" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+              <span class="block text-xs font-bold text-gray-600 mb-1">请求 / 分钟</span>
+              <input aria-label="请求 / 分钟" v-model.number="draft.rateLimitPerMinute" type="number" min="1" max="600" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
             </label>
             <label class="block">
-              <span class="block text-[11px] font-bold text-gray-600 mb-1">图标探测 / 分钟</span>
-              <input v-model.number="draft.iconLookupsPerMinute" type="number" min="1" max="300" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+              <span class="block text-xs font-bold text-gray-600 mb-1">图标探测 / 分钟</span>
+              <input aria-label="图标探测 / 分钟" v-model.number="draft.iconLookupsPerMinute" type="number" min="1" max="300" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
             </label>
             <label class="block">
-              <span class="block text-[11px] font-bold text-gray-600 mb-1">结果上限</span>
-              <input v-model.number="draft.maxResults" type="number" min="1" max="500" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+              <span class="block text-xs font-bold text-gray-600 mb-1">结果上限</span>
+              <input aria-label="结果上限" v-model.number="draft.maxResults" type="number" min="1" max="500" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
             </label>
           </div>
         </div>
@@ -513,7 +513,7 @@ const submitDelete = async () => {
         <div class="flex items-center justify-between gap-3">
           <div>
             <div class="text-sm font-bold text-gray-800">我的 MCP 令牌</div>
-            <div class="text-[11px] text-gray-500 mt-0.5">只显示前缀和元数据，不显示明文或摘要。</div>
+            <div class="text-xs text-gray-500 mt-0.5">只显示前缀和元数据，不显示明文或摘要。</div>
           </div>
           <button
             v-if="tokenMode && mcpConfig.enabled && !runtime.forcedDisabled"
@@ -537,7 +537,7 @@ const submitDelete = async () => {
           <div v-else-if="tokens.length === 0" class="text-center py-6 mt-2">
             <div class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">◇</div>
             <div class="text-xs font-bold text-gray-700">还没有 MCP 令牌</div>
-            <p class="text-[11px] text-gray-500 mt-1">创建后保存到 Vaultwarden，再在客户端通过环境变量注入。</p>
+            <p class="text-xs text-gray-500 mt-1">创建后保存到 Vaultwarden，再在客户端通过环境变量注入。</p>
           </div>
           <div v-else class="mt-2 divide-y divide-gray-100">
             <div v-for="token in tokens" :key="token.id" class="flex items-start gap-3 py-3">
@@ -547,17 +547,17 @@ const submitDelete = async () => {
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-gray-800">{{ token.name }}</span>
-                  <span v-for="scope in token.scopes" :key="scope" class="text-[10px] bg-blue-50 text-blue-700 rounded-full px-1.5 py-0.5">{{ scope }}</span>
-                  <span v-if="token.revokedAt" class="text-[10px] bg-red-50 text-red-600 rounded-full px-1.5 py-0.5">已撤销</span>
+                  <span v-for="scope in token.scopes" :key="scope" class="text-xs bg-blue-50 text-blue-700 rounded-full px-1.5 py-0.5">{{ scope }}</span>
+                  <span v-if="token.revokedAt" class="text-xs bg-red-50 text-red-600 rounded-full px-1.5 py-0.5">已撤销</span>
                 </div>
-                <div class="text-[11px] text-gray-500 mt-0.5 font-mono">
+                <div class="text-xs text-gray-500 mt-0.5 font-mono">
                   {{ token.prefix }}… · {{ formatDate(token.expiresAt) }} 到期 · {{ token.lastUsedAt ? formatDate(token.lastUsedAt) + " 使用" : "未使用" }}
                 </div>
               </div>
               <button
                 v-if="!token.revokedAt"
                 type="button"
-                class="text-[11px] font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg px-2 py-1 hover:bg-red-100 shrink-0"
+                class="text-xs font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg px-2 py-1 hover:bg-red-100 shrink-0"
                 @click="openRevoke(token)"
               >
                 撤销
@@ -565,7 +565,7 @@ const submitDelete = async () => {
               <button
                 v-else
                 type="button"
-                class="text-[11px] font-bold text-gray-600 bg-gray-100 border border-gray-200 rounded-lg px-2 py-1 hover:bg-gray-200 shrink-0"
+                class="text-xs font-bold text-gray-600 bg-gray-100 border border-gray-200 rounded-lg px-2 py-1 hover:bg-gray-200 shrink-0"
                 @click="openDelete(token)"
               >
                 删除
@@ -577,16 +577,16 @@ const submitDelete = async () => {
 
       <div v-if="hasAdminAccess" class="mt-2 border-t border-gray-200 pt-3 flex flex-wrap items-end justify-end gap-2">
         <label class="block min-w-[180px] flex-1">
-          <span class="block text-[11px] font-bold text-gray-600 mb-1">确认当前账户密码</span>
-          <input
+          <span class="block text-xs font-bold text-gray-600 mb-1">确认当前账户密码</span>
+          <input aria-label="确认当前账户密码"
             v-model="configPassword"
             type="password"
             autocomplete="current-password"
             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900"
           />
         </label>
-        <span v-if="saveMessage" class="text-[11px] text-green-600">{{ saveMessage }}</span>
-        <span v-if="saveError" class="text-[11px] text-red-500">{{ saveError }}</span>
+        <span v-if="saveMessage" class="text-xs text-green-600">{{ saveMessage }}</span>
+        <span v-if="saveError" class="text-xs text-red-500">{{ saveError }}</span>
         <button
           type="button"
           class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -608,23 +608,23 @@ const submitDelete = async () => {
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
             <div class="text-base font-bold text-gray-900">创建 MCP 令牌</div>
-            <div class="text-[11px] text-gray-500 mt-0.5">明文只显示一次</div>
+            <div class="text-xs text-gray-500 mt-0.5">明文只显示一次</div>
           </div>
-          <button type="button" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="关闭" @click="createOpen = false">×</button>
+          <button type="button" class="text-gray-500 hover:text-gray-600 text-xl" aria-label="关闭" @click="createOpen = false">×</button>
         </div>
         <div class="p-5 space-y-3">
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">令牌名称</span>
-            <input v-model="createForm.name" maxlength="64" placeholder="例如 MacBook · Claude" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+            <span class="block text-xs font-bold text-gray-600 mb-1">令牌名称</span>
+            <input aria-label="令牌名称" v-model="createForm.name" maxlength="64" placeholder="例如 MacBook · Claude" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
           </label>
           <div>
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">权限 scope</span>
+            <span class="block text-xs font-bold text-gray-600 mb-1">权限 scope</span>
             <div class="flex flex-wrap gap-1.5">
               <button
                 v-for="scope in ['read', 'write', 'icons', 'destructive']"
                 :key="scope"
                 type="button"
-                class="px-2 py-1 rounded-full text-[11px] border"
+                class="px-2 py-1 rounded-full text-xs border"
                 :class="createForm.scopes.includes(scope) ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-white text-gray-500 border-gray-200'"
                 @click="toggleScope(scope)"
               >
@@ -633,8 +633,8 @@ const submitDelete = async () => {
             </div>
           </div>
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">有效期</span>
-            <select v-model.number="createForm.expiresAtDays" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900">
+            <span class="block text-xs font-bold text-gray-600 mb-1">有效期</span>
+            <select aria-label="有效期 30 天 90 天 180 天 365 天" v-model.number="createForm.expiresAtDays" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900">
               <option :value="30">30 天</option>
               <option :value="90">90 天</option>
               <option :value="180">180 天</option>
@@ -642,13 +642,13 @@ const submitDelete = async () => {
             </select>
           </label>
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">确认当前账户密码</span>
-            <input v-model="createForm.password" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+            <span class="block text-xs font-bold text-gray-600 mb-1">确认当前账户密码</span>
+            <input aria-label="确认当前账户密码" v-model="createForm.password" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
           </label>
-          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
+          <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">
             创建后明文只显示一次。服务端只保存令牌元数据，不保存明文或摘要。
           </p>
-          <p v-if="createError" class="text-[11px] text-red-500">{{ createError }}</p>
+          <p v-if="createError" class="text-xs text-red-500">{{ createError }}</p>
         </div>
         <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200" @click="createOpen = false">取消</button>
@@ -668,17 +668,17 @@ const submitDelete = async () => {
       <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100">
           <div class="text-base font-bold text-gray-900">令牌已创建</div>
-          <div class="text-[11px] text-gray-500 mt-0.5">请立即复制并保存到 Vaultwarden</div>
+          <div class="text-xs text-gray-500 mt-0.5">请立即复制并保存到 Vaultwarden</div>
         </div>
         <div class="p-5 space-y-3">
-          <p class="text-[11px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg p-2.5">关闭后不再显示，服务端无法恢复。</p>
+          <p class="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg p-2.5">关闭后不再显示，服务端无法恢复。</p>
           <div class="flex items-start gap-2 bg-gray-900 text-gray-100 rounded-lg px-3 py-2.5">
-            <code class="text-[11px] break-all whitespace-pre-wrap flex-1 select-all">{{ oneTimeToken }}</code>
-            <button type="button" class="text-[11px] font-bold text-blue-300 shrink-0" @click="copyOneTimeToken">{{ revealCopied ? "已复制" : "复制" }}</button>
+            <code class="text-xs break-all whitespace-pre-wrap flex-1 select-all">{{ oneTimeToken }}</code>
+            <button type="button" class="text-xs font-bold text-blue-300 shrink-0" @click="copyOneTimeToken">{{ revealCopied ? "已复制" : "复制" }}</button>
           </div>
-          <p v-if="revealCopyFailed" class="text-[11px] text-red-500">复制失败，请长按或手动选择上方完整令牌。</p>
-          <label class="flex items-center gap-2 text-[11px] text-gray-600">
-            <input v-model="revealSaved" type="checkbox" class="w-4 h-4 accent-blue-600" />
+          <p v-if="revealCopyFailed" class="text-xs text-red-500">复制失败，请长按或手动选择上方完整令牌。</p>
+          <label class="flex items-center gap-2 text-xs text-gray-600">
+            <input aria-label="我已保存到 Vaultwarden / 环境变量" v-model="revealSaved" type="checkbox" class="w-4 h-4 accent-blue-600" />
             我已保存到 Vaultwarden / 环境变量
           </label>
         </div>
@@ -697,14 +697,14 @@ const submitDelete = async () => {
       <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100">
           <div class="text-base font-bold text-gray-900">撤销 MCP 令牌</div>
-          <div class="text-[11px] text-gray-500 mt-0.5">{{ revokeTarget?.name }} 撤销后立即失效。</div>
+          <div class="text-xs text-gray-500 mt-0.5">{{ revokeTarget?.name }} 撤销后立即失效。</div>
         </div>
         <div class="p-5 space-y-3">
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">确认当前账户密码</span>
-            <input v-model="revokePassword" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+            <span class="block text-xs font-bold text-gray-600 mb-1">确认当前账户密码</span>
+            <input aria-label="确认当前账户密码" v-model="revokePassword" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
           </label>
-          <p v-if="revokeError" class="text-[11px] text-red-500">{{ revokeError }}</p>
+          <p v-if="revokeError" class="text-xs text-red-500">{{ revokeError }}</p>
         </div>
         <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200" @click="revokeTarget = null">取消</button>
@@ -724,14 +724,14 @@ const submitDelete = async () => {
       <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100">
           <div class="text-base font-bold text-gray-900">删除 MCP 令牌</div>
-          <div class="text-[11px] text-gray-500 mt-0.5">{{ deleteTarget?.name }} 删除后不可恢复。</div>
+          <div class="text-xs text-gray-500 mt-0.5">{{ deleteTarget?.name }} 删除后不可恢复。</div>
         </div>
         <div class="p-5 space-y-3">
           <label class="block">
-            <span class="block text-[11px] font-bold text-gray-600 mb-1">确认当前账户密码</span>
-            <input v-model="deletePassword" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
+            <span class="block text-xs font-bold text-gray-600 mb-1">确认当前账户密码</span>
+            <input aria-label="确认当前账户密码" v-model="deletePassword" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs outline-none focus:border-gray-900" />
           </label>
-          <p v-if="deleteError" class="text-[11px] text-red-500">{{ deleteError }}</p>
+          <p v-if="deleteError" class="text-xs text-red-500">{{ deleteError }}</p>
         </div>
         <div class="px-5 py-3 border-t border-gray-100 flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200" @click="deleteTarget = null">取消</button>

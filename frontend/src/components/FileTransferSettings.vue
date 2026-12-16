@@ -71,7 +71,7 @@ async function regenerateThumbs() {
 
 <template>
   <div v-fade-in class="space-y-4">
-    <h4 v-if="!props.embedded" class="text-lg font-bold mb-2 text-gray-800 border-l-4 border-blue-500 pl-3">
+    <h4 v-if="!props.embedded" class="text-lg font-bold mb-2 text-gray-800 border-b border-gray-200 pb-2">
       文件传输助手设置
     </h4>
     <p v-if="!props.embedded" class="text-xs text-gray-500 mb-2">
@@ -86,7 +86,7 @@ async function regenerateThumbs() {
       <div class="mt-3 space-y-3">
         <label class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-gray-600">
           <span class="min-w-24">默认上传目标</span>
-          <select
+          <select aria-label="默认上传目标 跟随挂载默认"
             v-model="store.appConfig.transferUploadMountId"
             :disabled="loadingMounts || !writableMounts.length"
             class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700 disabled:opacity-50"
@@ -99,16 +99,16 @@ async function regenerateThumbs() {
           </select>
         </label>
         <p v-if="mountsError" class="text-xs text-red-500">{{ mountsError }}</p>
-        <p v-else-if="!loadingMounts && !writableMounts.length" class="text-xs leading-relaxed text-gray-400">
+        <p v-else-if="!loadingMounts && !writableMounts.length" class="text-xs leading-relaxed text-gray-500">
           暂无可写挂载：先在上方数据源添加一条可写挂载，这里才能选择默认上传目标。
         </p>
-        <p v-else class="text-xs leading-relaxed text-gray-400">
+        <p v-else class="text-xs leading-relaxed text-gray-500">
           在文件传输助手里仍可临时切换上传目标；这里保存的是每次打开时的默认选择。
         </p>
 
         <label class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-gray-600">
           <span class="min-w-24">分块大小</span>
-          <select
+          <select aria-label="分块大小 MB"
             v-model.number="store.appConfig.transferChunkSizeMb"
             class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
             @change="store.markDirty()"
@@ -116,13 +116,13 @@ async function regenerateThumbs() {
             <option v-for="n in chunkOptions" :key="n" :value="n">{{ n }} MB</option>
           </select>
         </label>
-        <p class="text-xs leading-relaxed text-gray-400">
+        <p class="text-xs leading-relaxed text-gray-500">
           值越大，请求次数越少；失败时需要重传的分块也越大。弱网建议 1–2 MB。
         </p>
 
         <label class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-gray-600">
           <span class="min-w-24">并发上传数</span>
-          <select
+          <select aria-label="并发上传数"
             v-model.number="store.appConfig.transferMaxConcurrency"
             class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700"
             @change="store.markDirty()"
@@ -130,7 +130,7 @@ async function regenerateThumbs() {
             <option v-for="n in concurrencyOptions" :key="n" :value="n">{{ n }}</option>
           </select>
         </label>
-        <p class="text-xs leading-relaxed text-gray-400">
+        <p class="text-xs leading-relaxed text-gray-500">
           同时上传的文件数。弱网或小硬盘设备建议 1–2，网络较好时可适当调高。
         </p>
       </div>
@@ -162,7 +162,7 @@ async function regenerateThumbs() {
         </ul>
       </template>
       <p v-else-if="thumbError" class="mt-2 text-xs text-red-500">{{ thumbError }}</p>
-      <p v-else class="mt-2 text-xs text-gray-400">尚未执行重新生成。</p>
+      <p v-else class="mt-2 text-xs text-gray-500">尚未执行重新生成。</p>
     </section>
   </div>
 </template>

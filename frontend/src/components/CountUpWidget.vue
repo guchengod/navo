@@ -300,7 +300,7 @@ const isSmall = computed(
 
 <template>
   <div
-    class="w-full h-full relative group overflow-hidden rounded-2xl transition-all select-none"
+    class="w-full h-full relative group overflow-hidden rounded-2xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] select-none"
     :class="[
       widget.data?.style === 'neon'
         ? 'bg-gray-900 text-white border border-green-500/30'
@@ -321,7 +321,7 @@ const isSmall = computed(
         <div class="bg-white text-gray-800 rounded-xl shadow-2xl w-full overflow-hidden flex flex-col">
           <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
             <div class="font-bold text-lg">正计时设置</div>
-            <button @click="saveConfig" class="text-gray-400 hover:text-gray-600">
+            <button aria-label="保存设置" @click="saveConfig" class="text-gray-500 hover:text-gray-600">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -341,9 +341,9 @@ const isSmall = computed(
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >标题</label
               >
-              <input
+              <input aria-label="标题"
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                 placeholder="例如：工作时长"
               />
             </div>
@@ -351,20 +351,20 @@ const isSmall = computed(
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >开始时间</label
               >
-              <input
+              <input aria-label="开始时间"
                 type="datetime-local"
                 step="1"
                 v-model="formData.startTime"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               />
             </div>
             <div>
               <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >显示格式</label
               >
-              <select
+              <select aria-label="显示格式"
                 v-model="formData.displayFormat"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-all bg-white"
+                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-white"
               >
                 <option value="d-hms">按天时分秒</option>
                 <option value="d-only">只显示天数</option>
@@ -383,7 +383,7 @@ const isSmall = computed(
                   v-for="s in styles"
                   :key="s.value"
                   @click="formData.style = s.value"
-                  class="px-2 py-2 text-xs font-medium rounded-lg border transition-all text-center"
+                  class="px-2 py-2 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center"
                   :class="
                     formData.style === s.value
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-600'
@@ -443,7 +443,7 @@ const isSmall = computed(
           :class="[
             isSmall ? 'text-lg' : 'text-2xl',
             widget.data?.style === 'neon'
-              ? 'text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-emerald-300 drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]'
+              ? 'text-emerald-300 drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]'
               : widget.data?.style === 'simple'
                 ? 'text-emerald-600'
                 : 'text-white',

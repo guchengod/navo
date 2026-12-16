@@ -130,21 +130,21 @@ watch(
 
 <template>
   <div
-    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 text-white backdrop-blur transition-shadow"
+    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 text-white transition-shadow"
     :style="{ backgroundColor: background }"
   >
     <div class="flex items-center gap-2 px-3 pb-1 pt-2.5">
       <span class="truncate text-sm font-semibold">图库</span>
       <span
         v-if="total"
-        class="rounded-full border border-white/10 bg-white/10 px-1.5 text-xs tabular-nums text-white/70"
+        class="rounded-full border border-white/10 bg-surface/10 px-1.5 text-xs tabular-nums text-white/70"
       >
         {{ total }}
       </span>
       <div class="ml-auto flex items-center gap-0.5">
         <button
           type="button"
-          class="flex h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
           aria-label="进入轮播"
           title="轮播"
           @click.stop="openCarousel"
@@ -164,7 +164,7 @@ watch(
       <span
         v-for="n in visibleCount"
         :key="n"
-        class="min-h-0 animate-pulse rounded-sm bg-white/10"
+        class="min-h-0 animate-pulse rounded-sm bg-surface/10"
       ></span>
     </div>
 
@@ -177,7 +177,7 @@ watch(
       <span class="text-xs text-white/60">{{ error }}</span>
       <button
         type="button"
-        class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10"
+        class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-surface/10"
         @click="load"
       >
         重试
@@ -198,7 +198,7 @@ watch(
         v-for="(item, index) in tiles"
         :key="item.key"
         type="button"
-        class="group relative block h-full min-h-0 w-full overflow-hidden rounded-sm bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        class="group relative block h-full min-h-0 w-full overflow-hidden rounded-sm bg-surface/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         :aria-label="`${item.name}，${formatTime(item.mtime)}`"
         @click="openViewer(index)"
       >
@@ -211,14 +211,14 @@ watch(
           decoding="async"
         />
         <span v-else class="flex h-full w-full items-center justify-center text-xs text-white/50">
-          {{ item.kind === "video" ? "▶" : ext(item) }}
+          {{ item.kind === "video" ? "视频" : ext(item) }}
         </span>
         <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 transition-colors group-hover:ring-white/35"></span>
         <span
           v-if="item.kind === 'video'"
           class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs tabular-nums"
         >
-          ▶
+          视频
         </span>
       </button>
     </div>

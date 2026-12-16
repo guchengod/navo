@@ -181,38 +181,38 @@ onBeforeUnmount(() => {
       aria-modal="true"
       aria-label="书库"
     >
-      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="close"></div>
+      <div class="absolute inset-0 bg-black/60" @click="close"></div>
       <div
-        class="relative flex h-full w-full max-w-[1180px] flex-col overflow-hidden bg-white text-gray-900 shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-gray-200"
+        class="relative flex h-full w-full max-w-[73.75rem] flex-col overflow-hidden bg-surface text-ink shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-line"
       >
-      <header class="flex flex-wrap items-center gap-2 border-b border-gray-200 bg-white px-4 py-3">
+      <header class="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3">
         <button
           type="button"
-          class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
+          class="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
           @click="close"
         >
           ← 返回
         </button>
         <h2 class="text-lg font-bold leading-tight">书库</h2>
-        <span class="font-mono text-xs text-gray-500">{{ total }} 本</span>
+        <span class="font-mono text-xs text-ink-muted">{{ total }} 本</span>
 
-        <label class="ml-2 flex h-8 min-w-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2">
-          <span class="text-xs text-gray-500">⌕</span>
+        <label class="ml-2 flex h-8 min-w-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2">
+          <span class="text-xs text-ink-muted">⌕</span>
           <input aria-label="⌕"
             v-model="query"
             type="search"
             placeholder="书名、作者、系列"
-            class="w-36 bg-transparent text-xs outline-none placeholder:text-gray-500 sm:w-52"
+            class="w-36 bg-transparent text-xs outline-none placeholder:text-ink-muted sm:w-52"
             @input="onSearchInput"
           />
         </label>
 
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
-          <div class="flex overflow-hidden rounded-lg border border-gray-200">
+          <div class="flex overflow-hidden rounded-lg border border-line">
             <button
               type="button"
               class="px-2.5 py-1.5 text-xs transition-colors"
-              :class="view === 'grid' ? 'bg-white font-semibold text-gray-900' : 'text-gray-500 hover:bg-gray-50'"
+              :class="view === 'grid' ? 'bg-surface font-semibold text-ink' : 'text-ink-muted hover:bg-surface-muted'"
               :aria-pressed="view === 'grid'"
               @click="view = 'grid'"
             >
@@ -220,8 +220,8 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="border-l border-gray-200 px-2.5 py-1.5 text-xs transition-colors"
-              :class="view === 'list' ? 'bg-white font-semibold text-gray-900' : 'text-gray-500 hover:bg-gray-50'"
+              class="border-l border-line px-2.5 py-1.5 text-xs transition-colors"
+              :class="view === 'list' ? 'bg-surface font-semibold text-ink' : 'text-ink-muted hover:bg-surface-muted'"
               :aria-pressed="view === 'list'"
               @click="view = 'list'"
             >
@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
           </div>
           <button
             type="button"
-            class="h-8 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-40"
+            class="h-8 rounded-lg border border-line px-3 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-muted disabled:opacity-40"
             :disabled="!canUpload"
             :title="canUpload ? '上传图书' : '需要一个可写的数据源'"
             @click="chooseFiles"
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
           />
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-500"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-line disabled:text-ink-muted"
             :disabled="scan?.running"
             @click="startScan"
           >
@@ -256,13 +256,13 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div v-if="uploading || uploadError" class="flex items-center gap-2 border-b border-gray-200 bg-white px-4 py-1.5 text-xs">
+      <div v-if="uploading || uploadError" class="flex items-center gap-2 border-b border-line bg-surface px-4 py-1.5 text-xs">
         <template v-if="uploading">
-          <span class="text-gray-600">上传中</span>
-          <span class="h-0.5 w-32 overflow-hidden rounded-full bg-gray-200">
+          <span class="text-ink-secondary">上传中</span>
+          <span class="h-0.5 w-32 overflow-hidden rounded-full bg-line">
             <span class="block h-full bg-blue-500 transition-[width]" :style="{ width: `${uploadPercent}%` }"></span>
           </span>
-          <span class="tabular-nums text-gray-500">{{ uploadPercent }}%</span>
+          <span class="tabular-nums text-ink-muted">{{ uploadPercent }}%</span>
         </template>
         <span v-if="uploadError" class="text-red-500">{{ uploadError }}</span>
       </div>
@@ -273,53 +273,53 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex min-h-0 flex-1">
-        <aside class="hidden w-44 shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-2 py-3 sm:block">
-          <p class="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-gray-500">状态</p>
+        <aside class="hidden w-44 shrink-0 overflow-y-auto border-r border-line bg-surface px-2 py-3 sm:block">
+          <p class="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-ink-muted">状态</p>
           <button
             v-for="f in filters"
             :key="f.id"
             type="button"
             class="mb-0.5 flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors"
-            :class="filter === f.id ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-600 hover:bg-gray-50'"
+            :class="filter === f.id ? 'bg-surface-raised font-semibold text-ink' : 'text-ink-secondary hover:bg-surface-muted'"
             :aria-current="filter === f.id"
             @click="setFilter(f.id)"
           >
             {{ f.label }}
           </button>
 
-          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-gray-500">格式</p>
+          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-ink-muted">格式</p>
           <button
             v-for="f in formats"
             :key="f"
             type="button"
             class="mb-0.5 flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors"
-            :class="format === f ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-600 hover:bg-gray-50'"
+            :class="format === f ? 'bg-surface-raised font-semibold text-ink' : 'text-ink-secondary hover:bg-surface-muted'"
             @click="setFormat(f)"
           >
             {{ FORMAT_LABEL[f] ?? f }}
           </button>
 
-          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-gray-500">数据源</p>
-          <p v-for="s in sources" :key="s.id" class="truncate px-2.5 py-0.5 text-xs text-gray-500">
-            {{ s.name }}<span v-if="!s.writeable" class="text-gray-500"> · 只读</span>
+          <p class="px-2 pb-1 pt-4 text-xs font-bold uppercase tracking-wide text-ink-muted">数据源</p>
+          <p v-for="s in sources" :key="s.id" class="truncate px-2.5 py-0.5 text-xs text-ink-muted">
+            {{ s.name }}<span v-if="!s.writeable" class="text-ink-muted"> · 只读</span>
           </p>
         </aside>
 
         <main class="min-w-0 flex-1 overflow-y-auto">
           <div v-if="needLogin" class="flex h-full flex-col items-center justify-center gap-1">
             <p class="text-sm font-semibold">登录后查看书库</p>
-            <p class="text-xs text-gray-500">书库读取需要账号权限</p>
+            <p class="text-xs text-ink-muted">书库读取需要账号权限</p>
           </div>
 
           <div v-else-if="error" class="flex h-full flex-col items-center justify-center gap-2">
-            <p class="text-xs text-gray-600">{{ error }}</p>
-            <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="load">
+            <p class="text-xs text-ink-secondary">{{ error }}</p>
+            <button type="button" class="rounded-lg border border-line px-3 py-1.5 text-xs" @click="load">
               重试
             </button>
           </div>
 
           <div v-else-if="loading" class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4 lg:grid-cols-6">
-            <span v-for="n in 12" :key="n" class="aspect-[2/3] animate-pulse rounded-md bg-gray-200"></span>
+            <span v-for="n in 12" :key="n" class="aspect-[2/3] animate-pulse rounded-md bg-line"></span>
           </div>
 
           <div
@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
             class="flex h-full flex-col items-center justify-center gap-2 px-6 text-center"
           >
             <p class="text-sm font-semibold">{{ total ? "没有匹配的书" : "书库还是空的" }}</p>
-            <p class="max-w-[46ch] text-xs leading-relaxed text-gray-500">
+            <p class="max-w-[46ch] text-xs leading-relaxed text-ink-muted">
               {{
                 total
                   ? "换一个筛选条件，或清空搜索词。"
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
               class="group flex min-w-0 flex-col gap-1.5 text-left"
               @click="open(entry)"
             >
-              <span class="relative block w-full overflow-hidden rounded-md border border-gray-200 bg-gray-100" style="aspect-ratio: 2 / 3">
+              <span class="relative block w-full overflow-hidden rounded-md border border-line bg-surface-raised" style="aspect-ratio: 2 / 3">
                 <img decoding="async"
                   v-if="entry.book.cover && entry.links.cover"
                   :src="entry.links.cover"
@@ -360,10 +360,10 @@ onBeforeUnmount(() => {
                   class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
-                <span v-else class="flex h-full w-full items-center justify-center px-2 text-center text-xs font-semibold text-gray-500">
+                <span v-else class="flex h-full w-full items-center justify-center px-2 text-center text-xs font-semibold text-ink-muted">
                   {{ entry.book.title }}
                 </span>
-                <span class="absolute right-1 top-1 rounded bg-white/90 px-1 text-xs font-bold tracking-wide text-gray-700">
+                <span class="absolute right-1 top-1 rounded bg-surface/90 px-1 text-xs font-bold tracking-wide text-ink-secondary">
                   {{ FORMAT_LABEL[entry.book.format] ?? entry.book.format }}
                 </span>
                 <span
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
                 </span>
               </span>
               <span class="truncate text-xs font-semibold leading-tight">{{ entry.book.title }}</span>
-              <span class="truncate text-xs text-gray-500">
+              <span class="truncate text-xs text-ink-muted">
                 {{ entry.book.author || entry.book.series || "未知作者" }}
               </span>
               <span v-if="!entry.book.readable" class="text-xs text-amber-700">
@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
           </div>
 
           <table v-else class="w-full border-collapse text-xs">
-            <thead class="sticky top-0 bg-[#f8fafc] text-left text-xs uppercase tracking-wide text-gray-500">
+            <thead class="sticky top-0 bg-[#f8fafc] text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th class="px-4 py-2 font-bold">书名</th>
                 <th class="px-2 py-2 font-bold">作者</th>
@@ -398,16 +398,16 @@ onBeforeUnmount(() => {
               <tr v-pressable
                 v-for="entry in items"
                 :key="entry.book.id"
-                class="cursor-pointer border-b border-gray-100 transition-colors hover:bg-white"
+                class="cursor-pointer border-b border-line transition-colors hover:bg-surface"
                 @click="open(entry)"
               >
                 <td class="max-w-[22ch] truncate px-4 py-2 font-semibold">{{ entry.book.title }}</td>
-                <td class="max-w-[14ch] truncate px-2 py-2 text-gray-500">
+                <td class="max-w-[14ch] truncate px-2 py-2 text-ink-muted">
                   {{ entry.book.author || entry.book.series || "未知作者" }}
                 </td>
-                <td class="px-2 py-2 text-gray-500">{{ FORMAT_LABEL[entry.book.format] ?? entry.book.format }}</td>
-                <td class="hidden px-2 py-2 tabular-nums text-gray-500 sm:table-cell">{{ formatBytes(entry.book.size) }}</td>
-                <td class="px-2 py-2 tabular-nums text-gray-500">
+                <td class="px-2 py-2 text-ink-muted">{{ FORMAT_LABEL[entry.book.format] ?? entry.book.format }}</td>
+                <td class="hidden px-2 py-2 tabular-nums text-ink-muted sm:table-cell">{{ formatBytes(entry.book.size) }}</td>
+                <td class="px-2 py-2 tabular-nums text-ink-muted">
                   {{ entry.progress ? `${Math.round(entry.progress.percent)}%` : "未读" }}
                 </td>
               </tr>
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
         </main>
       </div>
 
-      <footer class="flex items-center gap-2 border-t border-gray-200 bg-white px-4 py-2 text-xs text-gray-500">
+      <footer class="flex items-center gap-2 border-t border-line bg-surface px-4 py-2 text-xs text-ink-muted">
         <span>{{ items.length }} / {{ total }} 本</span>
         <span class="ml-auto">
           {{ sources.length }} 个数据源 · {{ props.settings?.maxUploadMB ?? 512 }} MB 单文件上限

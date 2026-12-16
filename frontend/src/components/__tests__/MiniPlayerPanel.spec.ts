@@ -137,7 +137,7 @@ describe("MiniPlayerPanel redesign", () => {
   it("fixes the panel size on desktop", () => {
     const w = mountPanel();
     const panelClass = w.find("[data-panel-class]").attributes("data-panel-class") || "";
-    expect(panelClass).toContain("sm:h-[640px]");
+    expect(panelClass).toContain("sm:h-[40rem]");
     expect(panelClass).toContain("sm:max-h-[92vh]");
   });
 

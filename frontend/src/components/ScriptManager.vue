@@ -158,15 +158,15 @@ const toggleProxy = (item: CustomScript) => {
         <div
           v-for="element in list"
           :key="element.id"
-          class="border border-gray-200 rounded-xl bg-white overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+          class="border border-line rounded-xl bg-surface overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           :class="{ 'ring-2 ring-blue-500 ring-opacity-50': activeId === element.id }"
         >
           <!-- Header -->
           <div v-pressable
-            class="flex items-center p-3 gap-3 bg-gray-50 hover:bg-gray-100 cursor-pointer select-none"
+            class="flex items-center p-3 gap-3 bg-surface-muted hover:bg-surface-raised cursor-pointer select-none"
             @click="activeId = activeId === element.id ? null : element.id"
           >
-            <div class="drag-handle cursor-move text-gray-500 hover:text-gray-600">
+            <div class="drag-handle cursor-move text-ink-muted hover:text-ink-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -183,7 +183,7 @@ const toggleProxy = (item: CustomScript) => {
               </svg>
             </div>
 
-            <div class="flex-1 font-bold text-gray-700 text-sm truncate">
+            <div class="flex-1 font-bold text-ink-secondary text-sm truncate">
               {{ element.name }}
             </div>
 
@@ -200,9 +200,9 @@ const toggleProxy = (item: CustomScript) => {
                   class="sr-only peer"
                 />
                 <div
-                  class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-purple-500"
+                  class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-purple-500"
                 ></div>
-                <span class="ml-1 text-xs text-gray-500 font-medium">通过本地网络</span>
+                <span class="ml-1 text-xs text-ink-muted font-medium">通过本地网络</span>
               </label>
 
               <!-- Enable Switch -->
@@ -214,7 +214,7 @@ const toggleProxy = (item: CustomScript) => {
                   class="sr-only peer"
                 />
                 <div
-                  class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                  class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                 ></div>
               </label>
 
@@ -225,7 +225,7 @@ const toggleProxy = (item: CustomScript) => {
                 :class="
                   deleteConfirmId === element.id
                     ? 'bg-red-500 text-white w-20 justify-center'
-                    : 'text-gray-500 hover:text-red-500 hover:bg-red-50 w-8 justify-center'
+                    : 'text-ink-muted hover:text-red-500 hover:bg-red-50 w-8 justify-center'
                 "
                 :title="deleteConfirmId === element.id ? '点击确认删除' : '删除'"
               >
@@ -252,7 +252,7 @@ const toggleProxy = (item: CustomScript) => {
               </button>
             </div>
 
-            <div class="text-gray-500">
+            <div class="text-ink-muted">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4 transition-transform duration-200"
@@ -272,24 +272,24 @@ const toggleProxy = (item: CustomScript) => {
           </div>
 
           <!-- Editor Body -->
-          <div v-if="activeId === element.id" class="p-4 border-t border-gray-100 space-y-3">
+          <div v-if="activeId === element.id" class="p-4 border-t border-line space-y-3">
             <div>
-              <label class="text-xs font-bold text-gray-500 mb-1 block">名称</label>
+              <label class="text-xs font-bold text-ink-muted mb-1 block">名称</label>
               <input aria-label="名称"
                 v-model="element.name"
                 @change="updateList"
-                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:border-blue-500 outline-none text-sm"
+                class="w-full px-3 py-2 border border-line rounded-lg focus:border-blue-500 outline-none text-sm"
                 placeholder="脚本名称"
               />
             </div>
             <div>
-              <label class="text-xs font-bold text-gray-500 mb-1 block">代码内容</label>
+              <label class="text-xs font-bold text-ink-muted mb-1 block">代码内容</label>
               <textarea
                 v-model="element.content"
                 @change="updateList"
                 rows="6"
                 :placeholder="placeholder"
-                class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:border-blue-500 outline-none text-sm font-mono bg-gray-50"
+                class="w-full px-3 py-2 border border-line rounded-lg focus:border-blue-500 outline-none text-sm font-mono bg-surface-muted"
               ></textarea>
             </div>
           </div>
@@ -298,7 +298,7 @@ const toggleProxy = (item: CustomScript) => {
 
       <button
         @click="addItem"
-        class="w-full py-2 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-2 font-bold text-sm"
+        class="w-full py-2 border-2 border-dashed border-line-strong rounded-xl text-ink-muted hover:border-blue-500 hover:text-blue-500 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center justify-center gap-2 font-bold text-sm"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

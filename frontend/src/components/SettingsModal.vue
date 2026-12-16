@@ -2006,23 +2006,23 @@ watch(activeTab, (val) => {
   <OverlayMotion
     :show="show"
     :z-index="50"
-    overlay-class="bg-black/30 backdrop-blur-sm p-3"
+    overlay-class="bg-black/30 p-3"
     panel-class="w-full max-w-3xl"
     @close="close"
   >
     <div
       v-if="isImporting"
-      class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center"
+      class="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center"
     >
-      <div class="bg-white rounded-xl p-6 shadow-2xl max-w-sm w-full mx-4 text-center space-y-4">
+      <div class="bg-surface rounded-xl p-6 shadow-2xl max-w-sm w-full mx-4 text-center space-y-4">
         <div
           class="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto"
         ></div>
         <div>
-          <h3 class="text-lg font-bold text-gray-900">
+          <h3 class="text-lg font-bold text-ink">
             {{ importOverlayMode === "upload" ? $t('settings.messages.importingConfig') : $t('settings.messages.fetchingIcons') }}
           </h3>
-          <p class="text-sm text-gray-500 mt-1">
+          <p class="text-sm text-ink-muted mt-1">
             <template v-if="importOverlayMode === 'upload'">
               {{ $t('settings.messages.savingToServer') }}
             </template>
@@ -2032,24 +2032,24 @@ watch(activeTab, (val) => {
           </p>
         </div>
         <div v-if="importOverlayMode === 'icons' && importTotal > 0" class="space-y-1">
-          <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+          <div class="w-full bg-line rounded-full h-2.5 overflow-hidden">
             <div
               class="bg-blue-600 h-2.5 rounded-full transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-out"
               :style="{ width: `${(importProgress / importTotal) * 100}%` }"
             ></div>
           </div>
-          <p class="text-xs text-gray-500">{{ $t('settings.messages.iconProgress') }} {{ importProgress }} / {{ importTotal }}</p>
+          <p class="text-xs text-ink-muted">{{ $t('settings.messages.iconProgress') }} {{ importProgress }} / {{ importTotal }}</p>
         </div>
       </div>
     </div>
 
     <div
       class="rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col md:flex-row h-[min(600px,90dvh)] md:h-[min(480px,90dvh)] relative"
-      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 text-slate-100 border border-white/10' : 'bg-white'"
+      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 text-slate-100 border border-white/10' : 'bg-surface'"
       :style="{ transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)` }"
       @wheel.stop
     >
-      <button aria-label="close"
+      <button aria-label="关闭"
         @click="close"
         class="absolute top-3 right-3 bg-red-100 hover:bg-red-200 text-red-500 hover:text-red-900 z-10 w-11 h-11 rounded-xl flex items-center justify-center shadow-sm transition-colors"
       >
@@ -2066,10 +2066,10 @@ watch(activeTab, (val) => {
       </button>
 
       <div
-        class="w-full md:w-1/4 bg-transparent border-b md:border-b-0 md:border-r border-gray-100 p-3 flex flex-col md:flex-col shrink-0 cursor-move glass-panel"
+        class="w-full md:w-1/4 bg-transparent border-b md:border-b-0 md:border-r border-line p-3 flex flex-col md:flex-col shrink-0 cursor-move glass-panel"
         @mousedown="onMouseDown"
       >
-        <h3 class="text-xl font-bold text-gray-900 mb-3 md:mb-4 px-2">{{ $t('settings.title') }}</h3>
+        <h3 class="text-xl font-bold text-ink mb-3 md:mb-4 px-2">{{ $t('settings.title') }}</h3>
         <nav
           ref="navRef"
           class="flex flex-row md:flex-col gap-1 md:gap-0 md:space-y-0.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 no-drag cursor-grab active:cursor-grabbing overscroll-contain"
@@ -2083,10 +2083,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'style'"
             :class="
               activeTab === 'style'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.style') }}
           </button>
@@ -2094,10 +2094,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'widgets'"
             :class="
               activeTab === 'widgets'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.widgets') }}
           </button>
@@ -2105,10 +2105,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'storage'"
             :class="
               activeTab === 'storage'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
             "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             存储中心
           </button>
@@ -2117,10 +2117,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'universal-window'"
             :class="
               activeTab === 'universal-window'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.universalWindow') }}
           </button>
@@ -2128,10 +2128,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'account'"
             :class="
               activeTab === 'account'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.account') }}
           </button>
@@ -2140,20 +2140,20 @@ watch(activeTab, (val) => {
             @click="activeTab = 'mcp'"
             :class="
               activeTab === 'mcp'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.mcp') }}
           </button>
           <button
             @click="activeTab = 'network'"
             :class="[
-              'px-3 py-2.5 text-sm transition-colors text-left flex items-center gap-1.5',
+              'px-3 py-2.5 min-h-11 text-sm transition-colors text-left flex items-center gap-1.5',
               activeTab === 'network'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50',
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted',
             ]"
             class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 rounded-lg"
           >
@@ -2163,10 +2163,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'lucky-stun'"
             :class="
               activeTab === 'lucky-stun'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.luckyStun') }}
           </button>
@@ -2174,10 +2174,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'about'"
             :class="
               activeTab === 'about'
-                ? 'selected-outline text-gray-900'
+                ? 'selected-outline text-ink'
                 : 'border border-transparent text-red-500 hover:bg-red-50 font-medium'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.about') }}
           </button>
@@ -2185,10 +2185,10 @@ watch(activeTab, (val) => {
             @click="activeTab = 'language'"
             :class="
               activeTab === 'language'
-                ? 'selected-outline text-gray-900'
-                : 'border border-transparent text-gray-600 hover:bg-gray-50'
+                ? 'selected-outline text-ink'
+                : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
           >
             {{ $t('settings.tabs.language') }}
           </button>
@@ -2201,20 +2201,20 @@ watch(activeTab, (val) => {
       <div class="flex-1 flex flex-col bg-transparent overflow-hidden glass-panel">
         <div class="flex-1 p-3 overflow-y-auto overscroll-contain" @wheel.stop>
           <div v-if="activeTab === 'style'" class="space-y-4">
-            <div class="border-t border-gray-200 pt-4">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.sections.basicInfo') }}</h4>
+            <div class="border-t border-line pt-4">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.sections.basicInfo') }}</h3>
               <div class="space-y-2">
                 <div>
-                  <label class="text-sm font-medium text-gray-700 mb-1 block">{{ $t('settings.sections.siteTitle') }}</label>
-                  <input aria-label="site title"
+                  <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.siteTitle') }}</label>
+                  <input aria-label="站点标题"
                     v-model="store.appConfig.customTitle"
                     type="text"
-                    class="w-full px-2 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                    class="w-full px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                   />
                 </div>
                 <div>
-                  <label class="text-sm font-medium text-gray-700 mb-1 block">{{ $t('settings.sections.backgroundImage') }}</label>
-                  <div class="border border-gray-200 rounded-xl p-2 bg-white/60">
+                  <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.backgroundImage') }}</label>
+                  <div class="border border-line rounded-xl p-2 bg-surface/60">
                     <IconUploader
                       v-model="store.appConfig.background"
                       @update:modelValue="store.markDirty()"
@@ -2248,19 +2248,19 @@ watch(activeTab, (val) => {
                   </div>
                 </div>
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between rounded-xl border border-gray-100 bg-white/70 px-3 py-2">
+                  <div class="flex items-center justify-between rounded-xl border border-line bg-surface/70 px-3 py-2">
                     <div class="flex flex-col">
-                      <span class="text-sm font-medium text-gray-700">{{ $t('settings.sections.dayMode') }}</span>
-                      <span class="text-xs text-gray-500"
+                      <span class="text-sm font-medium text-ink-secondary">{{ $t('settings.sections.dayMode') }}</span>
+                      <span class="text-xs text-ink-muted"
                         >{{ $t('settings.sections.dayModeDesc') }}
                         {{ daylightMaskPercent }}%</span
                       >
                     </div>
                     <div class="flex items-center gap-2">
                       <div
-                        class="flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 bg-white/80 text-gray-700"
+                        class="flex items-center gap-1 px-2 py-1 rounded-lg border border-line bg-surface/80 text-ink-secondary"
                       >
-                        <input aria-label="daylight mask percent"
+                        <input aria-label="日光模式遮罩百分比"
                           v-model.number="daylightMaskPercent"
                           type="number"
                           min="0"
@@ -2285,15 +2285,15 @@ watch(activeTab, (val) => {
                           "
                         />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
                         ></div>
                       </label>
                     </div>
                   </div>
-                  <div class="flex items-center justify-between rounded-xl border border-gray-100 bg-white/70 px-3 py-2">
+                  <div class="flex items-center justify-between rounded-xl border border-line bg-surface/70 px-3 py-2">
                     <div class="flex flex-col">
-                      <span class="text-sm font-medium text-gray-700">{{ $t('settings.sections.weatherEffect') }}</span>
-                      <span class="text-xs text-gray-500">{{ $t('settings.sections.weatherEffectDesc') }}</span>
+                      <span class="text-sm font-medium text-ink-secondary">{{ $t('settings.sections.weatherEffect') }}</span>
+                      <span class="text-xs text-ink-muted">{{ $t('settings.sections.weatherEffectDesc') }}</span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
                       <input aria-label="天气特效"
@@ -2310,15 +2310,15 @@ watch(activeTab, (val) => {
                         "
                       />
                       <div
-                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                        class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                       ></div>
                     </label>
                   </div>
                 </div>
                 <div>
-                  <label class="text-sm font-medium text-gray-700 mb-1 block">{{ $t('settings.sections.solidColor') }}</label>
+                  <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.solidColor') }}</label>
                   <div class="flex items-center gap-2">
-                    <input aria-label="solid background color proxy"
+                    <input aria-label="纯色背景颜色"
                       type="color"
                       v-model="solidBackgroundColorProxy"
                       class="w-10 h-10 rounded cursor-pointer border-0 p-0"
@@ -2328,7 +2328,7 @@ watch(activeTab, (val) => {
                       @change="store.markDirty()"
                       type="text"
                       placeholder="#f3f4f6"
-                      class="flex-1 px-2 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                      class="flex-1 px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                     />
                     <button
                       @click="
@@ -2354,18 +2354,18 @@ watch(activeTab, (val) => {
 
             <WallpaperLibrary v-model:show="showWallpaperLibrary" @select="handleWallpaperSelect" />
 
-            <div class="border-t border-gray-200 pt-4">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.sections.layout') }}</h4>
+            <div class="border-t border-line pt-4">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.sections.layout') }}</h3>
               <div class="mb-2">
-                <h5 class="text-sm font-medium text-gray-700 mb-2">{{ $t('settings.sections.topBarLayout') }}</h5>
+                <h4 class="text-sm font-medium text-ink-secondary mb-2">{{ $t('settings.sections.topBarLayout') }}</h4>
                 <div class="flex gap-2">
                   <button
                     @click="store.appConfig.titleAlign = 'left'"
                     class="flex-1 p-2 border-2 rounded-xl flex items-center justify-center gap-2 transition-colors"
                     :class="
                       store.appConfig.titleAlign === 'left'
-                        ? 'selected-outline text-gray-900'
-                        : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
+                        ? 'selected-outline text-ink'
+                        : 'border-line text-ink-muted bg-surface hover:bg-surface-muted'
 "
                   >
                     <span class="text-sm">{{ $t('settings.sections.standardLayout') }}</span>
@@ -2375,8 +2375,8 @@ watch(activeTab, (val) => {
                     class="flex-1 p-2 border-2 rounded-xl flex items-center justify-center gap-2 transition-colors"
                     :class="
                       store.appConfig.titleAlign === 'right'
-                        ? 'selected-outline text-gray-900'
-                        : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
+                        ? 'selected-outline text-ink'
+                        : 'border-line text-ink-muted bg-surface hover:bg-surface-muted'
 "
                   >
                     <span class="text-sm">{{ $t('settings.sections.invertedLayout') }}</span>
@@ -2388,8 +2388,8 @@ watch(activeTab, (val) => {
                     class="flex flex-1 p-2 border-2 rounded-xl items-center justify-center gap-2 transition-colors"
                     :class="
                       store.appConfig.hideHeaderOnMobile
-                        ? 'selected-outline text-gray-900'
-                        : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
+                        ? 'selected-outline text-ink'
+                        : 'border-line text-ink-muted bg-surface hover:bg-surface-muted'
 "
                   >
                     <span class="text-sm">{{ $t('settings.sections.hideHeaderOnMobile') }}</span>
@@ -2398,19 +2398,19 @@ watch(activeTab, (val) => {
               </div>
               <div class="grid grid-cols-2 gap-4 mb-2">
                 <div>
-                  <h4 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.sections.titleSizeLabel') }}</h4>
-                  <input aria-label="title size"
+                  <h3 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.sections.titleSizeLabel') }}</h3>
+                  <input aria-label="标题字号"
                     type="range"
                     v-model.number="store.appConfig.titleSize"
                     min="20"
                     max="80"
-                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                    class="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                   />
                 </div>
                 <div>
-                  <h4 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.sections.titleColorLabel') }}</h4>
+                  <h3 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.sections.titleColorLabel') }}</h3>
                   <div class="flex items-center gap-2">
-                    <input aria-label="title color"
+                    <input aria-label="标题颜色"
                       type="color"
                       v-model="store.appConfig.titleColor"
                       class="w-10 h-10 rounded cursor-pointer border-0 p-0"
@@ -2426,14 +2426,14 @@ watch(activeTab, (val) => {
                 </div>
               </div>
               <div class="mb-2">
-                <h5 class="text-sm font-medium text-gray-700 mb-2">{{ $t('settings.sections.webLayout') }}</h5>
+                <h4 class="text-sm font-medium text-ink-secondary mb-2">{{ $t('settings.sections.webLayout') }}</h4>
                 <div
-                  class="flex items-center justify-between border border-gray-200 rounded-xl p-3"
+                  class="flex items-center justify-between border border-line rounded-xl p-3"
                 >
-                  <span class="text-sm font-bold text-gray-900">{{ $t('settings.sections.displayMode') }}</span>
+                  <span class="text-sm font-bold text-ink">{{ $t('settings.sections.displayMode') }}</span>
                   <div class="flex items-center gap-2">
                     <div
-                      class="relative h-9 w-[180px] rounded-full bg-gray-100/90 p-1 flex items-center select-none shadow-inner focus-within:ring-2 focus-within:ring-green-300/60 focus-within:ring-offset-2 focus-within:ring-offset-white/60"
+                      class="relative h-9 w-[11.25rem] rounded-full bg-surface-raised/90 p-1 flex items-center select-none shadow-inner focus-within:ring-2 focus-within:ring-green-300/60 focus-within:ring-offset-2 focus-within:ring-offset-white/60"
                     >
                       <div
                         class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-green-500 shadow-sm shadow-green-500/25 transition-transform duration-200"
@@ -2445,10 +2445,10 @@ watch(activeTab, (val) => {
                       ></div>
                       <button
                         type="button"
-                        class="relative z-10 w-1/2 h-full text-xs font-bold rounded-full transition-colors focus-visible:outline-none"
+                        class="relative z-10 w-1/2 h-full text-xs font-bold rounded-lg transition-colors focus-visible:outline-none"
                         :class="
                           store.appConfig.webGroupPagination
-                            ? 'text-gray-600 hover:text-gray-800'
+                            ? 'text-ink-secondary hover:text-ink'
                             : 'text-white'
 "
                         @click="store.appConfig.webGroupPagination = false"
@@ -2457,11 +2457,11 @@ watch(activeTab, (val) => {
                       </button>
                       <button
                         type="button"
-                        class="relative z-10 w-1/2 h-full text-xs font-bold rounded-full transition-colors focus-visible:outline-none"
+                        class="relative z-10 w-1/2 h-full text-xs font-bold rounded-lg transition-colors focus-visible:outline-none"
                         :class="
                           store.appConfig.webGroupPagination
                             ? 'text-white'
-                            : 'text-gray-600 hover:text-gray-800'
+                            : 'text-ink-secondary hover:text-ink'
 "
                         @click="store.appConfig.webGroupPagination = true"
                       >
@@ -2474,10 +2474,10 @@ watch(activeTab, (val) => {
                       :disabled="!store.appConfig.webGroupPagination"
                       :class="
                         !store.appConfig.webGroupPagination
-                          ? 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed'
+                          ? 'bg-surface-muted text-ink-faint border-line cursor-not-allowed'
                           : store.appConfig.webGroupPaginationDisableFlip
                             ? 'bg-red-500 text-white border-red-500 hover:bg-red-600'
-                            : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                            : 'bg-surface text-ink-secondary border-line hover:bg-surface-muted'
 "
                       @click="
                         store.appConfig.webGroupPaginationDisableFlip =
@@ -2492,26 +2492,26 @@ watch(activeTab, (val) => {
 
               <div class="grid grid-cols-2 gap-4 mt-4">
                 <div>
-                  <h4 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.sections.widgetAreaSize') }}</h4>
+                  <h3 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.sections.widgetAreaSize') }}</h3>
                   <div class="flex items-center gap-2">
-                    <input aria-label="widget area cols"
+                    <input aria-label="组件区列数"
                       type="number"
                       v-model.number="store.appConfig.widgetAreaCols"
                       min="0.5"
                       step="0.5"
                       max="16"
-                      class="w-20 px-2 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm bg-white"
+                      class="w-20 px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm bg-surface"
                     />
-                    <span class="text-xs text-gray-500 select-none">×</span>
-                    <input aria-label="widget area rows"
+                    <span class="text-xs text-ink-muted select-none">×</span>
+                    <input aria-label="组件区行数"
                       type="number"
                       v-model.number="store.appConfig.widgetAreaRows"
                       min="0.5"
                       step="0.5"
                       max="16"
-                      class="w-20 px-2 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm bg-white"
+                      class="w-20 px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm bg-surface"
                     />
-                    <span class="ml-auto text-xs text-gray-500 w-14 text-right"
+                    <span class="ml-auto text-xs text-ink-muted w-14 text-right"
                       >{{ store.appConfig.widgetAreaCols ?? 4 }}×{{
                         store.appConfig.widgetAreaRows ?? 4
                       }}</span
@@ -2519,26 +2519,26 @@ watch(activeTab, (val) => {
                   </div>
                 </div>
                 <div>
-                  <h4 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.sections.groupVerticalGap') }}</h4>
+                  <h3 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.sections.groupVerticalGap') }}</h3>
                   <div class="flex items-center gap-2">
-                    <input aria-label="group gap"
+                    <input aria-label="分组间距"
                       type="range"
                       v-model.number="store.appConfig.groupGap"
                       min="0"
                       max="100"
                       step="5"
-                      class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                      class="flex-1 h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                     />
-                    <span class="text-xs text-gray-500 w-6">{{
+                    <span class="text-xs text-ink-muted w-6">{{
                       store.appConfig.groupGap ?? 30
                     }}</span>
                   </div>
                 </div>
                 <div>
-                  <h4 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.sections.mouseHoverEffect') }}</h4>
-                  <select aria-label="mouse hover effect"
+                  <h3 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.sections.mouseHoverEffect') }}</h3>
+                  <select aria-label="鼠标悬停效果"
                     v-model="store.appConfig.mouseHoverEffect"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm bg-white"
+                    class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm bg-surface"
                   >
                     <option value="scale">{{ $t('settings.sections.hoverScale') }}</option>
                     <option value="lift">{{ $t('settings.sections.hoverLift') }}</option>
@@ -2549,83 +2549,83 @@ watch(activeTab, (val) => {
               </div>
             </div>
 
-            <div class="border-t border-gray-200 pt-4">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.sections.footerSettings') }}</h4>
+            <div class="border-t border-line pt-4">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.sections.footerSettings') }}</h3>
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-medium text-gray-700">{{ $t('settings.sections.showVisitorStats') }}</label>
+                  <label class="text-sm font-medium text-ink-secondary">{{ $t('settings.sections.showVisitorStats') }}</label>
                   <label class="relative inline-flex items-center cursor-pointer">
-                    <input aria-label="show footer stats"
+                    <input aria-label="显示页脚统计"
                       type="checkbox"
                       v-model="store.appConfig.showFooterStats"
                       class="sr-only peer"
                     />
                     <div
-                      class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                      class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                     ></div>
                   </label>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <label class="text-sm font-medium text-gray-700 mb-1 block"
+                    <label class="text-sm font-medium text-ink-secondary mb-1 block"
                       >{{ $t('settings.sections.footerHeight') }}</label
                     >
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.sections.footerHeightDesc') }}</div>
-                    <input aria-label="footer height"
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.sections.footerHeightDesc') }}</div>
+                    <input aria-label="页脚高度"
                       type="number"
                       v-model="store.appConfig.footerHeight"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                      class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                       placeholder="0"
                     />
                   </div>
                   <div>
-                    <label class="text-sm font-medium text-gray-700 mb-1 block"
+                    <label class="text-sm font-medium text-ink-secondary mb-1 block"
                       >{{ $t('settings.sections.footerContentWidth') }}</label
                     >
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.sections.footerContentWidthDesc') }}</div>
-                    <input aria-label="footer content width"
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.sections.footerContentWidthDesc') }}</div>
+                    <input aria-label="页脚内容宽度"
                       type="number"
                       v-model="store.appConfig.footerWidth"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                      class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                       placeholder="1280"
                     />
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <label class="text-sm font-medium text-gray-700 mb-1 block"
+                    <label class="text-sm font-medium text-ink-secondary mb-1 block"
                       >{{ $t('settings.sections.footerMarginBottom') }}</label
                     >
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.sections.footerMarginBottomDesc') }}</div>
-                    <input aria-label="footer margin bottom"
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.sections.footerMarginBottomDesc') }}</div>
+                    <input aria-label="页脚底部间距"
                       type="number"
                       v-model="store.appConfig.footerMarginBottom"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                      class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                       placeholder="0"
                     />
                   </div>
                   <div>
-                    <label class="text-sm font-medium text-gray-700 mb-1 block"
+                    <label class="text-sm font-medium text-ink-secondary mb-1 block"
                       >{{ $t('settings.sections.footerFontSize') }}</label
                     >
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.sections.footerFontSizeDesc') }}</div>
-                    <input aria-label="footer font size"
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.sections.footerFontSizeDesc') }}</div>
+                    <input aria-label="页脚字号"
                       type="number"
                       v-model="store.appConfig.footerFontSize"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm"
+                      class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                       placeholder="12"
                     />
                   </div>
                 </div>
                 <div>
-                  <label class="text-sm font-medium text-gray-700 mb-1 block"
+                  <label class="text-sm font-medium text-ink-secondary mb-1 block"
                     >{{ $t('settings.sections.customFooterHtml') }}</label
                   >
                   <textarea
                     v-model="store.appConfig.footerHtml"
                     rows="3"
                     :placeholder="$t('settings.sections.customFooterHtmlPlaceholder')"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-gray-900 outline-none text-sm font-mono"
+                    class="w-full px-3 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm font-mono"
                   ></textarea>
                 </div>
               </div>
@@ -2634,19 +2634,19 @@ watch(activeTab, (val) => {
 
           <div v-if="activeTab === 'widgets'" class="space-y-4">
             <div class="flex items-center justify-between mb-4 mr-8">
-              <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+              <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                 {{ $t('settings.sections.desktopWidgets') }}
-              </h4>
-              <div class="flex items-center gap-3 text-xs mr-[10px]">
+              </h3>
+              <div class="flex items-center gap-3 text-xs mr-[0.625rem]">
                 <button
                   @click="restoreMissingWidgets"
-                  class="text-gray-600 hover:text-gray-900 underline mr-2"
+                  class="text-ink-secondary hover:text-ink underline mr-2"
                 >
                   恢复默认组件
                 </button>
                 <button
                   @click="addCustomCssWidget"
-                  class="text-gray-600 hover:text-gray-900 underline mr-2"
+                  class="text-ink-secondary hover:text-ink underline mr-2"
                 >
                   + 自定义组件
                 </button>
@@ -2678,18 +2678,18 @@ watch(activeTab, (val) => {
             <div v-if="!widgetDetail" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               <template v-for="w in singleOpenWidgets" :key="w.id">
                 <div
-                  class="border border-gray-100 rounded-xl bg-white/60 hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] relative flex flex-col items-stretch gap-2 p-3"
+                  class="border border-line rounded-xl bg-surface/60 hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] relative flex flex-col items-stretch gap-2 p-3"
                 >
                   <button
                     v-if="isUnknownWidget(w.type)"
                     @click="deleteWidget(w.id)"
-                    class="absolute top-1 right-1 w-5 h-5 flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full text-xs transition-colors z-20"
+                    class="absolute top-1 right-1 w-5 h-5 flex items-center justify-center bg-surface-raised hover:bg-line text-ink-secondary rounded-lg text-xs transition-colors z-20"
                     :title="$t('settings.sections.deleteWidget')"
                   >
                     ✕
                   </button>
                     <div v-pressable
-                      class="flex flex-col items-center gap-1.5 scale-100 cursor-pointer hover:bg-gray-50 rounded-lg transition-colors w-full py-1"
+                      class="flex flex-col items-center gap-1.5 scale-100 cursor-pointer hover:bg-surface-muted rounded-lg transition-colors w-full py-1"
                       @click="
                         w.type === 'player'
                           ? openPlayerDetail()
@@ -2709,7 +2709,7 @@ watch(activeTab, (val) => {
                     >
                       <template v-if="editingOpacityId === w.id">
                         <div class="w-full px-2" @click.stop>
-                          <label class="text-xs text-gray-500 block mb-1"
+                          <label class="text-xs text-ink-muted block mb-1"
                             >{{ $t('settings.sections.opacity') }}
                             {{
                               Math.round((w.opacity ?? (w.type === "search" ? 0.9 : 1)) * 100)
@@ -2727,10 +2727,10 @@ watch(activeTab, (val) => {
                                 store.markDirty();
                               }
                             "
-                            class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                            class="w-full h-1 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                           />
                           <div class="flex items-center justify-between mt-2 gap-2">
-                            <label class="text-xs text-gray-500">{{ $t('settings.sections.textColor') }}</label>
+                            <label class="text-xs text-ink-muted">{{ $t('settings.sections.textColor') }}</label>
                             <div class="flex items-center gap-2">
                               <input aria-label="文字颜色"
                                 type="color"
@@ -2762,7 +2762,7 @@ watch(activeTab, (val) => {
                           </div>
                           <button
                             @click.stop="editingOpacityId = null"
-                            class="mt-2 text-xs text-gray-600 hover:text-gray-900 w-full text-center border-t border-gray-100 pt-1"
+                            class="mt-2 text-xs text-ink-secondary hover:text-ink w-full text-center border-t border-line pt-1"
                           >
                             {{ $t('settings.sections.done') }}
                           </button>
@@ -2770,7 +2770,7 @@ watch(activeTab, (val) => {
                       </template>
                       <template v-else>
                         <div
-                          class="w-9 h-9 rounded-full bg-gray-50 flex items-center justify-center text-xs font-medium text-gray-700 shadow-sm"
+                          class="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center text-xs font-medium text-ink-secondary shadow-sm"
                         >
                           <img decoding="async" loading="lazy" alt=""
                             v-if="w.type === 'music'"
@@ -2782,7 +2782,7 @@ watch(activeTab, (val) => {
                           </template>
                         </div>
                         <span
-                          class="font-bold text-gray-700 text-xs leading-snug text-center truncate w-full px-1"
+                          class="font-bold text-ink-secondary text-xs leading-snug text-center truncate w-full px-1"
                         >
                           {{
                             w.type === "custom-css"
@@ -2794,25 +2794,25 @@ watch(activeTab, (val) => {
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 w-full mt-1">
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-xs text-gray-500 scale-90">公开</span>
+                        <span class="text-xs text-ink-muted scale-90">公开</span>
                         <label class="relative inline-flex items-center cursor-pointer" title="公开"
-                          ><input aria-label="is public" type="checkbox" v-model="w.isPublic" class="sr-only peer" @change="store.saveData()" />
+                          ><input aria-label="公开显示" type="checkbox" v-model="w.isPublic" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-xs text-gray-500 scale-90">启用</span>
+                        <span class="text-xs text-ink-muted scale-90">启用</span>
                         <label class="relative inline-flex items-center cursor-pointer" title="启用"
-                          ><input aria-label="enable" type="checkbox" v-model="w.enable" class="sr-only peer" @change="store.saveData()" />
+                          ><input aria-label="启用" type="checkbox" v-model="w.enable" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-xs text-gray-500 scale-90">手机</span>
+                        <span class="text-xs text-ink-muted scale-90">手机</span>
                         <label class="relative inline-flex items-center cursor-pointer" title="手机"
                           ><input aria-label="在手机端隐藏"
                             type="checkbox"
@@ -2825,7 +2825,7 @@ watch(activeTab, (val) => {
                               }
                             " />
                           <div
-                            class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                           ></div
                         ></label>
                       </div>
@@ -2837,13 +2837,13 @@ watch(activeTab, (val) => {
             <div v-else class="space-y-5">
               <div class="flex flex-wrap items-start gap-3">
                 <button
-                  class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-50"
+                  class="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted"
                   @click="widgetDetail = null"
                 >
                   ← 组件
                 </button>
                 <div class="min-w-0">
-                  <h4 class="text-lg font-bold text-gray-900">
+                  <h3 class="text-lg font-bold text-ink">
                     {{
                       widgetDetail === 'gallery'
                         ? '图库'
@@ -2859,8 +2859,8 @@ watch(activeTab, (val) => {
                                   ? '文件传输助手'
                                 : '搜索框'
                     }}
-                  </h4>
-                  <p class="mt-1 text-xs text-gray-500">
+                  </h3>
+                  <p class="mt-1 text-xs text-ink-muted">
                     {{
                       widgetDetail === 'gallery'
                         ? '数据源、标签、上传与播放方式都在这里，改动即时保存。'
@@ -2880,8 +2880,8 @@ watch(activeTab, (val) => {
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-gray-50 px-4 py-3">
-                <label class="flex items-center gap-2 text-xs font-medium text-gray-600">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-surface-muted px-4 py-3">
+                <label class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
                   透明度
                   <input aria-label="透明度 %"
                     type="range"
@@ -2892,9 +2892,9 @@ watch(activeTab, (val) => {
                     class="h-1 w-32 cursor-pointer accent-blue-500"
                     @input="setDetailOpacity"
                   />
-                  <span class="w-9 tabular-nums text-gray-800">{{ Math.round(detailOpacity * 100) }}%</span>
+                  <span class="w-9 tabular-nums text-ink">{{ Math.round(detailOpacity * 100) }}%</span>
                 </label>
-                <label class="flex items-center gap-2 text-xs font-medium text-gray-600">
+                <label class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
                   字体颜色
                   <input aria-label="字体颜色"
                     type="color"
@@ -2902,10 +2902,10 @@ watch(activeTab, (val) => {
                     class="h-6 w-6 cursor-pointer rounded border-0 p-0"
                     @input="setDetailTextColor"
                   />
-                  <span class="tabular-nums text-gray-500">{{ detailTextColor.toUpperCase() }}</span>
+                  <span class="tabular-nums text-ink-muted">{{ detailTextColor.toUpperCase() }}</span>
                 </label>
                 <button
-                  class="ml-auto text-xs text-gray-500 underline underline-offset-2 hover:text-gray-800"
+                  class="ml-auto text-xs text-ink-muted underline underline-offset-2 hover:text-ink"
                   @click="resetDetailAppearance"
                 >
                   重置外观
@@ -2922,8 +2922,8 @@ watch(activeTab, (val) => {
               </div>
               <div v-else-if="widgetDetail === 'player'" class="space-y-4">
                 <MusicMountsSettings />
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-gray-50 px-4 py-3">
-                  <label class="flex items-center gap-2 text-xs font-medium text-gray-600">
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-surface-muted px-4 py-3">
+                  <label class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
                     {{ $t('settings.sections.musicVolume') }}
                     <input aria-label="music volume %"
                       v-model.number="musicVolumePercent"
@@ -2933,22 +2933,22 @@ watch(activeTab, (val) => {
                       step="1"
                       class="h-1 w-32 cursor-pointer accent-blue-500"
                     />
-                    <span class="w-9 tabular-nums text-gray-800">{{ musicVolumePercent }}%</span>
+                    <span class="w-9 tabular-nums text-ink">{{ musicVolumePercent }}%</span>
                   </label>
-                  <label class="flex items-center gap-2 text-xs font-medium text-gray-600" :title="$t('settings.sections.autoPlayTitle')">
+                  <label class="flex items-center gap-2 text-xs font-medium text-ink-secondary" :title="$t('settings.sections.autoPlayTitle')">
                     {{ $t('settings.sections.autoPlay') }}
                     <span class="relative inline-flex items-center cursor-pointer">
-                      <input aria-label="auto play" type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
-                      <div class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
+                      <input aria-label="自动播放" type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
+                      <div class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
                     </span>
                   </label>
-                  <label v-if="musicUploadMounts.length" class="flex items-center gap-2 text-xs font-medium text-gray-600">
+                  <label v-if="musicUploadMounts.length" class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
                     上传到
-                    <select aria-label="上传到" v-model="musicUploadMountId" class="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-700">
+                    <select aria-label="上传到" v-model="musicUploadMountId" class="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-ink-secondary">
                       <option v-for="m in musicUploadMounts" :key="m.id" :value="m.id">{{ m.name }}{{ m.isDefault ? "（默认）" : "" }}</option>
                     </select>
                   </label>
-                  <label class="px-3 py-1.5 text-gray-700 text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline">
+                  <label class="px-3 py-1.5 text-ink-secondary text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1 whitespace-nowrap glass-chip selectable-outline">
                     <span>{{ $t('settings.sections.uploadMusic') }}</span>
                     <input aria-label="上传音乐文件" type="file" accept="audio/*" class="hidden" multiple @change="uploadMusic" />
                   </label>
@@ -2964,7 +2964,7 @@ watch(activeTab, (val) => {
                     <button
                       type="button"
                       @click="fetchMusicFiles"
-                      class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-lg cursor-pointer hover:bg-gray-200 transition-colors flex items-center gap-1 whitespace-nowrap"
+                      class="px-3 py-1.5 bg-surface-raised text-ink-secondary text-xs rounded-lg cursor-pointer hover:bg-line transition-colors flex items-center gap-1 whitespace-nowrap"
                       :disabled="isMusicListLoading"
                     >
                       {{ isMusicListLoading ? $t('settings.sections.refreshing') : $t('settings.sections.refreshList') }}
@@ -2986,25 +2986,25 @@ watch(activeTab, (val) => {
                       取消补全
                     </button>
                     <span v-if="musicManagerStatus" class="text-xs text-red-500">{{ musicManagerStatus }}</span>
-                    <span v-else class="text-xs text-gray-500">{{ $t('settings.sections.totalFiles', { count: musicFiles.length }) }}</span>
+                    <span v-else class="text-xs text-ink-muted">{{ $t('settings.sections.totalFiles', { count: musicFiles.length }) }}</span>
                   </div>
                   <div v-if="metaBatchStatus" class="space-y-1 pt-1">
-                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <div class="flex items-center gap-2 text-xs text-ink-muted">
                       <span class="flex-1 truncate">{{ metaBatchStatusText }}</span>
-                      <button v-if="!metaBatchRunning" type="button" class="text-gray-500 hover:text-gray-600" @click="metaBatchStatus = null">✕</button>
+                      <button v-if="!metaBatchRunning" type="button" class="text-ink-muted hover:text-ink-secondary" @click="metaBatchStatus = null">✕</button>
                     </div>
-                    <div class="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
+                    <div class="h-1.5 overflow-hidden rounded-full bg-line dark:bg-surface/10">
                       <div class="h-full bg-blue-500 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]" :style="{ width: `${metaBatchProgress}%` }" />
                     </div>
                   </div>
-                  <div class="border border-gray-100 rounded-xl bg-gray-50 p-3 max-h-56 overflow-auto">
-                    <div v-if="isMusicListLoading" class="text-xs text-gray-500">{{ $t('settings.extraSections.loadingVersions') }}</div>
-                    <div v-else-if="musicFiles.length === 0" class="text-xs text-gray-500">
+                  <div class="border border-line rounded-xl bg-surface-muted p-3 max-h-56 overflow-auto">
+                    <div v-if="isMusicListLoading" class="text-xs text-ink-muted">{{ $t('settings.extraSections.loadingVersions') }}</div>
+                    <div v-else-if="musicFiles.length === 0" class="text-xs text-ink-muted">
                       {{ $t('settings.sections.noMusicFiles') }}
                     </div>
                     <div v-else class="space-y-1">
                       <div v-for="f in musicFiles" :key="f" class="flex items-center gap-2 text-xs">
-                        <span class="flex-1 truncate text-gray-700" :title="f">{{ musicDisplayName(f) }}</span>
+                        <span class="flex-1 truncate text-ink-secondary" :title="f">{{ musicDisplayName(f) }}</span>
                         <button
                           type="button"
                           class="px-2 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors disabled:opacity-40"
@@ -3035,13 +3035,13 @@ watch(activeTab, (val) => {
                     v-if="metaPickerFile"
                     class="mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/40 dark:bg-blue-950/30"
                   >
-                    <div class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-ink-secondary dark:text-gray-200">
                       <span class="flex-1 truncate" :title="metaPickerFile">补全歌曲信息：{{ musicDisplayName(metaPickerFile) }}</span>
-                      <button type="button" class="rounded-md px-2 py-1 text-gray-500 hover:bg-black/5 dark:text-gray-400" @click="metaPickerFile = ''">✕</button>
+                      <button type="button" class="rounded-md px-2 py-1 text-ink-muted hover:bg-black/5 dark:text-ink-faint" @click="metaPickerFile = ''">✕</button>
                     </div>
-                    <div v-if="metaPickerLoading" class="mt-2 text-xs text-gray-500">正在搜索 MusicBrainz…</div>
+                    <div v-if="metaPickerLoading" class="mt-2 text-xs text-ink-muted">正在搜索 MusicBrainz…</div>
                     <div v-else-if="metaPickerError" class="mt-2 text-xs text-red-500">{{ metaPickerError }}</div>
-                    <div v-else-if="!metaCandidates.length" class="mt-2 text-xs text-gray-500">
+                    <div v-else-if="!metaCandidates.length" class="mt-2 text-xs text-ink-muted">
                       未找到候选，可尝试将文件重命名为「歌手 - 歌名」后重试
                     </div>
                     <div v-else class="mt-2 space-y-1">
@@ -3050,19 +3050,19 @@ watch(activeTab, (val) => {
                         :key="cand.mbid"
                         type="button"
                         class="flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors"
-                        :class="metaSelectedMbid === cand.mbid ? 'border-blue-400 bg-white dark:bg-white/10' : 'border-transparent hover:bg-white/70 dark:hover:bg-white/5'"
+                        :class="metaSelectedMbid === cand.mbid ? 'border-blue-400 bg-surface dark:bg-surface/10' : 'border-transparent hover:bg-surface/70 dark:hover:bg-surface/5'"
                         @click="metaSelectedMbid = cand.mbid"
                       >
                         <span class="min-w-0 flex-1">
-                          <span class="block truncate font-semibold text-gray-800 dark:text-gray-100"
-                            >{{ cand.title }} <span class="font-normal text-gray-500">· {{ cand.artist }}</span></span
+                          <span class="block truncate font-semibold text-ink dark:text-gray-100"
+                            >{{ cand.title }} <span class="font-normal text-ink-muted">· {{ cand.artist }}</span></span
                           >
-                          <span class="block truncate text-gray-500 dark:text-gray-400"
+                          <span class="block truncate text-ink-muted dark:text-ink-faint"
                             >{{ [cand.album, cand.date].filter(Boolean).join(' · ') || '未知专辑' }}
                             <span v-if="cand.durationSec">· {{ Math.floor(cand.durationSec / 60) }}:{{ String(cand.durationSec % 60).padStart(2, '0') }}</span></span
                           >
                         </span>
-                        <span class="shrink-0 tabular-nums text-gray-500">{{ cand.score }}%</span>
+                        <span class="shrink-0 tabular-nums text-ink-muted">{{ cand.score }}%</span>
                       </button>
                       <div class="flex items-center gap-2 pt-1">
                         <button
@@ -3075,7 +3075,7 @@ watch(activeTab, (val) => {
                         </button>
                         <button
                           type="button"
-                          class="rounded-md px-3 py-1.5 text-xs font-semibold text-gray-500 hover:bg-black/5 dark:text-gray-400"
+                          class="rounded-md px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-black/5 dark:text-ink-faint"
                           @click="metaPickerFile = ''"
                         >
                           取消
@@ -3138,7 +3138,7 @@ watch(activeTab, (val) => {
             </div>
 
             <section class="ds-group">
-              <h4>{{ $t('settings.sections.dockerService') }}</h4>
+              <h3>{{ $t('settings.sections.dockerService') }}</h3>
               <div class="ds-row">
                 <div class="ds-copy">
                   <strong>系统级总开关</strong>
@@ -3174,7 +3174,7 @@ watch(activeTab, (val) => {
             </section>
 
             <section class="ds-group">
-              <h4>{{ $t('settings.sections.hostStatusWidget') }}</h4>
+              <h3>{{ $t('settings.sections.hostStatusWidget') }}</h3>
               <div class="ds-row">
                 <div class="ds-copy">
                   <strong>宿主机状态组件</strong>
@@ -3204,7 +3204,7 @@ watch(activeTab, (val) => {
                 <div class="ds-inline">
                   <span>{{ $t('settings.sections.publicAccessLabel') }}</span>
                   <label class="ds-switch">
-                    <input aria-label="is public" v-model="systemStatusWidget.isPublic" type="checkbox" />
+                    <input aria-label="公开显示" v-model="systemStatusWidget.isPublic" type="checkbox" />
                     <span class="ds-switch-track" aria-hidden="true"></span>
                   </label>
                 </div>
@@ -3238,7 +3238,7 @@ watch(activeTab, (val) => {
             </section>
 
             <section class="ds-group">
-              <h4>{{ $t('settings.sections.containerManagement') }}</h4>
+              <h3>{{ $t('settings.sections.containerManagement') }}</h3>
 
               <template v-if="!isDockerComponentCreated">
                 <div class="ds-row">
@@ -3268,7 +3268,7 @@ watch(activeTab, (val) => {
                   <div class="ds-inline">
                     <span>{{ $t('settings.sections.publicAccessLabel') }}</span>
                     <label class="ds-switch">
-                      <input aria-label="is public" v-model="dockerWidget.isPublic" type="checkbox" />
+                      <input aria-label="公开显示" v-model="dockerWidget.isPublic" type="checkbox" />
                       <span class="ds-switch-track" aria-hidden="true"></span>
                     </label>
                   </div>
@@ -3318,7 +3318,7 @@ watch(activeTab, (val) => {
                   <label class="ds-field">
                     <span>{{ $t('settings.extraSections.keepVersions') }}</span>
                     <div class="ds-input-line">
-                      <input aria-label="keep versions unit count"
+                      <input aria-label="保留版本数量"
                         class="ds-input ds-input--number"
                         type="number"
                         min="1"
@@ -3367,7 +3367,7 @@ watch(activeTab, (val) => {
 
                   <label class="ds-field">
                     <span>{{ $t('settings.extraSections.intranetHost') }}</span>
-                    <input aria-label="intranet host"
+                    <input aria-label="内网主机"
                       class="ds-input"
                       type="text"
                       :value="dockerWidget?.data?.lanHost"
@@ -3387,7 +3387,7 @@ watch(activeTab, (val) => {
 
             <section class="ds-preview">
               <div class="ds-preview-head">
-                <h4>实时预览</h4>
+                <h3>实时预览</h3>
                 <span>随上方设置同步</span>
               </div>
               <div v-if="isDockerSystemEnabled" class="ds-preview-area">
@@ -3402,15 +3402,15 @@ watch(activeTab, (val) => {
 
           <div v-if="activeTab === 'universal-window'" class="flatnas-handshake-signal space-y-4">
             <!-- Universal Window Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4">
+            <div class="flex items-center justify-between mb-4 border-b border-line pb-4">
               <div class="flex items-center gap-2">
-                <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+                <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                   {{ $t('settings.extraSections.universalWindow') }}
-                </h4>
-                <span class="text-xs text-gray-500 px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
+                </h3>
+                <span class="text-xs text-ink-muted px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
                 <button
                   @click="addIframeWidget"
-                  class="px-3 py-1.5 text-xs font-medium text-gray-900 rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
+                  class="px-3 py-1.5 text-xs font-medium text-ink rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
                 >
                   <span class="text-base leading-none">+</span> {{ $t('settings.extraSections.addWindow') }}
                 </button>
@@ -3420,18 +3420,18 @@ watch(activeTab, (val) => {
             <template v-for="w in store.widgets" :key="'iframe-' + w.id">
               <div
                 v-if="w.type === 'iframe'"
-                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-gray-100 rounded-xl hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] glass-card"
+                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] glass-card"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <div
-                      class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-sm font-medium text-gray-700 shadow-sm"
+                      class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
                     >
                       {{ $t('settings.widgetAbbr.iframe') }}
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-gray-700">{{ $t('settings.extraSections.universalWindow') }}</span>
-                      <span class="text-xs text-gray-500 font-mono">ID: {{ w.id }}</span>
+                      <span class="font-bold text-ink-secondary">{{ $t('settings.extraSections.universalWindow') }}</span>
+                      <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
@@ -3443,20 +3443,20 @@ watch(activeTab, (val) => {
                       {{ $t('settings.extraSections.modalDelete') }}
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.publicAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.publicAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="is public"
+                        ><input aria-label="公开显示"
                           type="checkbox"
                           v-model="w.isPublic"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.mobileAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.mobileAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
                         ><input aria-label="在手机端隐藏"
                           type="checkbox"
@@ -3469,35 +3469,35 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.enabled') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.enabled') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="enable"
+                        ><input aria-label="启用"
                           type="checkbox"
                           v-model="w.enable"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-white/60 p-3 rounded-lg border border-gray-100 space-y-3">
+                <div class="w-full bg-surface/60 p-3 rounded-lg border border-line space-y-3">
                   <div>
                     <div class="flex justify-between items-center mb-1">
-                      <label class="block text-xs font-bold text-gray-600"
+                      <label class="block text-xs font-bold text-ink-secondary"
                         >{{ $t('settings.extraSections.publicNetworkUrl') }}</label
                       >
                       <ProxyToggle v-model="w.data.useProxy" @update:model-value="store.markDirty()" />
                     </div>
                     <div class="flex gap-2">
-                      <input aria-label="placeholder example url"
+                      <input aria-label="示例地址"
                         :value="tempInputs[`${w.id}-url`] ?? w.data.url"
                         @input="
                           (e: Event) =>
@@ -3505,7 +3505,7 @@ watch(activeTab, (val) => {
                         "
                         type="url"
                         :placeholder="$t('settings.extraSections.placeholderExampleUrl')"
-                        class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                        class="flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                         @keydown.enter="confirmTempInput(w, 'url', `${w.id}-url`)"
                       />
                       <button
@@ -3518,15 +3518,15 @@ watch(activeTab, (val) => {
                   </div>
                   <div>
                     <label
-                      class="block text-xs font-bold text-gray-600 mb-1 flex items-center gap-1"
+                      class="block text-xs font-bold text-ink-secondary mb-1 flex items-center gap-1"
                     >
                       <span>{{ $t('settings.extraSections.lanUrlLabel') }}</span>
-                      <span class="text-xs font-normal text-gray-500 px-1.5 rounded glass-chip selected-outline"
+                      <span class="text-xs font-normal text-ink-muted px-1.5 rounded glass-chip selected-outline"
                         >{{ $t('settings.extraSections.lanPriority') }}</span
                       >
                     </label>
                     <div class="flex gap-2">
-                      <input aria-label="placeholder lan url"
+                      <input aria-label="内网地址"
                         :value="tempInputs[`${w.id}-lanUrl`] ?? w.data.lanUrl"
                         @input="
                           (e: Event) =>
@@ -3534,7 +3534,7 @@ watch(activeTab, (val) => {
                         "
                         type="url"
                         :placeholder="$t('settings.extraSections.placeholderLanUrl')"
-                        class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                        class="flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                         @keydown.enter="confirmTempInput(w, 'lanUrl', `${w.id}-lanUrl`)"
                       />
                       <button
@@ -3545,7 +3545,7 @@ watch(activeTab, (val) => {
                       </button>
                     </div>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     点击<a
                       href="/navo-helper.zip"
                       download="navo-helper.zip"
@@ -3554,7 +3554,7 @@ watch(activeTab, (val) => {
                       >{{ $t('settings.extraSections.downloadBrowserPlugin') }}</a
                     >{{ $t('settings.extraSections.removeRestriction') }}
                   </p>
-                  <p class="text-xs text-gray-500 mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     {{ $t('settings.extraSections.networkSwitchHint') }}
                   </p>
                 </div>
@@ -3562,15 +3562,15 @@ watch(activeTab, (val) => {
             </template>
 
             <!-- Amap Weather Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4 mt-8">
+            <div class="flex items-center justify-between mb-4 border-b border-line pb-4 mt-8">
               <div class="flex items-center gap-2">
-                <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+                <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                   {{ $t('settings.extraSections.amapWeatherFull') }}
-                </h4>
-                <span class="text-xs text-gray-500 px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
+                </h3>
+                <span class="text-xs text-ink-muted px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
                 <button
                   @click="addAmapWeatherWidget"
-                  class="px-3 py-1.5 text-xs font-medium text-gray-900 rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
+                  class="px-3 py-1.5 text-xs font-medium text-ink rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
                 >
                   <span class="text-base leading-none">+</span> {{ $t('settings.extraSections.addWeatherWidget') }}
                 </button>
@@ -3580,43 +3580,43 @@ watch(activeTab, (val) => {
             <template v-for="w in store.widgets" :key="'amap-' + w.id">
               <div
                 v-if="w.type === 'amap-weather'"
-                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <div
-                      class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-sm font-medium text-gray-700 shadow-sm"
+                      class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
                     >
                       {{ $t('settings.widgetAbbr.amap-weather') }}
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-gray-700">{{ $t('settings.extraSections.amapWeatherFull') }}</span>
-                      <span class="text-xs text-gray-500 font-mono">ID: {{ w.id }}</span>
+                      <span class="font-bold text-ink-secondary">{{ $t('settings.extraSections.amapWeatherFull') }}</span>
+                      <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
                     <button
                       @click="removeWidget(w.id)"
-                      class="text-gray-500 hover:text-gray-900 text-xs underline px-2"
+                      class="text-ink-muted hover:text-ink text-xs underline px-2"
                       :title="$t('settings.extraSections.deleteComponent')"
                     >
                       删除
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.publicAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.publicAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="is public"
+                        ><input aria-label="公开显示"
                           type="checkbox"
                           v-model="w.isPublic"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.mobileAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.mobileAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
                         ><input aria-label="在手机端隐藏"
                           type="checkbox"
@@ -3629,20 +3629,20 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.enabled') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.enabled') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="enable"
+                        ><input aria-label="启用"
                           type="checkbox"
                           v-model="w.enable"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3652,15 +3652,15 @@ watch(activeTab, (val) => {
             </template>
 
             <!-- Countdown Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4 mt-8">
+            <div class="flex items-center justify-between mb-4 border-b border-line pb-4 mt-8">
               <div class="flex items-center gap-2">
-                <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+                <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                   {{ $t('settings.extraSections.countdownSection') }}
-                </h4>
-                <span class="text-xs text-gray-500 px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
+                </h3>
+                <span class="text-xs text-ink-muted px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
                 <button
                   @click="addCountdownWidget"
-                  class="px-3 py-1.5 text-xs font-medium text-gray-900 rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
+                  class="px-3 py-1.5 text-xs font-medium text-ink rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
                 >
                   <span class="text-base leading-none">+</span> {{ $t('settings.extraSections.addCountdown') }}
                 </button>
@@ -3670,42 +3670,42 @@ watch(activeTab, (val) => {
             <template v-for="w in store.widgets" :key="'cd-' + w.id">
               <div
                 v-if="w.type === 'countdown'"
-                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <div
-                      class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-sm font-medium text-gray-700 shadow-sm">
+                      class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm">
                       {{ $t('settings.widgetAbbr.countdown') }}
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-gray-700">{{ $t('settings.extraSections.countdownSection') }}</span>
-                      <span class="text-xs text-gray-500 font-mono">ID: {{ w.id }}</span>
+                      <span class="font-bold text-ink-secondary">{{ $t('settings.extraSections.countdownSection') }}</span>
+                      <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
                     <button
                       @click="removeWidget(w.id)"
-                      class="text-gray-500 hover:text-gray-900 text-xs underline px-2"
+                      class="text-ink-muted hover:text-ink text-xs underline px-2"
                       :title="$t('settings.extraSections.deleteComponent')"
                     >
                       删除
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.publicAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.publicAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="is public"
+                        ><input aria-label="公开显示"
                           type="checkbox"
                           v-model="w.isPublic"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.mobileAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.mobileAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
                         ><input aria-label="在手机端隐藏"
                           type="checkbox"
@@ -3718,41 +3718,41 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.enabled') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.enabled') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="enable"
+                        ><input aria-label="启用"
                           type="checkbox"
                           v-model="w.enable"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-white/60 p-3 rounded-lg border border-gray-100 space-y-3">
+                <div class="w-full bg-surface/60 p-3 rounded-lg border border-line space-y-3">
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">标题</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">标题</label>
                     <input aria-label="标题"
                       v-model="w.data.title"
                       type="text"
                       :placeholder="$t('settings.extraSections.placeholderCountdownTitle')"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">目标时间</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">目标时间</label>
                     <input aria-label="目标时间"
                       v-model="w.data.targetDate"
                       type="datetime-local"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                     />
                   </div>
                 </div>
@@ -3760,15 +3760,15 @@ watch(activeTab, (val) => {
             </template>
 
             <!-- CountUp Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4 mt-8">
+            <div class="flex items-center justify-between mb-4 border-b border-line pb-4 mt-8">
               <div class="flex items-center gap-2">
-                <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+                <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                   {{ $t('settings.extraSections.countupSection') }}
-                </h4>
-                <span class="text-xs text-gray-500 px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
+                </h3>
+                <span class="text-xs text-ink-muted px-2 py-1 rounded-full glass-chip selected-outline">{{ $t('settings.extraSections.multiOpen') }}</span>
                 <button
                   @click="addCountUpWidget"
-                  class="px-3 py-1.5 text-xs font-medium text-gray-900 rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
+                  class="px-3 py-1.5 text-xs font-medium text-ink rounded-lg transition-colors flex items-center gap-1 ml-2 glass-chip selectable-outline"
                 >
                   <span class="text-base leading-none">+</span> {{ $t('settings.extraSections.addCountup') }}
                 </button>
@@ -3778,43 +3778,43 @@ watch(activeTab, (val) => {
             <template v-for="w in store.widgets" :key="'cup-' + w.id">
               <div
                 v-if="w.type === 'countup'"
-                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-gray-100 rounded-xl bg-gray-50 hover:bg-white hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <div
-                      class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-sm font-medium text-gray-700 shadow-sm"
+                      class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
                     >
                       正
                     </div>
                     <div class="flex flex-col">
-                      <span class="font-bold text-gray-700">{{ $t('settings.extraSections.countupSection') }}</span>
-                      <span class="text-xs text-gray-500 font-mono">ID: {{ w.id }}</span>
+                      <span class="font-bold text-ink-secondary">{{ $t('settings.extraSections.countupSection') }}</span>
+                      <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
                     <button
                       @click="removeWidget(w.id)"
-                      class="text-gray-500 hover:text-gray-900 text-xs underline px-2"
+                      class="text-ink-muted hover:text-ink text-xs underline px-2"
                       :title="$t('settings.extraSections.deleteComponent')"
                     >
                       删除
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.publicAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.publicAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="is public"
+                        ><input aria-label="公开显示"
                           type="checkbox"
                           v-model="w.isPublic"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.mobileAccess') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.mobileAccess') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
                         ><input aria-label="在手机端隐藏"
                           type="checkbox"
@@ -3827,42 +3827,42 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-xs text-gray-500 font-medium">{{ $t('settings.sections.enabled') }}</span
+                      <span class="text-xs text-ink-muted font-medium">{{ $t('settings.sections.enabled') }}</span
                       ><label class="relative inline-flex items-center cursor-pointer"
-                        ><input aria-label="enable"
+                        ><input aria-label="启用"
                           type="checkbox"
                           v-model="w.enable"
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-white/60 p-3 rounded-lg border border-gray-100 space-y-3">
+                <div class="w-full bg-surface/60 p-3 rounded-lg border border-line space-y-3">
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">标题</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">标题</label>
                     <input aria-label="标题"
                       v-model="w.data.title"
                       type="text"
                       :placeholder="$t('settings.extraSections.placeholderCountupTitle')"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">开始时间</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">开始时间</label>
                     <input aria-label="开始时间"
                       v-model="w.data.startTime"
                       type="datetime-local"
                       step="1"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                     />
                   </div>
                 </div>
@@ -3876,36 +3876,36 @@ watch(activeTab, (val) => {
 
           <div v-if="activeTab === 'network'" class="p-4 space-y-4">
             <div class="flex items-center gap-3 mb-4">
-              <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+              <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                 {{ $t('settings.extraSections.networkDetectionSettings') }}
-              </h4>
+              </h3>
             </div>
 
-            <div class="border-t border-gray-200 pt-4 space-y-3">
+            <div class="border-t border-line pt-4 space-y-3">
               <div class="flex items-start gap-2">
                 <span
-                  class="text-xs text-gray-500 font-medium border border-gray-200 rounded px-1.5 py-0.5 mt-0.5"
+                  class="text-xs text-ink-muted font-medium border border-line rounded px-1.5 py-0.5 mt-0.5"
                   >注</span
                 >
-                <p class="text-xs text-gray-600 leading-relaxed">
+                <p class="text-xs text-ink-secondary leading-relaxed">
                   {{ $t('settings.extraSections.domainWhitelistHint') }}
                 </p>
               </div>
 
               <div class="space-y-2">
-                <label class="block text-sm font-medium text-gray-700">{{ $t('settings.extraSections.domainWhitelist') }}</label>
+                <label class="block text-sm font-medium text-ink-secondary">{{ $t('settings.extraSections.domainWhitelist') }}</label>
                 <textarea
                   v-model="store.appConfig.internalDomains"
                   @change="store.markDirty()"
                   rows="5"
-                  class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:border-gray-900 outline-none font-mono"
+                  class="w-full px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none font-mono"
                   :placeholder="$t('settings.extraSections.placeholderDomainWhitelist')"
                 ></textarea>
               </div>
             </div>
 
-            <div class="border-t border-gray-200 pt-4">
-              <h5 class="text-sm font-medium text-gray-700 mb-3">{{ $t('settings.extraSections.whitelistLatencyMode') }}</h5>
+            <div class="border-t border-line pt-4">
+              <h4 class="text-sm font-medium text-ink-secondary mb-3">{{ $t('settings.extraSections.whitelistLatencyMode') }}</h4>
               <div class="flex items-center gap-3 mb-3">
                 <button
                   type="button"
@@ -3914,12 +3914,12 @@ watch(activeTab, (val) => {
                   :class="
                     whitelistLatencyEnabled
                       ? 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100'
-                      : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                      : 'bg-surface text-ink-secondary border-line hover:bg-surface-muted'
 "
                 >
                   {{ whitelistLatencyEnabled ? $t('settings.extraSections.whitelistLatencyEnabled') : $t('settings.extraSections.enableWhitelistLatency') }}
                 </button>
-                <span class="text-xs text-gray-500">
+                <span class="text-xs text-ink-muted">
                   {{ whitelistLatencyEnabled ? $t('settings.extraSections.whitelistLatencyDesc') : $t('settings.extraSections.whitelistLatencyDisabledDesc') }}
                 </span>
               </div>
@@ -3931,14 +3931,14 @@ watch(activeTab, (val) => {
                   @blur="onLatencyThresholdBlur"
                   @keydown.enter.prevent="applyLatencyThreshold"
                   placeholder="20–30000"
-                  class="w-32 px-3 py-2 border rounded-lg text-xs outline-none font-mono focus:border-gray-900"
+                  class="w-32 px-3 py-2 border rounded-lg text-xs outline-none font-mono focus:border-ink"
                   :class="
                     latencyThresholdTouched && !latencyThresholdValidation.ok
                       ? 'border-red-300'
-                      : 'border-gray-200'
+                      : 'border-line'
 "
                 />
-                <span class="text-xs text-gray-500">ms</span>
+                <span class="text-xs text-ink-muted">ms</span>
                 <button
                   type="button"
                   @click="applyLatencyThreshold"
@@ -3947,7 +3947,7 @@ watch(activeTab, (val) => {
                   :class="
                     latencyThresholdValidation.ok
                       ? 'bg-blue-600 text-white hover:bg-blue-500'
-                      : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                      : 'bg-line text-ink-muted cursor-not-allowed'
 "
                 >
                   {{ $t('settings.extraSections.confirmApplyDefaults') }}
@@ -3955,11 +3955,11 @@ watch(activeTab, (val) => {
                 <button
                   type="button"
                   @click="resetLatencyThreshold"
-                  class="px-3 py-2 bg-white text-gray-600 border border-gray-200 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
+                  class="px-3 py-2 bg-surface text-ink-secondary border border-line rounded-lg text-xs font-bold hover:bg-surface-muted transition-colors whitespace-nowrap"
                 >
                   {{ $t('settings.extraSections.resetToDefault') }}
                 </button>
-                <div class="text-xs text-gray-500">
+                <div class="text-xs text-ink-muted">
                   {{ $t('settings.extraSections.defaultLatency', { ms: DEFAULT_LATENCY_THRESHOLD_MS }) }}
                 </div>
               </div>
@@ -3972,7 +3972,7 @@ watch(activeTab, (val) => {
               <p v-else-if="latencyThresholdAppliedToast" class="mt-2 text-xs text-green-600">
                 {{ latencyThresholdAppliedToast }}
               </p>
-              <p v-else class="mt-2 text-xs text-gray-500">
+              <p v-else class="mt-2 text-xs text-ink-muted">
                 {{ $t('settings.extraSections.latencyThresholdDesc', { ms: DEFAULT_LATENCY_THRESHOLD_MS }) }}
               </p>
             </div>
@@ -3980,17 +3980,17 @@ watch(activeTab, (val) => {
 
           <div v-if="activeTab === 'lucky-stun'" class="p-4 space-y-4">
             <div class="flex items-center gap-2 mb-4">
-              <h4 class="text-base font-bold text-gray-900 border-b border-gray-200 pb-1">
+              <h3 class="text-base font-bold text-ink border-b border-line pb-1">
                 {{ $t('settings.tabs.luckyStun') }}
-              </h4>
+              </h3>
             </div>
 
 
 
             <!-- Music Widget Settings -->
-            <div id="music-settings" class="border-t border-gray-200 pt-4 mb-6">
+            <div id="music-settings" class="border-t border-line pt-4 mb-6">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-base font-bold text-gray-900">{{ $t('settings.extraSections.musicSettings') }}</h4>
+                <h3 class="text-base font-bold text-ink">{{ $t('settings.extraSections.musicSettings') }}</h3>
                 <label class="relative inline-flex items-center cursor-pointer">
                   <input aria-label="启用音乐组件"
                     type="checkbox"
@@ -4006,41 +4006,41 @@ watch(activeTab, (val) => {
                     class="sr-only peer"
                   />
                   <div
-                    class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                    class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                   ></div>
                 </label>
               </div>
 
  <div v-if="musicWidget && musicWidget.data" class="space-y-3" v-fade-in>
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.extraSections.apiAddress') }}</label>
-                  <input aria-label="api address"
+                  <label class="block text-xs font-bold text-ink-secondary mb-1">{{ $t('settings.extraSections.apiAddress') }}</label>
+                  <input aria-label="API 地址"
                     v-model="musicWidget.data.apiUrl"
                     @change="store.markDirty()"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                    class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                     :placeholder="$t('settings.extraSections.placeholderMusicApiUrl')"
                   />
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.sections.username') }}</label>
-                    <input aria-label="username"
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">{{ $t('settings.sections.username') }}</label>
+                    <input aria-label="用户名"
                       v-model="musicWidget.data.username"
                       @change="store.markDirty()"
                       type="text"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                       :placeholder="$t('settings.extraSections.placeholderUsername')"
                       autocomplete="off"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.sections.password') }}</label>
-                    <input aria-label="password"
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">{{ $t('settings.sections.password') }}</label>
+                    <input aria-label="密码"
                       v-model="musicWidget.data.password"
                       @change="store.markDirty()"
                       type="password"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                       :placeholder="$t('settings.extraSections.placeholderPassword')"
                       autocomplete="new-password"
                     />
@@ -4059,29 +4059,29 @@ watch(activeTab, (val) => {
                   <span
                     v-if="testMusicAuthResult"
                     class="text-xs"
-                    :class="testMusicAuthResult.success ? 'text-gray-600' : 'text-gray-500'"
+                    :class="testMusicAuthResult.success ? 'text-ink-secondary' : 'text-ink-muted'"
                   >
                     {{ testMusicAuthResult.message }}
                   </span>
-                  <span class="text-[15px] text-gray-500"
+                  <span class="text-[0.9375rem] text-ink-muted"
                     >{{ $t('settings.extraSections.musicSettingsTip') }}</span
                   >
                 </div>
 
                 <div
                   v-if="musicWidget.data.token"
-                  class="bg-white border border-gray-200 rounded-lg p-3"
+                  class="bg-surface border border-line rounded-lg p-3"
                 >
                   <div class="flex items-center gap-3">
                     <img decoding="async" loading="lazy"
                       v-if="musicWidget.data.userProfile?.avatar"
                       :src="getMusicAvatarUrl(musicWidget.data.userProfile.avatar)"
-                      class="w-10 h-10 rounded-full object-cover border border-gray-200 bg-white"
+                      class="w-10 h-10 rounded-full object-cover border border-line bg-surface"
                       alt="Avatar"
                     />
                     <div
                       v-else
-                      class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm"
+                      class="w-10 h-10 rounded-full bg-surface-raised flex items-center justify-center text-ink-secondary font-bold text-sm"
                     >
                       {{
                         (
@@ -4096,20 +4096,20 @@ watch(activeTab, (val) => {
 
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold text-gray-900 truncate">
+                        <span class="text-sm font-bold text-ink truncate">
                           {{
                             musicWidget.data.userProfile?.displayName || musicWidget.data.username
                           }}
                         </span>
                         <button
                           @click="openRenameModal"
-                          class="text-xs text-gray-500 hover:text-gray-900 shrink-0"
+                          class="text-xs text-ink-muted hover:text-ink shrink-0"
                           :disabled="isUpdatingProfile"
                         >
                           {{ $t('settings.extraSections.editProfile') }}
                         </button>
                       </div>
-                      <div class="text-xs text-gray-500 truncate">
+                      <div class="text-xs text-ink-muted truncate">
                         {{
                           musicWidget.data.userProfile?.id
                             ? `ID: ${musicWidget.data.userProfile.id}`
@@ -4129,7 +4129,7 @@ watch(activeTab, (val) => {
                           }
                         }
                       "
-                      class="px-3 py-1.5 bg-gray-100 border border-gray-200 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-200 transition-colors"
+                      class="px-3 py-1.5 bg-surface-raised border border-line text-ink-secondary rounded-lg text-xs font-bold hover:bg-line transition-colors"
                     >
                       {{ $t('settings.extraSections.logoutMusic') }}
                     </button>
@@ -4137,26 +4137,26 @@ watch(activeTab, (val) => {
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-2">{{ $t('settings.extraSections.componentSize') }}</label>
+                  <label class="block text-xs font-bold text-ink-secondary mb-2">{{ $t('settings.extraSections.componentSize') }}</label>
                   <div class="flex items-center gap-4">
                     <div class="flex gap-3">
                       <label class="flex items-center gap-2 cursor-pointer">
-                        <input aria-label="mini"
+                        <input aria-label="迷你"
                           type="radio"
                           name="music-size"
                           :checked="selectedMusicSize.cols === 1 && selectedMusicSize.rows === 1"
                           @change="selectedMusicSize = { cols: 1, rows: 1 }"
-                          class="text-gray-900 accent-blue-400"
+                          class="text-ink accent-blue-400"
                         />
                         <span class="text-sm">{{ $t('settings.extraSections.mini') }}</span>
                       </label>
                       <label class="flex items-center gap-2 cursor-pointer">
-                        <input aria-label="standard"
+                        <input aria-label="标准"
                           type="radio"
                           name="music-size"
                           :checked="selectedMusicSize.cols === 2 && selectedMusicSize.rows === 3"
                           @change="selectedMusicSize = { cols: 2, rows: 3 }"
-                          class="text-gray-900 accent-blue-400"
+                          class="text-ink accent-blue-400"
                         />
                         <span class="text-sm">{{ $t('settings.extraSections.standard') }}</span>
                       </label>
@@ -4177,8 +4177,8 @@ watch(activeTab, (val) => {
             </div>
 
             <!-- Custom CSS Section -->
-            <div class="border-t border-gray-200 pt-4 mb-6">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.extraSections.customCss') }}</h4>
+            <div class="border-t border-line pt-4 mb-6">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.extraSections.customCss') }}</h3>
               <div>
                 <ScriptManager
                   v-if="store.appConfig.customCssList"
@@ -4190,25 +4190,25 @@ watch(activeTab, (val) => {
 }"
                   @change="store.updateCustomScripts()"
                 />
-                <div class="text-xs text-gray-500 mt-2">
+                <div class="text-xs text-ink-muted mt-2">
                   {{ $t('settings.extraSections.customCssTip') }}
                 </div>
-                <div class="mt-3 rounded-xl border border-gray-100 bg-white/70">
-                  <div class="px-3 py-2 text-xs font-bold text-gray-700">{{ $t('settings.extraSections.styleVariableTable') }}</div>
+                <div class="mt-3 rounded-xl border border-line bg-surface/70">
+                  <div class="px-3 py-2 text-xs font-bold text-ink-secondary">{{ $t('settings.extraSections.styleVariableTable') }}</div>
                   <div
                     class="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] gap-y-2 gap-x-3 px-3 pb-3 text-xs"
                   >
-                    <div class="text-xs font-semibold text-gray-500">{{ $t('settings.extraSections.styleVarName') }}</div>
-                    <div class="text-xs font-semibold text-gray-500">{{ $t('settings.extraSections.styleVarDesc') }}</div>
-                    <div class="text-xs font-semibold text-gray-500">{{ $t('settings.extraSections.styleVarValue') }}</div>
+                    <div class="text-xs font-semibold text-ink-muted">{{ $t('settings.extraSections.styleVarName') }}</div>
+                    <div class="text-xs font-semibold text-ink-muted">{{ $t('settings.extraSections.styleVarDesc') }}</div>
+                    <div class="text-xs font-semibold text-ink-muted">{{ $t('settings.extraSections.styleVarValue') }}</div>
                     <template v-for="row in styleVariableRows" :key="row.name">
-                      <div class="font-mono text-xs text-gray-700">{{ row.name }}</div>
-                      <div class="text-gray-500">{{ row.desc }}</div>
-                      <div class="font-mono text-xs text-gray-600">{{ row.value }}</div>
+                      <div class="font-mono text-xs text-ink-secondary">{{ row.name }}</div>
+                      <div class="text-ink-muted">{{ row.desc }}</div>
+                      <div class="font-mono text-xs text-ink-secondary">{{ row.value }}</div>
                     </template>
                   </div>
                   <div
-                    class="flex items-center justify-between px-3 py-2 border-t border-gray-100 text-xs text-gray-500"
+                    class="flex items-center justify-between px-3 py-2 border-t border-line text-xs text-ink-muted"
                   >
                     <span>{{ $t('settings.extraSections.styleVarContrast') }}{{ styleVariableStatus.contrast }}</span>
                     <span>{{ $t('settings.extraSections.styleVarVisual') }}{{ styleVariableStatus.visual }}</span>
@@ -4218,15 +4218,15 @@ watch(activeTab, (val) => {
             </div>
 
             <!-- Custom JS Section -->
-            <div class="border-t border-gray-200 pt-4 mb-6">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.extraSections.customJs') }}</h4>
+            <div class="border-t border-line pt-4 mb-6">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.extraSections.customJs') }}</h3>
 
               <div
                 v-if="!store.appConfig.customJsDisclaimerAgreed"
-                class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm"
+                class="p-4 bg-surface rounded-lg border border-line shadow-sm"
               >
-                <h5 class="font-bold text-gray-700 mb-2 flex items-center gap-2">{{ $t('settings.extraSections.jsDisclaimerTitle') }}</h5>
-                <div class="text-sm text-gray-600 mb-3 leading-relaxed">
+                <h4 class="font-bold text-ink-secondary mb-2 flex items-center gap-2">{{ $t('settings.extraSections.jsDisclaimerTitle') }}</h4>
+                <div class="text-sm text-ink-secondary mb-3 leading-relaxed">
                   {{ $t('settings.extraSections.jsDisclaimerDesc1') }}
                   <ul class="list-disc list-inside ml-2 mt-1 space-y-1 text-xs">
                     <li>{{ $t('settings.extraSections.jsDisclaimerXss') }}</li>
@@ -4234,16 +4234,16 @@ watch(activeTab, (val) => {
                     <li>{{ $t('settings.extraSections.jsDisclaimerLeak') }}</li>
                   </ul>
                 </div>
-                <p class="text-sm text-gray-600 mb-4 font-bold">
+                <p class="text-sm text-ink-secondary mb-4 font-bold">
                   {{ $t('settings.extraSections.jsDisclaimerDesc2') }}
                 </p>
                 <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input aria-label="js disclaimer agree"
+                  <input aria-label="同意 JS 免责声明"
                     type="checkbox"
                     v-model="store.appConfig.customJsDisclaimerAgreed"
-                    class="w-4 h-4 text-gray-900 rounded border-gray-300 accent-blue-400"
+                    class="w-4 h-4 text-ink rounded border-line-strong accent-blue-400"
                   />
-                  <span class="text-sm font-medium text-gray-700"
+                  <span class="text-sm font-medium text-ink-secondary"
                     >{{ $t('settings.extraSections.jsDisclaimerAgree') }}</span
                   >
                 </label>
@@ -4261,11 +4261,11 @@ document.querySelector('.card-item').addEventListener('click', () => {
 });"
                   @change="store.updateCustomScripts()"
                 />
-                <div class="text-xs text-gray-500 mt-2 flex justify-between items-center">
+                <div class="text-xs text-ink-muted mt-2 flex justify-between items-center">
                   <span>{{ $t('settings.extraSections.customJsTip') }}</span>
                   <button
                     @click="store.appConfig.customJsDisclaimerAgreed = false"
-                    class="text-xs text-gray-500 hover:text-gray-600 underline"
+                    class="text-xs text-ink-muted hover:text-ink-secondary underline"
                   >
                     撤销免责声明并禁用
                   </button>
@@ -4274,38 +4274,38 @@ document.querySelector('.card-item').addEventListener('click', () => {
             </div>
 
             <!-- Weather Service Settings -->
-            <div class="border-t border-gray-200 pt-4 mb-6">
+            <div class="border-t border-line pt-4 mb-6">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-base font-bold text-gray-900">{{ $t('settings.extraSections.weatherServiceSettings') }}</h4>
+                <h3 class="text-base font-bold text-ink">{{ $t('settings.extraSections.weatherServiceSettings') }}</h3>
               </div>
               <div class="space-y-3">
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-2">{{ $t('settings.extraSections.weatherSourceSelect') }}</label>
+                  <label class="block text-xs font-bold text-ink-secondary mb-2">{{ $t('settings.extraSections.weatherSourceSelect') }}</label>
                   <div class="flex items-center gap-4 mb-3">
                     <label class="flex items-center gap-2 cursor-pointer">
-                      <input aria-label="open meteo"
+                      <input aria-label="Open-Meteo"
                         type="radio"
                         v-model="store.appConfig.weatherSource"
                         value="uapi"
-                        class="text-gray-900 accent-blue-400"
+                        class="text-ink accent-blue-400"
                       />
                       <span class="text-sm">{{ $t('settings.extraSections.openMeteo') }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                      <input aria-label="amap source"
+                      <input aria-label="高德数据源"
                         type="radio"
                         v-model="store.appConfig.weatherSource"
                         value="amap"
-                        class="text-gray-900 accent-blue-400"
+                        class="text-ink accent-blue-400"
                       />
                       <span class="text-sm">{{ $t('settings.extraSections.amapSource') }}</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                      <input aria-label="qweather source"
+                      <input aria-label="和风天气数据源"
                         type="radio"
                         v-model="store.appConfig.weatherSource"
                         value="qweather"
-                        class="text-gray-900 accent-blue-400"
+                        class="text-ink accent-blue-400"
                       />
                       <span class="text-sm">{{ $t('settings.extraSections.qweatherSource') }}</span>
                     </label>
@@ -4337,14 +4337,14 @@ document.querySelector('.card-item').addEventListener('click', () => {
                 </div>
 
  <div v-if="store.appConfig.weatherSource === 'amap'" v-fade-in>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">{{ $t('settings.extraSections.amapApiKey') }}</label>
-                  <input aria-label="amap api key"
+                  <label class="block text-xs font-bold text-ink-secondary mb-1">{{ $t('settings.extraSections.amapApiKey') }}</label>
+                  <input aria-label="高德 API Key"
                     v-model="store.appConfig.amapKey"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                    class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                     :placeholder="$t('settings.extraSections.placeholderAmapKey')"
                   />
                   <div class="flex items-center justify-between mt-2">
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-ink-muted">
                       {{ $t('settings.extraSections.applyForAmapKey') }}
                     </p>
                     <button
@@ -4361,35 +4361,35 @@ document.querySelector('.card-item').addEventListener('click', () => {
  class=" space-y-2" v-fade-in
                 >
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Project ID</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">Project ID</label>
                     <input aria-label="Project ID"
                       v-model="store.appConfig.qweatherProjectId"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                       placeholder="请输入 Project ID"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Key ID</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">Key ID</label>
                     <input aria-label="Key ID"
                       v-model="store.appConfig.qweatherKeyId"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                       placeholder="请输入 Key ID"
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Private Key</label>
+                    <label class="block text-xs font-bold text-ink-secondary mb-1">Private Key</label>
                     <textarea
                       v-model="store.appConfig.qweatherPrivateKey"
-                      class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none min-h-[80px]"
+                      class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none min-h-[5rem]"
                       placeholder="请输入 Private Key (需包含 -----BEGIN PRIVATE KEY----- 头尾)"
                     ></textarea>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     请前往
                     <a
                       href="https://console.qweather.com/"
                       target="_blank"
-                      class="text-gray-600 underline hover:text-gray-900"
+                      class="text-ink-secondary underline hover:text-ink"
                       >和风天气控制台</a
                     >
                     获取 JWT 凭证。
@@ -4406,7 +4406,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     <span
                       v-if="testWeatherResult"
                       class="text-xs"
-                      :class="testWeatherResult.success ? 'text-gray-600' : 'text-gray-500'"
+                      :class="testWeatherResult.success ? 'text-ink-secondary' : 'text-ink-muted'"
                     >
                       {{ testWeatherResult.message }}
                     </span>
@@ -4414,13 +4414,13 @@ document.querySelector('.card-item').addEventListener('click', () => {
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">自定义天气源 URL</label>
+                  <label class="block text-xs font-bold text-ink-secondary mb-1">自定义天气源 URL</label>
                   <input aria-label="自定义天气源 URL"
                     v-model="store.appConfig.weatherApiUrl"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+                    class="w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
                     placeholder="默认使用内置源，输入 URL 以自定义"
                   />
-                  <p class="text-xs text-gray-500 mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     若填写，将直接请求该地址获取天气数据。返回格式需包含：
                     <code>{ data: { temp, text, city, humidity, today: { min, max } } }</code>
                   </p>
@@ -4429,15 +4429,15 @@ document.querySelector('.card-item').addEventListener('click', () => {
             </div>
 
             <!-- Webhook Settings -->
-            <div class="border-t border-gray-200 pt-4">
+            <div class="border-t border-line pt-4">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-base font-bold text-gray-900">{{ $t('settings.extraSections.webhookSettings') }}</h4>
+                <h3 class="text-base font-bold text-ink">{{ $t('settings.extraSections.webhookSettings') }}</h3>
               </div>
 
               <div class="mb-6">
-                <h5 class="font-bold text-gray-900 mb-2">{{ $t('settings.extraSections.webhookAddress') }}</h5>
-                <div class="flex items-center gap-2 bg-white/60 p-2 rounded border border-gray-200">
-                  <code class="text-xs text-gray-600 flex-1 break-all">{{ getWebhookUrl() }}</code>
+                <h4 class="font-bold text-ink mb-2">{{ $t('settings.extraSections.webhookAddress') }}</h4>
+                <div class="flex items-center gap-2 bg-surface/60 p-2 rounded border border-line">
+                  <code class="text-xs text-ink-secondary flex-1 break-all">{{ getWebhookUrl() }}</code>
                   <button
                     @click="copyWebhookUrl"
                     class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200 font-bold transition-colors"
@@ -4445,26 +4445,26 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     复制
                   </button>
                 </div>
-                <p class="text-xs text-gray-500 mt-2">
+                <p class="text-xs text-ink-muted mt-2">
                   请在 STUN 穿透配置中，将全局 Webhook 的地址设置为上述地址，并使用以下配置：
                 </p>
 
-                <div class="mt-3 space-y-3 bg-white/60 p-3 rounded-lg border border-gray-200">
+                <div class="mt-3 space-y-3 bg-surface/60 p-3 rounded-lg border border-line">
                   <div>
                     <div class="flex items-center gap-2 mb-1">
-                      <span class="text-xs font-bold text-gray-700">{{ $t('settings.extraSections.webhookHeader') }}</span>
+                      <span class="text-xs font-bold text-ink-secondary">{{ $t('settings.extraSections.webhookHeader') }}</span>
                     </div>
                     <code
-                      class="block text-xs text-gray-600 font-mono bg-gray-50 p-1.5 rounded border border-gray-200"
+                      class="block text-xs text-ink-secondary font-mono bg-surface-muted p-1.5 rounded border border-line"
                       >Content-Type: application/json</code
                     >
                   </div>
                   <div>
                     <div class="flex items-center gap-2 mb-1">
-                      <span class="text-xs font-bold text-gray-700">{{ $t('settings.extraSections.webhookBody') }}</span>
+                      <span class="text-xs font-bold text-ink-secondary">{{ $t('settings.extraSections.webhookBody') }}</span>
                     </div>
                     <pre
-                      class="text-xs text-gray-600 font-mono bg-gray-50 p-1.5 rounded border border-gray-200 whitespace-pre"
+                      class="text-xs text-ink-secondary font-mono bg-surface-muted p-1.5 rounded border border-line whitespace-pre"
                     >
 {
   "stun": "success",
@@ -4477,46 +4477,46 @@ document.querySelector('.card-item').addEventListener('click', () => {
               </div>
 
               <div class="space-y-3">
-                <h5 class="font-bold text-gray-900">{{ $t('settings.extraSections.latestStatus') }}</h5>
+                <h4 class="font-bold text-ink">{{ $t('settings.extraSections.latestStatus') }}</h4>
                 <div
                   v-if="store.luckyStunData && store.luckyStunData.data"
                   class="grid grid-cols-2 gap-3"
                 >
-                  <div class="bg-white/60 p-3 rounded-lg border border-gray-200">
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.extraSections.statusLabel') }}</div>
+                  <div class="bg-surface/60 p-3 rounded-lg border border-line">
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.extraSections.statusLabel') }}</div>
                     <div
                       class="font-bold"
                       :class="
                         store.luckyStunData.data.stun === 'success'
-                          ? 'text-gray-900'
-                          : 'text-gray-500'
+                          ? 'text-ink'
+                          : 'text-ink-muted'
 "
                     >
                       {{ store.luckyStunData.data.stun || "未知" }}
                     </div>
                   </div>
-                  <div class="bg-white/60 p-3 rounded-lg border border-gray-200">
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.extraSections.pubIp') }}</div>
-                    <div class="font-bold text-gray-900 font-mono break-all">
+                  <div class="bg-surface/60 p-3 rounded-lg border border-line">
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.extraSections.pubIp') }}</div>
+                    <div class="font-bold text-ink font-mono break-all">
                       {{ store.luckyStunData.data.ip || "-" }}
                     </div>
                   </div>
-                  <div class="bg-white/60 p-3 rounded-lg border border-gray-200">
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.extraSections.port') }}</div>
-                    <div class="font-bold text-gray-900">
+                  <div class="bg-surface/60 p-3 rounded-lg border border-line">
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.extraSections.port') }}</div>
+                    <div class="font-bold text-ink">
                       {{ store.luckyStunData.data.port || "-" }}
                     </div>
                   </div>
-                  <div class="bg-white/60 p-3 rounded-lg border border-gray-200">
-                    <div class="text-xs text-gray-500 mb-1">{{ $t('settings.extraSections.updateTime') }}</div>
-                    <div class="text-xs text-gray-900">
+                  <div class="bg-surface/60 p-3 rounded-lg border border-line">
+                    <div class="text-xs text-ink-muted mb-1">{{ $t('settings.extraSections.updateTime') }}</div>
+                    <div class="text-xs text-ink">
                       {{ formatTime(store.luckyStunData.ts) }}
                     </div>
                   </div>
                 </div>
                 <div
                   v-else
-                  class="text-center py-8 text-gray-500 text-sm bg-white rounded-xl border border-dashed border-gray-200"
+                  class="text-center py-8 text-ink-muted text-sm bg-surface rounded-xl border border-dashed border-line"
                 >
                   {{ $t('settings.extraSections.noWebhookData') }}
                 </div>
@@ -4525,9 +4525,9 @@ document.querySelector('.card-item').addEventListener('click', () => {
               <div class="flex justify-end mt-4">
                 <button
                   @click="store.fetchLuckyStunData"
-                  class="text-sm text-gray-500 hover:text-gray-900 hover:underline flex items-center gap-1 font-bold transition-colors"
+                  class="text-sm text-ink-muted hover:text-ink hover:underline flex items-center gap-1 font-bold transition-colors"
                 >
-                  <span>🔄</span> {{ $t('settings.extraSections.refreshData') }}
+                  {{ $t('settings.extraSections.refreshData') }}
                 </button>
               </div>
             </div>
@@ -4536,12 +4536,12 @@ document.querySelector('.card-item').addEventListener('click', () => {
 
           <div v-if="activeTab === 'account'" class="min-h-full flex flex-col justify-center">
             <div v-if="!store.isLogged" class="text-center">
-              <h4 class="text-xl font-bold mb-6 text-gray-900">{{ $t('settings.extraSections.loginAsAdmin') }}</h4>
-              <input aria-label="placeholder password login"
+              <h3 class="text-xl font-bold mb-6 text-ink">{{ $t('settings.extraSections.loginAsAdmin') }}</h3>
+              <input aria-label="登录密码"
                 v-model="passwordInput"
                 type="password"
                 :placeholder="$t('settings.extraSections.placeholderPasswordLogin')"
-                class="w-full max-w-xs px-4 py-3 border border-gray-200 rounded-xl mb-4 mx-auto text-center focus:border-gray-900 outline-none"
+                class="w-full max-w-xs px-4 py-3 border border-line rounded-xl mb-4 mx-auto text-center focus:border-ink outline-none"
                 @keyup.enter="handleLogin"
               />
               <button
@@ -4552,20 +4552,20 @@ document.querySelector('.card-item').addEventListener('click', () => {
               </button>
             </div>
             <div v-else class="max-w-sm mx-auto w-full">
-              <div class="bg-gray-50 p-5 rounded-xl border border-gray-100 mb-6">
-                <h5 class="text-sm font-bold text-gray-900 mb-3">{{ $t('settings.extraSections.backupRestoreSection') }}</h5>
+              <div class="bg-surface-muted p-5 rounded-xl border border-line mb-6">
+                <h4 class="text-sm font-bold text-ink mb-3">{{ $t('settings.extraSections.backupRestoreSection') }}</h4>
                 <div class="grid grid-cols-2 gap-3">
                   <button
                     @click="handleExport"
-                    class="col-span-2 bg-white text-gray-700 border border-gray-200 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
+                    class="col-span-2 bg-surface text-ink-secondary border border-line px-4 py-2 rounded-lg text-sm font-bold hover:bg-surface-muted transition-colors"
                   >
-                    📤 导出配置
+                    导出配置
                   </button>
                   <button
                     @click="triggerImport"
                     class="col-span-2 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
                   >
-                    📥 导入配置
+                    导入配置
                   </button>
                   <button
                     v-if="hasAdminAccess"
@@ -4576,9 +4576,9 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </button>
                   <button
                     @click="handleReset"
-                    class="bg-white text-gray-600 border border-gray-200 px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors"
+                    class="bg-surface text-ink-secondary border border-line px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors"
                   >
-                    🧹 恢复初始化
+                    恢复初始化
                   </button>
                   <input aria-label="导入数据备份"
                     ref="fileInput"
@@ -4591,11 +4591,11 @@ document.querySelector('.card-item').addEventListener('click', () => {
               </div>
               <div
                 v-if="hasAdminAccess"
-                class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6"
+                class="bg-surface-muted p-5 rounded-xl border border-line mb-6"
               >
-                <h5 class="text-sm font-bold text-gray-900 mb-3">{{ $t('settings.extraSections.systemMode') }}</h5>
+                <h4 class="text-sm font-bold text-ink mb-3">{{ $t('settings.extraSections.systemMode') }}</h4>
                 <div class="flex items-center justify-between">
-                  <span class="text-sm text-gray-700"
+                  <span class="text-sm text-ink-secondary"
                     >当前模式：{{
                       store.systemConfig.authMode === "single" ? $t('settings.extraSections.singleUserMode') : $t('settings.extraSections.multiUserMode')
                     }}</span
@@ -4609,29 +4609,29 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </button>
                   <span
                     v-else
-                    class="px-4 py-2 rounded-lg text-sm font-bold text-gray-500 bg-gray-100"
+                    class="px-4 py-2 rounded-lg text-sm font-bold text-ink-muted bg-surface-raised"
                   >
                     仅管理员可切换
                   </span>
                 </div>
-                <p class="text-xs text-gray-500 mt-2">
+                <p class="text-xs text-ink-muted mt-2">
                   {{
                     store.systemConfig.authMode === "single"
                       ? $t('settings.extraSections.singleModeHint')
                       : $t('settings.extraSections.multiModeHint')
                   }}
                 </p>
-                <p class="text-xs text-gray-500 mt-1">
+                <p class="text-xs text-ink-muted mt-1">
                   {{ $t('settings.extraSections.defaultPasswords') }}
                 </p>
               </div>
-              <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6">
-                <h5 class="text-sm font-bold text-gray-900 mb-3">{{ $t('settings.extraSections.configVersionsSection') }}</h5>
+              <div class="bg-surface-muted p-5 rounded-xl border border-line mb-6">
+                <h4 class="text-sm font-bold text-ink mb-3">{{ $t('settings.extraSections.configVersionsSection') }}</h4>
                 <div class="flex gap-2 items-center mb-2">
-                  <input aria-label="placeholder version label"
+                  <input aria-label="版本标签"
                     v-model="versionLabel"
                     :placeholder="$t('settings.extraSections.placeholderVersionLabel')"
-                    class="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-gray-900 outline-none"
+                    class="flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
                   />
                   <button
                     @click="saveVersion"
@@ -4640,7 +4640,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     保存为版本
                   </button>
                 </div>
-                <div class="text-xs text-gray-500 mb-2">
+                <div class="text-xs text-ink-muted mb-2">
                   {{
                     store.systemConfig.authMode === "single"
                       ? $t('settings.extraSections.saveLocation')
@@ -4648,20 +4648,20 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   }}
                 </div>
                 <div class="max-h-40 overflow-y-auto space-y-1">
-                  <div v-if="loadingVersions" class="text-xs text-gray-500">{{ $t('settings.extraSections.loadingVersions') }}</div>
-                  <div v-else-if="versions.length === 0" class="text-xs text-gray-500 text-center py-4">
+                  <div v-if="loadingVersions" class="text-xs text-ink-muted">{{ $t('settings.extraSections.loadingVersions') }}</div>
+                  <div v-else-if="versions.length === 0" class="text-xs text-ink-muted text-center py-4">
                     {{ $t('settings.extraSections.noVersionsSaved') }}
                   </div>
                   <div
                     v-for="v in versions"
                     :key="v.id"
-                    class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-gray-200"
+                    class="flex items-center justify-between bg-surface px-3 py-2 rounded-lg border border-line"
                   >
                     <div class="flex-1">
-                      <div class="text-sm font-medium text-gray-900 truncate">
+                      <div class="text-sm font-medium text-ink truncate">
                         {{ v.label || $t('settings.extraSections.unnamedVersion') }}
                       </div>
-                      <div class="text-xs text-gray-500">
+                      <div class="text-xs text-ink-muted">
                         {{ new Date(v.createdAt).toLocaleString() }} ·
                         {{ Math.round(v.size / 1024) }}KB
                       </div>
@@ -4669,13 +4669,13 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     <div class="flex gap-2">
                       <button
                         @click="restoreVersion(v.id)"
-                        class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors"
+                        class="text-xs px-2 py-1 rounded bg-line text-ink-secondary hover:bg-line-strong transition-colors"
                       >
                         恢复
                       </button>
                       <button
                         @click="deleteVersion(v.id)"
-                        class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors"
+                        class="text-xs px-2 py-1 rounded bg-line text-ink-secondary hover:bg-line-strong transition-colors"
                       >
                         删除
                       </button>
@@ -4683,20 +4683,20 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </div>
                 </div>
               </div>
-              <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6">
-                <h5 class="text-sm font-medium text-gray-700 mb-1">{{ $t('settings.extraSections.changePasswordSection') }}</h5>
-                <p class="text-xs text-gray-500 mb-2">{{ $t('settings.extraSections.modifyPasswordHint') }}</p>
+              <div class="bg-surface-muted p-5 rounded-xl border border-line mb-6">
+                <h4 class="text-sm font-medium text-ink-secondary mb-1">{{ $t('settings.extraSections.changePasswordSection') }}</h4>
+                <p class="text-xs text-ink-muted mb-2">{{ $t('settings.extraSections.modifyPasswordHint') }}</p>
                 <div class="flex gap-2">
                   <div class="relative flex-1">
-                    <input aria-label="placeholder new password"
+                    <input aria-label="新密码"
                       v-model="newPasswordInput"
                       :type="showPassword ? 'text' : 'password'"
                       :placeholder="$t('settings.extraSections.placeholderNewPassword')"
-                      class="w-full px-3 py-2 rounded-lg border border-gray-300 pr-10 focus:border-gray-900 outline-none"
+                      class="w-full px-3 py-2 rounded-lg border border-line-strong pr-10 focus:border-ink outline-none"
                     />
                     <button
                       @click="showPassword = !showPassword"
-                      class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 focus:outline-none"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-secondary focus:outline-none"
                       type="button"
                       tabindex="-1"
                       :title="showPassword ? $t('settings.extraSections.hidePassword') : $t('settings.extraSections.showPassword')"
@@ -4749,9 +4749,9 @@ document.querySelector('.card-item').addEventListener('click', () => {
               <!-- Admin User Management UI -->
               <div
                 v-if="canManageUsers"
-                class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6"
+                class="bg-surface-muted p-5 rounded-xl border border-line mb-6"
               >
-                <h5 class="text-sm font-bold text-gray-900 mb-3">👥 用户管理 (Admin)</h5>
+                <h4 class="text-sm font-bold text-ink mb-3">用户管理 (Admin)</h4>
 
                 <!-- Add User -->
                 <div class="flex flex-col gap-2 mb-4">
@@ -4759,13 +4759,13 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     <input aria-label="用户名"
                       v-model="newUser"
                       placeholder="用户名"
-                      class="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-gray-900 outline-none"
+                      class="flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
                     />
                     <input aria-label="密码"
                       v-model="newPwd"
                       type="password"
                       placeholder="密码"
-                      class="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-gray-900 outline-none"
+                      class="flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
                     />
                   </div>
                   <button
@@ -4781,16 +4781,16 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   <div
                     v-for="u in userList"
                     :key="u"
-                    class="flex justify-between items-center bg-white px-3 py-2 rounded-lg border border-gray-200"
+                    class="flex justify-between items-center bg-surface px-3 py-2 rounded-lg border border-line"
                   >
-                    <span class="text-sm text-gray-700 font-medium">
+                    <span class="text-sm text-ink-secondary font-medium">
                       {{ u }}
-                      <span v-if="u === 'admin'" class="text-xs text-gray-500">{{ $t('settings.extraSections.admin') }}</span>
+                      <span v-if="u === 'admin'" class="text-xs text-ink-muted">{{ $t('settings.extraSections.admin') }}</span>
                     </span>
                     <button
                       v-if="u !== 'admin'"
                       @click="handleDeleteUser(u)"
-                      class="text-gray-500 hover:text-gray-600 text-xs font-bold px-2"
+                      class="text-ink-muted hover:text-ink-secondary text-xs font-bold px-2"
                     >
                       删除
                     </button>
@@ -4798,13 +4798,13 @@ document.querySelector('.card-item').addEventListener('click', () => {
                 </div>
 
                 <!-- License Management -->
-                <div class="mt-4 pt-4 border-t border-gray-200">
-                  <h6 class="text-xs font-bold text-gray-900 mb-2">🔑 授权密钥 (License Key)</h6>
+                <div class="mt-4 pt-4 border-t border-line">
+                  <h5 class="text-xs font-bold text-ink mb-2">授权密钥 (License Key)</h5>
                   <div class="flex gap-2">
-                    <input aria-label="placeholder license key"
+                    <input aria-label="授权密钥"
                       v-model="licenseKey"
                       :placeholder="$t('settings.extraSections.placeholderLicenseKey')"
-                      class="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-gray-900 outline-none"
+                      class="flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
                     />
                     <button
                       @click="handleUploadLicense"
@@ -4813,7 +4813,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                       导入
                     </button>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     导入有效密钥可解除5个用户的注册限制。
                   </p>
                 </div>
@@ -4821,17 +4821,17 @@ document.querySelector('.card-item').addEventListener('click', () => {
 
               <button
                 @click="store.logout"
-                class="w-full text-gray-700 py-3 rounded-xl font-bold border border-gray-200 transition-colors glass-chip selectable-outline"
+                class="w-full text-ink-secondary py-3 rounded-xl font-bold border border-line transition-colors glass-chip selectable-outline"
               >
                 退出登录
               </button>
             </div>
           </div>
           <div v-if="activeTab === 'about'" class="min-h-full flex flex-col p-8 -mt-4">
-            <div class="bg-white/60 border border-gray-100 rounded-xl p-6">
-              <h5 class="text-sm font-bold text-gray-900 mb-2">关于 Navo</h5>
-              <p class="text-sm leading-relaxed text-gray-600">Navo 是个人导航与 NAS 仪表盘，聚合书签、搜索、图库、音乐、书库与文件传输等组件。</p>
-              <p class="mt-4 text-sm text-gray-600">
+            <div class="bg-surface/60 border border-line rounded-xl p-6">
+              <h4 class="text-sm font-bold text-ink mb-2">关于 Navo</h4>
+              <p class="text-sm leading-relaxed text-ink-secondary">Navo 是个人导航与 NAS 仪表盘，聚合书签、搜索、图库、音乐、书库与文件传输等组件。</p>
+              <p class="mt-4 text-sm text-ink-secondary">
                 GitHub：
                 <a href="https://github.com/guchengod/navo" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">https://github.com/guchengod/navo</a>
               </p>
@@ -4839,8 +4839,8 @@ document.querySelector('.card-item').addEventListener('click', () => {
           </div>
 
           <div v-if="activeTab === 'language'" class="space-y-4">
-            <div class="border-t border-gray-200 pt-4">
-              <h4 class="text-base font-bold mb-4 text-gray-900">{{ $t('settings.language.title') }}</h4>
+            <div class="border-t border-line pt-4">
+              <h3 class="text-base font-bold mb-4 text-ink">{{ $t('settings.language.title') }}</h3>
               <div class="space-y-3">
                 <div v-pressable
                   v-for="locale in i18nStore.availableLocales"
@@ -4849,8 +4849,8 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   :class="[
                     'flex items-center justify-between p-3 rounded-lg cursor-pointer transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border',
                     i18nStore.currentLocale === locale
-                      ? 'bg-gray-900 text-white border-gray-900'
-                      : 'bg-white border-gray-200 hover:border-gray-400'
+                      ? 'bg-gray-900 text-white border-ink'
+                      : 'bg-surface border-line hover:border-gray-400'
                   ]"
                 >
                   <div class="flex items-center gap-3">
@@ -4872,7 +4872,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </svg>
                 </div>
               </div>
-              <p class="mt-4 text-xs text-gray-500">
+              <p class="mt-4 text-xs text-ink-muted">
                  {{ $t('settings.language.tip') }}
                </p>
             </div>
@@ -4891,18 +4891,18 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showMultiUserWarning"
     :z-index="80"
-    overlay-class="bg-black/40 backdrop-blur-sm p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-black/40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
-    <div class="bg-white rounded-xl shadow-xl p-6 w-full border border-gray-100">
+    <div class="bg-surface rounded-xl shadow-xl p-6 w-full border border-line">
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-2xl">
+        <div class="w-10 h-10 rounded-full bg-surface-raised flex items-center justify-center text-2xl">
           !
         </div>
-        <h3 class="text-base font-bold text-gray-900">{{ $t('settings.extraSections.switchModeWarning') }}</h3>
+        <h3 class="text-base font-bold text-ink">{{ $t('settings.extraSections.switchModeWarning') }}</h3>
       </div>
 
-      <p class="text-sm text-gray-600 mb-6 leading-relaxed">
+      <p class="text-sm text-ink-secondary mb-6 leading-relaxed">
         请先导出配置！<br />
         切换到多用户模式会导致当前单用户配置丢失（数据隔离），是否确认继续？
       </p>
@@ -4910,7 +4910,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
       <div class="flex gap-3">
         <button
           @click="showMultiUserWarning = false"
-          class="flex-1 px-4 py-2.5 min-h-[44px] bg-gray-100 text-gray-600 rounded-lg text-sm font-bold hover:bg-gray-200 transition-colors"
+          class="flex-1 px-4 py-2.5 min-h-[2.75rem] bg-surface-raised text-ink-secondary rounded-lg text-sm font-bold hover:bg-line transition-colors"
         >
           取消
         </button>
@@ -4919,7 +4919,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
             showMultiUserWarning = false;
             requestAuth(() => performAuthModeSwitch('multi'), t('settings.messages.confirmSwitchAuth'));
           "
-          class="flex-1 px-4 py-2.5 min-h-[44px] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors shadow-md"
+          class="flex-1 px-4 py-2.5 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors shadow-md"
         >
           确认切换
         </button>
@@ -4931,22 +4931,22 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showDeleteWidgetConfirm"
     :z-index="70"
-    overlay-class="bg-black/20 backdrop-blur-sm p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-black/20 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
-    <div class="bg-white rounded-xl shadow-xl p-6 w-full border border-gray-100">
-      <h3 class="text-base font-bold text-gray-900 mb-2">{{ $t('settings.extraSections.confirmDeleteTitle') }}</h3>
-      <p class="text-sm text-gray-500 mb-6">{{ $t('settings.extraSections.confirmDeleteWindowDesc') }}</p>
+    <div class="bg-surface rounded-xl shadow-xl p-6 w-full border border-line">
+      <h3 class="text-base font-bold text-ink mb-2">{{ $t('settings.extraSections.confirmDeleteTitle') }}</h3>
+      <p class="text-sm text-ink-muted mb-6">{{ $t('settings.extraSections.confirmDeleteWindowDesc') }}</p>
       <div class="flex gap-3">
         <button
           @click="showDeleteWidgetConfirm = false"
-          class="flex-1 px-4 py-2 min-h-[44px] bg-gray-100 text-gray-600 rounded-lg text-sm font-bold hover:bg-gray-200 transition-colors"
+          class="flex-1 px-4 py-2 min-h-[2.75rem] bg-surface-raised text-ink-secondary rounded-lg text-sm font-bold hover:bg-line transition-colors"
         >
           取消
         </button>
         <button
           @click="confirmRemoveWidget"
-          class="flex-1 px-4 py-2 min-h-[44px] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+          class="flex-1 px-4 py-2 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
         >
           删除
         </button>
@@ -4957,17 +4957,17 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showRenameModal"
     :z-index="90"
-    overlay-class="bg-black/40 backdrop-blur-sm p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-black/40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
-    <div class="bg-white rounded-xl shadow-xl w-full p-4 border border-gray-100">
-      <div class="text-base font-bold text-gray-900">修改昵称</div>
-      <div class="text-xs text-gray-500 mt-1">将同步更新到道理鱼音乐账户资料</div>
+    <div class="bg-surface rounded-xl shadow-xl w-full p-4 border border-line">
+      <div class="text-base font-bold text-ink">修改昵称</div>
+      <div class="text-xs text-ink-muted mt-1">将同步更新到道理鱼音乐账户资料</div>
 
       <input aria-label="请输入新的昵称"
         v-model="newDisplayName"
         type="text"
-        class="mt-3 w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-gray-900 outline-none"
+        class="mt-3 w-full px-3 py-2 border border-line rounded-lg text-sm focus:border-ink outline-none"
         placeholder="请输入新的昵称"
         @keyup.enter="updateDisplayName"
       />
@@ -4975,14 +4975,14 @@ document.querySelector('.card-item').addEventListener('click', () => {
       <div class="mt-4 flex justify-end gap-2">
         <button
           @click="showRenameModal = false"
-          class="px-4 py-2 min-h-[44px] text-gray-600 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+          class="px-4 py-2 min-h-[2.75rem] text-ink-secondary hover:bg-surface-raised rounded-lg text-sm transition-colors"
         >
           取消
         </button>
         <button
           @click="updateDisplayName"
           :disabled="isUpdatingProfile"
-          class="px-4 py-2 min-h-[44px] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors"
+          class="px-4 py-2 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors"
         >
           {{ isUpdatingProfile ? "保存中..." : "保存" }}
         </button>
@@ -4996,41 +4996,39 @@ document.querySelector('.card-item').addEventListener('click', () => {
 .night-settings {
   color: #f8fafc;
 }
-.night-settings :deep(.bg-white\/90),
-.night-settings :deep(.bg-white\/80),
-.night-settings :deep(.bg-white\/70),
-.night-settings :deep(.bg-white\/60),
-.night-settings :deep(.bg-white),
-.night-settings :deep(.bg-gray-50),
-.night-settings :deep(.bg-gray-100),
-.night-settings :deep(.bg-white\/90):hover,
-.night-settings :deep(.bg-white\/80):hover,
-.night-settings :deep(.bg-white\/70):hover,
-.night-settings :deep(.bg-white\/60):hover,
-.night-settings :deep(.bg-white):hover,
-.night-settings :deep(.bg-gray-50):hover,
-.night-settings :deep(.bg-gray-100):hover {
+.night-settings :deep(.bg-surface\/90),
+.night-settings :deep(.bg-surface\/80),
+.night-settings :deep(.bg-surface\/70),
+.night-settings :deep(.bg-surface\/60),
+.night-settings :deep(.bg-surface),
+.night-settings :deep(.bg-surface-muted),
+.night-settings :deep(.bg-surface-raised),
+.night-settings :deep(.bg-surface\/90):hover,
+.night-settings :deep(.bg-surface\/80):hover,
+.night-settings :deep(.bg-surface\/70):hover,
+.night-settings :deep(.bg-surface\/60):hover,
+.night-settings :deep(.bg-surface):hover,
+.night-settings :deep(.bg-surface-muted):hover,
+.night-settings :deep(.bg-surface-raised):hover {
   background-color: rgba(15, 23, 42, 0.55) !important;
-  backdrop-filter: blur(12px);
-}
-/* 夜间模式：侧栏等使用 hover:bg-gray-50 的按钮悬停时用深色背景，避免与浅色文字同色 */
-.night-settings :deep(.hover\:bg-gray-50):hover,
-.night-settings :deep(.hover\:bg-gray-100):hover {
+  }
+/* 夜间模式：侧栏等使用 hover:bg-surface-muted 的按钮悬停时用深色背景，避免与浅色文字同色 */
+.night-settings :deep(.hover\:bg-surface-muted):hover,
+.night-settings :deep(.hover\:bg-surface-raised):hover {
   background-color: rgba(15, 23, 42, 0.55) !important;
-  backdrop-filter: blur(8px);
-}
-.night-settings :deep(.text-gray-900),
-.night-settings :deep(.text-gray-800),
-.night-settings :deep(.text-gray-700),
-.night-settings :deep(.text-gray-600),
-.night-settings :deep(.text-gray-500),
-.night-settings :deep(.text-gray-500) {
+  }
+.night-settings :deep(.text-ink),
+.night-settings :deep(.text-ink),
+.night-settings :deep(.text-ink-secondary),
+.night-settings :deep(.text-ink-secondary),
+.night-settings :deep(.text-ink-muted),
+.night-settings :deep(.text-ink-muted) {
   color: #f8fafc !important;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
 }
-.night-settings :deep(.border-gray-100),
-.night-settings :deep(.border-gray-200),
-.night-settings :deep(.border-gray-300),
+.night-settings :deep(.border-line),
+.night-settings :deep(.border-line),
+.night-settings :deep(.border-line-strong),
 .night-settings :deep(.border-gray-400) {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
@@ -5042,8 +5040,6 @@ document.querySelector('.card-item').addEventListener('click', () => {
 .glass-card,
 .glass-chip {
   background-color: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .glass-chip:hover {
@@ -5209,7 +5205,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   border-top: 1px solid var(--ds-line);
 }
 
-.ds-group h4 {
+.ds-group h3 {
   margin-bottom: 12px;
   font-size: 15px;
   font-weight: 700;
@@ -5373,7 +5369,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   gap: 12px;
 }
 
-.ds-preview-head h4 {
+.ds-preview-head h3 {
   font-size: 15px;
   font-weight: 700;
 }
@@ -5423,7 +5419,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   .docker-settings *::before,
   .docker-settings *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+
   }
 }
 </style>

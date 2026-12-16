@@ -464,19 +464,19 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 text-white backdrop-blur transition-shadow"
+    class="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 text-white transition-shadow"
     :style="{ backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget?.opacity ?? 0.35))})` }"
   >
     <!-- Header -->
     <div class="flex items-center gap-2 px-3 pb-1 pt-2.5">
-      <span class="h-3.5 w-[3px] rounded-sm bg-orange-400"></span>
+      <span class="h-3.5 w-[0.1875rem] rounded-sm bg-orange-400"></span>
       <span class="truncate text-sm font-semibold">{{ feedCountLabel }}</span>
-      <span v-if="totalCount" class="rounded-full border border-white/10 bg-white/10 px-1.5 text-xs tabular-nums text-white/70">
+      <span v-if="totalCount" class="rounded-full border border-white/10 bg-surface/10 px-1.5 text-xs tabular-nums text-white/70">
         {{ totalCount }}
       </span>
       <div class="ml-auto flex items-center gap-0.5">
         <button
-          class="flex h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
           :class="{ 'animate-spin': refreshing }"
           aria-label="刷新订阅"
           @click="refreshAll(true)"
@@ -491,7 +491,7 @@ onUnmounted(() => {
           :class="
             pickerOpen || filterActive
               ? 'bg-orange-400/15 text-orange-300 hover:bg-orange-400/20'
-              : 'text-white/60 hover:bg-white/10 hover:text-white'
+              : 'text-white/60 hover:bg-surface/10 hover:text-white'
           "
           aria-label="按订阅源或标签筛选"
           :aria-expanded="pickerOpen"
@@ -507,20 +507,20 @@ onUnmounted(() => {
     <!-- 筛选层：订阅 / 标签 -->
     <div
       v-if="pickerOpen"
-      class="absolute inset-x-2 top-[38px] z-20 rounded-xl border border-white/10 bg-[#14161b] p-2 shadow-2xl"
+      class="absolute inset-x-2 top-[2.375rem] z-20 rounded-xl border border-white/10 bg-[#14161b] p-2 shadow-2xl"
       @keydown.esc="closePicker"
     >
       <div
         v-if="categories.length"
-        class="flex gap-0.5 rounded-lg border border-white/10 bg-white/5 p-0.5"
+        class="flex gap-0.5 rounded-lg border border-white/10 bg-surface/5 p-0.5"
         role="tablist"
         aria-label="筛选类型"
       >
         <button
           role="tab"
           :aria-selected="pickerTab === 'feeds'"
-          class="flex-1 rounded-md py-[3px] text-[11.5px] font-semibold transition-colors"
-          :class="pickerTab === 'feeds' ? 'bg-white/15 text-white' : 'text-white/55 hover:text-white'"
+          class="flex-1 rounded-md py-[0.1875rem] text-[0.71875rem] font-semibold transition-colors"
+          :class="pickerTab === 'feeds' ? 'bg-surface/15 text-white' : 'text-white/55 hover:text-white'"
           @click="pickerTab = 'feeds'"
         >
           订阅<span class="ml-1 font-normal tabular-nums text-white/45">{{ enabledFeeds.length }}</span>
@@ -528,16 +528,16 @@ onUnmounted(() => {
         <button
           role="tab"
           :aria-selected="pickerTab === 'categories'"
-          class="flex-1 rounded-md py-[3px] text-[11.5px] font-semibold transition-colors"
-          :class="pickerTab === 'categories' ? 'bg-white/15 text-white' : 'text-white/55 hover:text-white'"
+          class="flex-1 rounded-md py-[0.1875rem] text-[0.71875rem] font-semibold transition-colors"
+          :class="pickerTab === 'categories' ? 'bg-surface/15 text-white' : 'text-white/55 hover:text-white'"
           @click="pickerTab = 'categories'"
         >
           标签<span class="ml-1 font-normal tabular-nums text-white/45">{{ categories.length }}</span>
         </button>
       </div>
-      <input aria-label="picker query"
+      <input aria-label="筛选订阅源"
         v-model="pickerQuery"
-        class="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs text-white placeholder-white/35 outline-none focus:border-orange-400/60"
+        class="w-full rounded-lg border border-white/10 bg-surface/5 px-2 py-1.5 text-xs text-white placeholder-white/35 outline-none focus:border-orange-400/60"
         :class="categories.length ? 'mt-1.5' : ''"
         :placeholder="pickerTab === 'feeds' ? '搜索订阅源' : '搜索标签'"
       />
@@ -545,7 +545,7 @@ onUnmounted(() => {
         <template v-if="pickerTab === 'feeds'">
           <button
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
-            :class="activeFeedId === 'all' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'"
+            :class="activeFeedId === 'all' ? 'bg-surface/10 text-white' : 'text-white/70 hover:bg-surface/10 hover:text-white'"
             @click="selectFeed('all')"
           >
             <span class="min-w-0 flex-1 truncate">聚合全部（{{ scopedFeeds.length }} 源）</span>
@@ -556,7 +556,7 @@ onUnmounted(() => {
             v-for="feed in pickerFeeds"
             :key="feed.id"
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
-            :class="activeFeedId === feed.id ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'"
+            :class="activeFeedId === feed.id ? 'bg-surface/10 text-white' : 'text-white/70 hover:bg-surface/10 hover:text-white'"
             @click="selectFeed(feed.id)"
           >
             <span class="h-1.5 w-1.5 shrink-0 rounded-full" :style="{ backgroundColor: sourceColor(feed.id) }"></span>
@@ -569,7 +569,7 @@ onUnmounted(() => {
         <template v-else>
           <button
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
-            :class="activeCategory === '' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'"
+            :class="activeCategory === '' ? 'bg-surface/10 text-white' : 'text-white/70 hover:bg-surface/10 hover:text-white'"
             @click="selectCategory('')"
           >
             <span class="min-w-0 flex-1 truncate">全部标签</span>
@@ -580,7 +580,7 @@ onUnmounted(() => {
             v-for="name in pickerCategories"
             :key="name"
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
-            :class="activeCategory === name ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'"
+            :class="activeCategory === name ? 'bg-surface/10 text-white' : 'text-white/70 hover:bg-surface/10 hover:text-white'"
             @click="selectCategory(name)"
           >
             <span class="min-w-0 flex-1 truncate">{{ name }}</span>
@@ -616,22 +616,22 @@ onUnmounted(() => {
       @scroll.passive="onListScroll"
     >
       <div v-if="!enabledFeeds.length" class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
-        <span class="text-xl text-white/30">📡</span>
+        <span class="text-xs font-semibold tracking-wider text-white/40">RSS</span>
         <p class="text-xs text-white/60">还没有订阅源</p>
         <p class="text-xs text-white/35">在设置里添加 RSS 地址，或直接导入 OPML。</p>
       </div>
 
       <div v-else-if="loading" class="space-y-3 p-4" aria-busy="true">
         <div v-for="row in 4" :key="row" class="space-y-1.5">
-          <div class="h-3 animate-pulse rounded bg-white/10" :style="{ width: row % 2 ? '68%' : '84%' }"></div>
-          <div class="h-2.5 w-1/3 animate-pulse rounded bg-white/5"></div>
+          <div class="h-3 animate-pulse rounded bg-surface/10" :style="{ width: row % 2 ? '68%' : '84%' }"></div>
+          <div class="h-2.5 w-1/3 animate-pulse rounded bg-surface/5"></div>
         </div>
       </div>
 
       <div v-else-if="activeFeed && feedData[activeFeed.id]?.error && !currentItems.length" class="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
         <p class="text-xs text-white/70">{{ activeFeed.title }} 加载失败</p>
         <p class="text-xs text-white/40">{{ feedData[activeFeed.id]?.error }}</p>
-        <button class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10" @click="fetchFeed(activeFeed, true)">
+        <button class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-surface/10" @click="fetchFeed(activeFeed, true)">
           重试
         </button>
       </div>
@@ -648,13 +648,13 @@ onUnmounted(() => {
           :href="item.link"
           target="_blank"
           rel="noopener noreferrer"
-          class="group/item block border-b border-white/10 px-3 py-2 transition-colors last:border-0 hover:bg-white/10"
+          class="group/item block border-b border-white/10 px-3 py-2 transition-colors last:border-0 hover:bg-surface/10"
           @click="openItem(item, $event)"
         >
-          <p class="mb-0.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-white/85 group-hover/item:text-white">
+          <p class="mb-0.5 line-clamp-2 text-[0.84375rem] font-medium leading-snug text-white/85 group-hover/item:text-white">
             {{ item.title }}
           </p>
-          <div class="flex items-center gap-1.5 text-[10.5px] text-white/40">
+          <div class="flex items-center gap-1.5 text-[0.65625rem] text-white/40">
             <span v-if="activeFeedId === 'all'" class="flex items-center gap-1 text-white/55">
               <span class="h-1 w-1 rounded-full" :style="{ backgroundColor: sourceColor(item.feedId) }"></span>
               {{ item.feedTitle }}
@@ -667,29 +667,29 @@ onUnmounted(() => {
 
         <div
           v-if="loadingMore"
-          class="flex h-[34px] items-center justify-center gap-1.5 text-[10.5px] text-white/45"
+          class="flex h-[2.125rem] items-center justify-center gap-1.5 text-[0.65625rem] text-white/45"
           role="status"
           aria-live="polite"
         >
           <span
-            class="h-3 w-3 shrink-0 animate-spin rounded-full border-[1.5px] border-white/20 border-t-orange-400 motion-reduce:animate-none"
+            class="h-3 w-3 shrink-0 animate-spin rounded-full border-[0.09375rem] border-white/20 border-t-orange-400 motion-reduce:animate-none"
           ></span>
           加载中…
         </div>
         <div
           v-else-if="endReached"
-          class="flex h-8 items-center justify-center gap-2 text-[10.5px] text-white/30"
+          class="flex h-8 items-center justify-center gap-2 text-[0.65625rem] text-white/30"
           role="status"
         >
-          <span class="h-px w-[22px] bg-white/15"></span>
+          <span class="h-px w-[1.375rem] bg-surface/15"></span>
           已经全部加载 · 共 {{ currentItems.length }} 条
-          <span class="h-px w-[22px] bg-white/15"></span>
+          <span class="h-px w-[1.375rem] bg-surface/15"></span>
         </div>
       </div>
     </div>
 
     <!-- Footer -->
-    <div class="flex items-center gap-2 border-t border-white/10 px-3 py-1.5 text-[10.5px] text-white/35">
+    <div class="flex items-center gap-2 border-t border-white/10 px-3 py-1.5 text-[0.65625rem] text-white/35">
       <span class="truncate">
         <template v-if="lastUpdatedText">更新于 {{ lastUpdatedText }}</template>
         <template v-else>等待更新</template>

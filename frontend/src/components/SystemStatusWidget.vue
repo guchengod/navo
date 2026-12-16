@@ -656,8 +656,6 @@ onUnmounted(() => {
   border: 1px solid var(--sys-line);
   border-radius: 16px;
   background: rgba(0, 0, 0, var(--sys-alpha, 0.35));
-  backdrop-filter: blur(20px) saturate(1.35);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
   color: var(--sys-text);
   font-family: inherit;
   line-height: 1.3;

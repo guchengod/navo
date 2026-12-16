@@ -185,7 +185,7 @@ const weatherBgClass = computed(() => {
     fog: "bg-gradient-to-br from-gray-300 via-gray-200 to-gray-100",
     sand: "bg-gradient-to-br from-orange-200 via-yellow-100 to-yellow-50",
     wind: "bg-gradient-to-br from-teal-300 via-teal-100 to-blue-100",
-    default: "bg-white/50",
+    default: "bg-surface/50",
   };
   return map[weatherType.value] || map.default;
 });
@@ -414,16 +414,16 @@ watch(
     <!-- Config Mode -->
     <div
       v-if="isConfiguring"
-      class="absolute inset-0 z-20 bg-white/90 p-4 flex flex-col gap-2 overflow-y-auto"
+      class="absolute inset-0 z-20 bg-surface/90 p-4 flex flex-col gap-2 overflow-y-auto"
     >
-      <h3 class="font-bold text-gray-700">配置高德天气</h3>
+      <h3 class="font-bold text-ink-secondary">配置高德天气</h3>
       <div>
-        <label class="text-xs text-gray-500">选择城市</label>
+        <label class="text-xs text-ink-muted">选择城市</label>
         <div class="flex flex-col gap-2">
           <select aria-label="省份"
             v-model="selectedProvince"
             @change="handleProvinceChange"
-            class="w-full border rounded px-2 py-1 text-sm bg-white text-gray-900"
+            class="w-full border rounded px-2 py-1 text-sm bg-surface text-ink"
           >
             <option value="">请选择省份</option>
             <option v-for="p in provinces" :key="p.value" :value="p.value">
@@ -435,7 +435,7 @@ watch(
             v-if="cities.length > 0"
             v-model="selectedCity"
             @change="handleCityChange"
-            class="w-full border rounded px-2 py-1 text-sm bg-white text-gray-900"
+            class="w-full border rounded px-2 py-1 text-sm bg-surface text-ink"
           >
             <option value="">请选择城市</option>
             <option v-for="c in cities" :key="c.value" :value="c.value">
@@ -447,7 +447,7 @@ watch(
             v-if="districts.length > 0"
             v-model="selectedDistrict"
             @change="handleDistrictChange"
-            class="w-full border rounded px-2 py-1 text-sm bg-white text-gray-900"
+            class="w-full border rounded px-2 py-1 text-sm bg-surface text-ink"
           >
             <option value="">请选择区县</option>
             <option v-for="d in districts" :key="d.value" :value="d.value">
@@ -456,7 +456,7 @@ watch(
           </select>
         </div>
 
-        <div class="text-xs text-gray-500 mt-1">
+        <div class="text-xs text-ink-muted mt-1">
           当前 Adcode: {{ configForm.city || "自动定位" }}
         </div>
       </div>
@@ -467,7 +467,7 @@ watch(
         </button>
         <button
           @click="isConfiguring = false"
-          class="bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm"
+          class="bg-line text-ink-secondary px-3 py-1 rounded text-sm"
         >
           取消
         </button>
@@ -479,7 +479,7 @@ watch(
       <button aria-label="配置天气"
         v-if="store.isLogged"
         @click="isConfiguring = true"
-        class="absolute top-2 right-2 z-20 text-gray-500 hover:text-blue-600 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-white/30 p-1 rounded-full opacity-0 group-hover:opacity-100"
+        class="absolute top-2 right-2 z-20 text-ink-muted hover:text-blue-600 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-surface/30 p-1 rounded-lg opacity-0 group-hover:opacity-100"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -503,7 +503,7 @@ watch(
         </svg>
       </button>
 
-      <div v-if="loading" class="flex-1 flex items-center justify-center text-gray-500 text-sm">
+      <div v-if="loading" class="flex-1 flex items-center justify-center text-ink-muted text-sm">
         加载中...
       </div>
 
@@ -516,24 +516,24 @@ watch(
 
       <div v-else-if="weatherData" class="flex-1 flex flex-col gap-1 overflow-auto scrollbar-hide">
         <!-- Live Weather Section -->
-        <p class="text-xs text-gray-600 pl-2">
+        <p class="text-xs text-ink-secondary pl-2">
           {{ liveWeather?.reporttime || weatherData?.reporttime?.split(" ")[0] }} 发布
         </p>
         <div
           v-if="liveWeather"
-          class="flex items-center justify-between bg-white/40 backdrop-blur-sm rounded-xl p-2 pr-8 mb-1 shadow-sm relative"
+          class="flex items-center justify-between bg-surface/40 rounded-xl p-2 pr-8 mb-1 shadow-sm relative"
         >
           <div class="flex flex-col items-start">
-            <h2 class="text-lg font-bold text-gray-800 drop-shadow-sm leading-none">
+            <h2 class="text-lg font-bold text-ink drop-shadow-sm leading-none">
               {{ weatherData?.city || "未知城市" }}
             </h2>
           </div>
           <div class="flex flex-col items-end">
             <div class="flex items-baseline gap-1">
-              <span class="text-3xl font-bold text-gray-800">{{ liveWeather.temperature }}°</span>
-              <span class="text-sm text-gray-700 font-medium">{{ liveWeather.weather }}</span>
+              <span class="text-3xl font-bold text-ink">{{ liveWeather.temperature }}°</span>
+              <span class="text-sm text-ink-secondary font-medium">{{ liveWeather.weather }}</span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-gray-600 mt-1">
+            <div class="flex items-center gap-2 text-xs text-ink-secondary mt-1">
               <span>湿度 {{ liveWeather.humidity }}%</span>
               <span>{{ liveWeather.winddirection }}风 {{ liveWeather.windpower }}级</span>
             </div>
@@ -543,23 +543,23 @@ watch(
         <div
           v-for="(cast, index) in weatherData.casts"
           :key="index"
-          class="flex items-center justify-between text-sm border-b border-gray-200/30 last:border-0 pb-1 last:pb-0"
+          class="flex items-center justify-between text-sm border-b border-line/30 last:border-0 pb-1 last:pb-0"
         >
           <div class="flex flex-col w-12">
-            <span class="font-medium text-gray-700">{{
+            <span class="font-medium text-ink-secondary">{{
               index === 0 ? "今天" : formatWeek(cast.week)
             }}</span>
-            <span class="text-xs text-gray-500">{{ cast.date.slice(5) }}</span>
+            <span class="text-xs text-ink-muted">{{ cast.date.slice(5) }}</span>
           </div>
           <div class="flex flex-col items-center w-[30%]">
-            <span class="text-gray-700 truncate w-full text-center">{{
+            <span class="text-ink-secondary truncate w-full text-center">{{
               cast.dayweather === cast.nightweather
                 ? cast.dayweather
                 : `${cast.dayweather}转${cast.nightweather}`
             }}</span>
           </div>
           <div class="flex flex-col items-end flex-1">
-            <span class="font-bold text-gray-800">{{ cast.nighttemp }}° ~ {{ cast.daytemp }}°</span>
+            <span class="font-bold text-ink">{{ cast.nighttemp }}° ~ {{ cast.daytemp }}°</span>
           </div>
         </div>
       </div>
@@ -586,14 +586,14 @@ watch(
   right: 0;
   bottom: 0;
   background-repeat: repeat;
-  animation: rain-fall linear infinite;
+
 }
 
 .weather-rain-1 {
   /* Close layer: Thicker, longer drops */
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="10" width="1" height="30" fill="white" opacity="0.6"/><rect x="70" y="50" width="1" height="30" fill="white" opacity="0.6"/></svg>');
   background-size: 100px 100px;
-  animation-duration: 0.8s;
+
   z-index: 3;
 }
 
@@ -601,7 +601,7 @@ watch(
   /* Mid layer: More drops, thinner */
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="0" width="1" height="20" fill="white" opacity="0.4"/><rect x="50" y="30" width="1" height="20" fill="white" opacity="0.4"/><rect x="80" y="60" width="1" height="20" fill="white" opacity="0.4"/><rect x="30" y="80" width="1" height="20" fill="white" opacity="0.4"/></svg>');
   background-size: 100px 100px;
-  animation-duration: 1.2s;
+
   z-index: 2;
 }
 
@@ -609,18 +609,11 @@ watch(
   /* Far layer: Many small drops, faint */
   background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="1" height="10" fill="white" opacity="0.2"/><rect x="25" y="25" width="1" height="10" fill="white" opacity="0.2"/><rect x="45" y="45" width="1" height="10" fill="white" opacity="0.2"/><rect x="65" y="65" width="1" height="10" fill="white" opacity="0.2"/><rect x="85" y="85" width="1" height="10" fill="white" opacity="0.2"/><rect x="15" y="55" width="1" height="10" fill="white" opacity="0.2"/><rect x="55" y="15" width="1" height="10" fill="white" opacity="0.2"/><rect x="75" y="35" width="1" height="10" fill="white" opacity="0.2"/></svg>');
   background-size: 100px 100px;
-  animation-duration: 2s;
+
   z-index: 1;
 }
 
-@keyframes rain-fall {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 0 100px;
-  }
-}
+
 
 /* Snow Animation */
 .weather-snow {
@@ -630,16 +623,9 @@ watch(
     radial-gradient(4px 4px at 60% 20%, rgba(255, 255, 255, 0.9) 50%, transparent),
     radial-gradient(3px 3px at 80% 50%, rgba(255, 255, 255, 0.9) 50%, transparent);
   background-size: 200px 200px;
-  animation: snow 4s linear infinite;
+
 }
-@keyframes snow {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 20px 200px;
-  }
-}
+
 
 /* Sun Animation */
 .weather-sun {
@@ -648,19 +634,9 @@ watch(
     rgba(255, 255, 200, 0.6) 0%,
     rgba(255, 255, 255, 0) 50%
   );
-  animation: sun-pulse 6s ease-in-out infinite;
+
 }
-@keyframes sun-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.1);
-  }
-}
+
 
 /* Cloud Animation */
 .weather-clouds {
@@ -670,14 +646,7 @@ watch(
     rgba(255, 255, 255, 0) 70%
   );
   background-size: 150% 150%;
-  animation: cloud-move 10s ease-in-out infinite alternate;
+
 }
-@keyframes cloud-move {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 100% 50%;
-  }
-}
+
 </style>

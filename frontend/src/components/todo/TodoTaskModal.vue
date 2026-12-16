@@ -99,22 +99,22 @@ const statusText = computed(() => {
     :show="show && Boolean(draft)"
     :z-index="60"
     close-on-overlay
-    overlay-class="bg-black/25 backdrop-blur-sm p-4"
+    overlay-class="bg-black/25 p-4"
     panel-class="max-w-lg"
     @close="emit('close')"
   >
     <div
       v-if="draft"
-      class="w-full overflow-hidden rounded-2xl bg-white text-gray-900 shadow-2xl dark:bg-gray-800 dark:text-gray-100"
+      class="w-full overflow-hidden rounded-2xl bg-surface text-ink shadow-2xl dark:bg-gray-800 dark:text-gray-100"
     >
       <div
-        class="flex items-center gap-2 border-b border-gray-100 px-5 py-3 dark:border-gray-700"
+        class="flex items-center gap-2 border-b border-line px-5 py-3 dark:border-gray-700"
       >
-        <span class="text-xs font-semibold tracking-wide text-gray-500">任务详情</span>
+        <span class="text-xs font-semibold tracking-wide text-ink-muted">任务详情</span>
         <span class="flex-1"></span>
         <button
           type="button"
-          class="rounded-md px-2 py-1 text-xl leading-none text-gray-500 transition-colors hover:text-gray-600 dark:hover:text-gray-200"
+          class="rounded-md px-2 py-1 text-xl leading-none text-ink-muted transition-colors hover:text-ink-secondary dark:hover:text-gray-200"
           aria-label="关闭"
           @click="emit('close')"
         >
@@ -127,8 +127,8 @@ const statusText = computed(() => {
           :value="draft.text"
           rows="2"
           aria-label="任务标题"
-          class="w-full resize-none rounded-md border border-transparent px-1 py-1 text-lg font-semibold leading-snug outline-none transition-colors hover:bg-gray-50 focus:border-blue-500 dark:hover:bg-gray-700/60"
-          :class="{ 'text-gray-500 line-through dark:text-gray-500': draft.done }"
+          class="w-full resize-none rounded-md border border-transparent px-1 py-1 text-lg font-semibold leading-snug outline-none transition-colors hover:bg-surface-muted focus:border-blue-500 dark:hover:bg-gray-700/60"
+          :class="{ 'text-ink-muted line-through dark:text-ink-muted': draft.done }"
           @input="patch({ text: ($event.target as HTMLTextAreaElement).value })"
         ></textarea>
 
@@ -139,7 +139,7 @@ const statusText = computed(() => {
             :class="
               due?.overdue && !draft.done
                 ? 'border-red-400 text-red-500'
-                : 'border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
+                : 'border-line text-ink-secondary hover:border-line-strong hover:bg-surface-muted dark:border-gray-600 dark:text-ink-faint dark:hover:bg-gray-700'
             "
             :aria-expanded="showDue"
             @click="showDue = !showDue"
@@ -152,7 +152,7 @@ const statusText = computed(() => {
           </button>
 
           <label
-            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs text-gray-600 dark:border-gray-600 dark:text-gray-300"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-ink-secondary dark:border-gray-600 dark:text-ink-faint"
           >
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
               <path d="M4.4 8.2a5.6 5.6 0 0 1 9.6-2.6l1.6 1.5M15.6 11.8a5.6 5.6 0 0 1-9.6 2.6l-1.6-1.5" />
@@ -179,7 +179,7 @@ const statusText = computed(() => {
             :class="
               draft.remind
                 ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300'
-                : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
+                : 'border-line text-ink-secondary hover:bg-surface-muted dark:border-gray-600 dark:text-ink-faint dark:hover:bg-gray-700'
             "
             :aria-pressed="Boolean(draft.remind)"
             @click="patch({ remind: draft.remind ? '' : '09:00' })"
@@ -197,7 +197,7 @@ const statusText = computed(() => {
             :class="
               draft.myDay
                 ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300'
-                : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
+                : 'border-line text-ink-secondary hover:bg-surface-muted dark:border-gray-600 dark:text-ink-faint dark:hover:bg-gray-700'
             "
             :aria-pressed="Boolean(draft.myDay)"
             @click="patch({ myDay: !draft.myDay })"
@@ -217,7 +217,7 @@ const statusText = computed(() => {
             :class="
               draft.important
                 ? 'border-amber-400 text-amber-600 dark:text-amber-300'
-                : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
+                : 'border-line text-ink-secondary hover:bg-surface-muted dark:border-gray-600 dark:text-ink-faint dark:hover:bg-gray-700'
             "
             :aria-pressed="Boolean(draft.important)"
             @click="patch({ important: !draft.important })"
@@ -236,7 +236,7 @@ const statusText = computed(() => {
 
           <div
             v-if="showDue"
-            class="absolute left-0 top-9 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-600 dark:bg-gray-700"
+            class="absolute left-0 top-9 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-2 shadow-lg dark:border-gray-600 dark:bg-gray-700"
           >
             <button
               v-for="option in [
@@ -246,21 +246,21 @@ const statusText = computed(() => {
               ]"
               :key="option.label"
               type="button"
-              class="rounded-md border border-gray-200 px-2.5 py-1 text-xs text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-500 dark:text-gray-200 dark:hover:bg-gray-600"
+              class="rounded-md border border-line px-2.5 py-1 text-xs text-ink-secondary hover:border-line-strong hover:bg-surface-muted dark:border-gray-500 dark:text-gray-200 dark:hover:bg-gray-600"
               @click="setDue(option.value)"
             >
               {{ option.label }}
             </button>
             <input
               type="date"
-              class="rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-600 outline-none dark:border-gray-500 dark:bg-gray-700 dark:text-gray-200"
+              class="rounded-md border border-line px-2 py-1 text-xs text-ink-secondary outline-none dark:border-gray-500 dark:bg-gray-700 dark:text-gray-200"
               :value="draft.due || ''"
               aria-label="选择日期"
               @change="setDue(($event.target as HTMLInputElement).value || null)"
             />
             <button
               type="button"
-              class="rounded-md px-2 py-1 text-xs text-gray-500 hover:text-gray-600 dark:hover:text-gray-200"
+              class="rounded-md px-2 py-1 text-xs text-ink-muted hover:text-ink-secondary dark:hover:text-gray-200"
               @click="setDue(null)"
             >
               清除
@@ -269,18 +269,18 @@ const statusText = computed(() => {
         </div>
 
         <div class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-2 px-1 text-xs font-semibold text-gray-500">
+          <div class="flex items-center gap-2 px-1 text-xs font-semibold text-ink-muted">
             步骤
             <span v-if="steps.length" class="font-normal">{{ stepsDone }} / {{ steps.length }}</span>
           </div>
           <div
             v-for="step in steps"
             :key="step.id"
-            class="flex items-start gap-2 rounded-md px-1 py-1 hover:bg-gray-50 dark:hover:bg-gray-700/60"
+            class="flex items-start gap-2 rounded-md px-1 py-1 hover:bg-surface-muted dark:hover:bg-gray-700/60"
           >
             <button
               type="button"
-              class="mt-0.5 grid h-4 w-4 flex-none place-items-center rounded-full border transition-colors"
+              class="mt-0.5 grid h-4 w-4 flex-none place-items-center rounded-lg border transition-colors"
               :class="
                 step.done
                   ? 'border-blue-500 bg-blue-500 text-white'
@@ -296,38 +296,38 @@ const statusText = computed(() => {
             </button>
             <span
               class="flex-1 break-words text-sm leading-snug"
-              :class="{ 'text-gray-500 line-through dark:text-gray-500': step.done }"
+              :class="{ 'text-ink-muted line-through dark:text-ink-muted': step.done }"
               >{{ step.text }}</span
             >
           </div>
           <div class="flex items-center gap-2 px-1 py-1">
-            <svg class="h-4 w-4 text-gray-300" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <svg class="h-4 w-4 text-ink-faint" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
               <path d="M10 4.2v11.6M4.2 10h11.6" />
             </svg>
             <input
               v-model="newStep"
               placeholder="添加步骤"
               aria-label="添加步骤"
-              class="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500"
+              class="flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted"
               @keydown.enter.prevent="addStep"
             />
           </div>
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="px-1 text-xs font-semibold text-gray-500">备注</span>
+          <span class="px-1 text-xs font-semibold text-ink-muted">备注</span>
           <textarea
             :value="draft.note || ''"
             placeholder="添加备注"
             aria-label="备注"
-            class="min-h-[74px] w-full resize-y rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none transition-colors focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800"
+            class="min-h-[4.625rem] w-full resize-y rounded-lg border border-line px-2.5 py-2 text-sm outline-none transition-colors focus:border-blue-500 dark:border-gray-600 dark:bg-gray-800"
             @input="patch({ note: ($event.target as HTMLTextAreaElement).value })"
           ></textarea>
         </div>
       </div>
 
       <div
-        class="flex items-center gap-2 border-t border-gray-100 px-4 py-2.5 dark:border-gray-700"
+        class="flex items-center gap-2 border-t border-line px-4 py-2.5 dark:border-gray-700"
       >
         <template v-if="confirmDelete">
           <button
@@ -339,7 +339,7 @@ const statusText = computed(() => {
           </button>
           <button
             type="button"
-            class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs text-gray-600 dark:border-gray-600 dark:text-gray-300"
+            class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-secondary dark:border-gray-600 dark:text-ink-faint"
             @click="confirmDelete = false"
           >
             取消
@@ -357,7 +357,7 @@ const statusText = computed(() => {
           删除
         </button>
         <span class="flex-1"></span>
-        <span class="text-xs text-gray-500">{{ statusText }}</span>
+        <span class="text-xs text-ink-muted">{{ statusText }}</span>
         <button
           type="button"
           class="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600"

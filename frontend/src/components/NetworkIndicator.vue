@@ -117,7 +117,7 @@ const statusTooltip = computed(() => {
 .mode--degraded .indicator-dot {
   background: #f59e0b;
   box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
-  animation: pulse-dot 1.5s ease-in-out infinite;
+
 }
 
 /* HTTP Sync - Blue (working but non-optimal) */
@@ -150,11 +150,8 @@ const statusTooltip = computed(() => {
 .mode--offline .indicator-dot {
   background: #ef4444;
   box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
-  animation: pulse-dot 1s ease-in-out infinite;
+
 }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.8); }
-}
+
 </style>

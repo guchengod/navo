@@ -6,6 +6,52 @@ import { SUPPORTED_LOCALES, DEFAULT_LOCALE, getI18n } from "@/plugins/i18n";
 
 export type { SupportedLocale } from "@/plugins/i18n";
 
+type LocaleBundle = { common: unknown; settings: unknown };
+const LAZY_LOCALE_LOADERS: Record<string, () => Promise<LocaleBundle>> = {
+  "en-US": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/en-US/common.json"),
+      import("@/locales/en-US/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+  "ja-JP": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/ja-JP/common.json"),
+      import("@/locales/ja-JP/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+  "de-DE": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/de-DE/common.json"),
+      import("@/locales/de-DE/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+  "zh-TW": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/zh-TW/common.json"),
+      import("@/locales/zh-TW/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+  "fr-FR": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/fr-FR/common.json"),
+      import("@/locales/fr-FR/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+  "es-ES": async () => {
+    const [common, settings] = await Promise.all([
+      import("@/locales/es-ES/common.json"),
+      import("@/locales/es-ES/settings.json"),
+    ]);
+    return { common: common.default, settings: settings.default };
+  },
+};
+
 /**
  * i18n 状态管理 Store
  * - 维护当前语言状态
@@ -43,14 +89,11 @@ export const useI18nStore = defineStore("i18n", () => {
       // 如果语言包未加载，动态 import（common + settings）
       const messages = (i18n.messages as { value: Record<string, unknown> }).value;
       if (!messages[locale]) {
-        const [common, settings] = await Promise.all([
-          import(`@/locales/${locale}/common.json`),
-          import(`@/locales/${locale}/settings.json`),
-        ]);
-        i18n.setLocaleMessage(locale, {
-          common: common.default,
-          settings: settings.default,
-        });
+        const loader = LAZY_LOCALE_LOADERS[locale];
+        if (loader) {
+          const { common, settings } = await loader();
+          i18n.setLocaleMessage(locale, { common, settings });
+        }
       }
 
       currentLocale.value = locale;

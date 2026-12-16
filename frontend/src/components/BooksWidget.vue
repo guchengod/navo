@@ -118,20 +118,20 @@ watch(
 
 <template>
   <div
-    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 text-white backdrop-blur transition-shadow"
+    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 text-white transition-shadow"
     :style="{ backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, props.widget.opacity ?? 0.35))})` }"
   >
     <div class="flex items-center gap-1.5 px-2.5 pb-1 pt-2">
-      <span class="truncate text-[13px] font-semibold">书库</span>
+      <span class="truncate text-[0.8125rem] font-semibold">书库</span>
       <span
         v-if="stats && stats.total"
-        class="shrink-0 rounded-full border border-white/10 bg-white/10 px-1 text-xs tabular-nums text-white/70"
+        class="shrink-0 rounded-full border border-white/10 bg-surface/10 px-1 text-xs tabular-nums text-white/70"
       >
         {{ stats.total }}
       </span>
       <button
         type="button"
-        class="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        class="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
         aria-label="打开书库"
         title="打开书库"
         @click.stop="openPanel"
@@ -146,9 +146,9 @@ watch(
     <div v-if="loading" class="flex min-h-0 flex-1 flex-col px-2.5 pb-2">
       <div class="grid min-h-0 flex-1 grid-cols-3 [grid-auto-rows:minmax(0,1fr)] gap-x-2.5 gap-y-3">
         <div v-for="n in 6" :key="n" class="flex min-h-0 flex-col gap-1.5">
-          <div class="min-h-0 flex-1 animate-pulse rounded-md bg-white/10"></div>
-          <div class="h-2 w-3/4 animate-pulse rounded bg-white/10"></div>
-          <div class="h-1 w-full animate-pulse rounded-full bg-white/10"></div>
+          <div class="min-h-0 flex-1 animate-pulse rounded-md bg-surface/10"></div>
+          <div class="h-2 w-3/4 animate-pulse rounded bg-surface/10"></div>
+          <div class="h-1 w-full animate-pulse rounded-full bg-surface/10"></div>
         </div>
       </div>
     </div>
@@ -157,7 +157,7 @@ watch(
       v-else-if="needLogin"
       class="flex flex-1 flex-col items-center justify-center gap-1 px-3 text-center"
     >
-      <span class="text-[12px] font-semibold text-white/85">登录后查看书库</span>
+      <span class="text-[0.75rem] font-semibold text-white/85">登录后查看书库</span>
       <span class="text-xs leading-relaxed text-white/50">书库读取需要账号权限</span>
     </div>
 
@@ -168,7 +168,7 @@ watch(
       <span class="text-xs leading-relaxed text-white/60">{{ error }}</span>
       <button
         type="button"
-        class="rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-white/10"
+        class="rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-surface/10"
         @click="load"
       >
         重试
@@ -179,7 +179,7 @@ watch(
       v-else-if="!sources.length"
       class="flex flex-1 flex-col items-center justify-center gap-1 px-3 text-center"
     >
-      <span class="text-[12px] font-semibold text-white/85">还没有数据源</span>
+      <span class="text-[0.75rem] font-semibold text-white/85">还没有数据源</span>
       <span class="text-xs leading-relaxed text-white/50">
         在 设置 → 组件 → 书库 里添加本地目录或 S3 桶
       </span>
@@ -187,8 +187,8 @@ watch(
 
     <div v-else-if="scan?.running" class="flex flex-1 flex-col justify-center gap-2 px-2.5 pb-2">
       <span class="text-xs font-semibold text-white/85">正在扫描书库</span>
-      <div class="h-0.5 overflow-hidden rounded-full bg-white/15">
-        <span class="block h-full w-1/2 animate-pulse rounded-full bg-white/60"></span>
+      <div class="h-0.5 overflow-hidden rounded-full bg-surface/15">
+        <span class="block h-full w-1/2 animate-pulse rounded-full bg-surface/60"></span>
       </div>
       <span class="text-xs leading-relaxed text-white/55">
         已发现 {{ scan.scanned }} 个文件 · 新增 {{ scan.added }} · 更新 {{ scan.updated }}
@@ -210,7 +210,7 @@ watch(
           @click="openReader(entry)"
         >
           <span
-            class="relative block min-h-0 flex-1 overflow-hidden rounded-md border border-white/15 bg-white/10 shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:-translate-y-0.5"
+            class="relative block min-h-0 flex-1 overflow-hidden rounded-md border border-white/15 bg-surface/10 shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:-translate-y-0.5"
           >
             <img decoding="async"
               v-if="entry.book.cover && entry.links.cover"
@@ -221,7 +221,7 @@ watch(
             />
             <span
               v-else
-              class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/10 px-1 text-center"
+              class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface/10 px-1 text-center"
             >
               <span class="text-xs font-bold tracking-wide text-white/75">
                 {{ FORMAT_LABEL[entry.book.format] ?? "书" }}
@@ -243,10 +243,10 @@ watch(
           >
             {{ entry.book.title }}
           </span>
-          <span class="mt-1 block h-1 w-full overflow-hidden rounded-full bg-white/15">
+          <span class="mt-1 block h-1 w-full overflow-hidden rounded-full bg-surface/15">
             <span
               v-if="entry.progress"
-              class="block h-full rounded-full bg-white/75 transition-[width] duration-200"
+              class="block h-full rounded-full bg-surface/75 transition-[width] duration-200"
               :style="{ width: `${percentOf(entry)}%` }"
             ></span>
           </span>
@@ -257,11 +257,11 @@ watch(
       </div>
 
       <div v-else class="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-        <span class="text-[12px] font-semibold text-white/85">书库还没有书</span>
+        <span class="text-[0.75rem] font-semibold text-white/85">书库还没有书</span>
         <span class="text-xs leading-relaxed text-white/50">在设置里添加目录或 S3 桶后扫描</span>
         <button
           type="button"
-          class="mt-0.5 rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-white/10"
+          class="mt-0.5 rounded-md border border-white/15 px-2 py-0.5 text-xs text-white/80 hover:bg-surface/10"
           @click="openPanel"
         >
           打开书库

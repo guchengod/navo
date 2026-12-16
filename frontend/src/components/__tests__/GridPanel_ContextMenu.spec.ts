@@ -65,6 +65,10 @@ describe('GridPanel Context Menu', () => {
                   }
                 ],
               },
+              auth: {
+                token: "test-token",
+                username: "tester"
+              },
               main: {
                 isLogged: true,
                 groups: [],

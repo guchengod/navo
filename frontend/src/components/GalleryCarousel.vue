@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
         <button
           ref="closeRef"
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10 hover:text-white"
+          class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white"
           aria-label="关闭轮播"
           @click="emit('close')"
         >
@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
         <button
           v-if="canPrev"
           type="button"
-          class="absolute left-2 top-1/2 flex h-16 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-white/10 md:left-4"
+          class="absolute left-2 top-1/2 flex h-16 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:left-4"
           aria-label="上一张"
           @click="go(-1)"
         >
@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
         <button
           v-if="canNext"
           type="button"
-          class="absolute right-2 top-1/2 flex h-16 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-white/10 md:right-4"
+          class="absolute right-2 top-1/2 flex h-16 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:right-4"
           aria-label="下一张"
           @click="go(1)"
         >
@@ -226,16 +226,16 @@ onBeforeUnmount(() => {
       </div>
 
       <footer class="border-t border-white/10 px-4 pb-3.5 pt-2.5">
-        <div v-if="showProgress !== false" class="h-0.5 overflow-hidden rounded bg-white/10">
+        <div v-if="showProgress !== false" class="h-0.5 overflow-hidden rounded bg-surface/10">
           <span
-            class="block h-full bg-white/80"
+            class="block h-full bg-surface/80"
             :style="{ width: `${progress}%`, transition: playing ? 'width 100ms linear' : 'none' }"
           ></span>
         </div>
         <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10"
             aria-label="上一张"
             :disabled="!canPrev"
             @click="go(-1)"
@@ -244,15 +244,15 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-2.5 text-xs font-semibold text-white/85 hover:bg-white/10"
+            class="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-2.5 text-xs font-semibold text-white/85 hover:bg-surface/10"
             :aria-pressed="playing"
             @click="togglePlay"
           >
-            {{ playing ? "Ⅱ 暂停" : "▶ 播放" }}
+            {{ playing ? "暂停" : "播放" }}
           </button>
           <button
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10"
             aria-label="下一张"
             :disabled="!canNext"
             @click="go(1)"
@@ -268,8 +268,8 @@ onBeforeUnmount(() => {
               class="rounded-md border px-2 py-1 text-xs font-medium"
               :class="
                 speed === value
-                  ? 'border-white/30 bg-white/15 text-white'
-                  : 'border-white/10 text-white/55 hover:bg-white/10'
+                  ? 'border-white/30 bg-surface/15 text-white'
+                  : 'border-white/10 text-white/55 hover:bg-surface/10'
               "
               :aria-pressed="speed === value"
               @click="setSpeed(value)"

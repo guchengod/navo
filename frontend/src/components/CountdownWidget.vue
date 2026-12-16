@@ -144,7 +144,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       widget.data?.style === 'neon'
         ? 'bg-gray-900 text-white border border-purple-500/30'
         : widget.data?.style === 'simple'
-          ? 'bg-white/90 text-gray-800 border border-white/40'
+          ? 'bg-surface/90 text-ink border border-white/40'
           : 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg border border-white/10',
     ]"
   >
@@ -152,18 +152,18 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
     <OverlayMotion
       :show="showConfig"
       :z-index="50"
-      overlay-class="bg-black/60 backdrop-blur-sm p-4"
+      overlay-class="bg-black/60 p-4"
       panel-class="max-w-sm"
       @overlay-mousedown="onOverlayMouseDown"
       @overlay-mouseup="onOverlayMouseUp"
     >
         <div
-          class="bg-white text-gray-800 rounded-xl shadow-2xl w-full overflow-hidden flex flex-col"
+          class="bg-surface text-ink rounded-xl shadow-2xl w-full overflow-hidden flex flex-col"
           @mousedown.stop
         >
-          <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <div class="p-4 border-b border-line flex justify-between items-center bg-surface-muted">
             <div class="font-bold text-lg">倒计时设置</div>
-            <button aria-label="保存设置" @click="saveConfig" class="text-gray-500 hover:text-gray-600">
+            <button aria-label="保存设置" @click="saveConfig" class="text-ink-muted hover:text-ink-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -181,29 +181,29 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
 
           <div class="p-5 flex flex-col gap-4">
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >标题</label
               >
               <input aria-label="标题"
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                 placeholder="例如：春节"
               />
             </div>
 
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >目标时间</label
               >
               <input aria-label="目标时间"
                 type="datetime-local"
                 v-model="formData.targetDate"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               />
             </div>
 
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >风格</label
               >
               <div class="grid grid-cols-3 gap-2">
@@ -215,7 +215,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
                   :class="
                     formData.style === s.value
                       ? 'border-blue-500 bg-blue-50 text-blue-600'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                      : 'border-line hover:border-line-strong text-ink-secondary'
                   "
                 >
                   {{ s.label }}
@@ -224,7 +224,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             </div>
           </div>
 
-          <div class="p-4 bg-gray-50 border-t border-gray-100">
+          <div class="p-4 bg-surface-muted border-t border-line">
             <button
               @click="saveConfig"
               :disabled="store.isSaving"
@@ -244,7 +244,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       @click="openConfig"
     >
       <div
-        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center mb-2 backdrop-blur-sm"
+        class="w-10 h-10 rounded-full bg-surface/20 flex items-center justify-center mb-2"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -267,7 +267,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <!-- Settings Button -->
       <button
         @click.stop="openConfig"
-        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-black/10 active:scale-95 z-20"
+        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95 z-20"
         title="设置"
       >
         <svg
@@ -297,7 +297,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       >
         <div class="flex flex-col items-center">
           <div
-            class="bg-white/20 backdrop-blur rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
+            class="bg-surface/20 rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
             :class="{ 'text-3xl min-w-[3.5rem] py-2': isSmall }"
           >
             {{ displayDays }}
@@ -309,7 +309,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
           <div class="text-xl font-bold -mt-3">:</div>
           <div class="flex flex-col items-center">
             <div
-              class="bg-white/20 backdrop-blur rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
+              class="bg-surface/20 rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
             >
               {{ formatNum(timeLeft.hours) }}
             </div>
@@ -318,7 +318,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
           <div class="text-xl font-bold -mt-3">:</div>
           <div class="flex flex-col items-center">
             <div
-              class="bg-white/20 backdrop-blur rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
+              class="bg-surface/20 rounded px-1.5 py-1 text-xl font-bold font-mono min-w-[2.5rem] text-center"
             >
               {{ formatNum(timeLeft.minutes) }}
             </div>
@@ -331,10 +331,10 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <div v-else-if="widget.data.style === 'simple'" class="flex flex-col items-center">
         <div class="font-bold font-mono text-blue-600" :class="isSmall ? 'text-5xl' : 'text-4xl'">
           {{ displayDays
-          }}<span class="text-sm font-normal text-gray-500 ml-1" v-if="!isSmall">天</span>
+          }}<span class="text-sm font-normal text-ink-muted ml-1" v-if="!isSmall">天</span>
         </div>
-        <div v-if="isSmall" class="text-xs text-gray-500">天</div>
-        <div v-else class="text-sm font-mono text-gray-500 mt-1">
+        <div v-if="isSmall" class="text-xs text-ink-muted">天</div>
+        <div v-else class="text-sm font-mono text-ink-muted mt-1">
           {{ formatNum(timeLeft.hours) }}:{{ formatNum(timeLeft.minutes) }}:{{
             formatNum(timeLeft.seconds)
           }}
@@ -367,9 +367,9 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
 
       <div
         v-if="isExpired"
-        class="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-10"
+        class="absolute inset-0 flex items-center justify-center bg-black/60 z-10"
       >
-        <span class="text-xl font-bold text-white">🎉 已到达</span>
+        <span class="text-xl font-bold text-white">已到达</span>
       </div>
     </div>
   </div>

@@ -163,22 +163,22 @@ onMounted(() => void refresh());
 </script>
 
 <template>
-  <section class="rounded-xl border border-gray-200 bg-white p-4">
+  <section class="rounded-xl border border-line bg-surface p-4">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="text-sm font-bold">{{ title }}</h3>
-      <span class="text-xs text-gray-500">
+      <span class="text-xs text-ink-muted">
         {{ mounts.length }} 个来源 · 可写挂载都可接收上传
       </span>
       <button
         type="button"
-        class="ml-auto rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        class="ml-auto rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-secondary hover:bg-surface-muted disabled:opacity-50"
         :disabled="!profiles.length"
         @click="startAdd"
       >
         + 添加挂载
       </button>
     </div>
-    <p class="mt-1 text-xs leading-relaxed text-gray-500">
+    <p class="mt-1 text-xs leading-relaxed text-ink-muted">
       {{ hint }}
     </p>
 
@@ -186,29 +186,29 @@ onMounted(() => void refresh());
       {{ error }}
       <button type="button" class="ml-2 underline" @click="refresh">重试</button>
     </div>
-    <div v-if="notice" class="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+    <div v-if="notice" class="mt-3 rounded-lg border border-line bg-surface-muted px-3 py-2 text-xs text-ink-secondary">
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="mt-3 text-xs text-gray-500">载入中…</div>
-    <div v-else-if="!mounts.length" class="mt-3 rounded-lg border border-dashed border-gray-300 p-3 text-xs text-gray-500">
+    <div v-if="loading" class="mt-3 text-xs text-ink-muted">载入中…</div>
+    <div v-else-if="!mounts.length" class="mt-3 rounded-lg border border-dashed border-line-strong p-3 text-xs text-ink-muted">
       {{ emptyText }}
     </div>
     <ul v-else class="mt-3 space-y-2">
-      <li v-for="m in mounts" :key="m.id" class="rounded-lg border border-gray-200 bg-gray-50 p-3">
+      <li v-for="m in mounts" :key="m.id" class="rounded-lg border border-line bg-surface-muted p-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold">{{ m.name }}</span>
-          <span class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
+          <span class="rounded bg-surface-raised px-1.5 text-xs font-semibold text-ink-secondary">
             {{ m.profileType === "s3" ? "S3" : "本地" }}
           </span>
           <span v-if="m.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-600">{{ targetLabel }}</span>
-          <span class="text-xs font-semibold" :class="m.writeable ? 'text-green-600' : 'text-gray-500'">
+          <span class="text-xs font-semibold" :class="m.writeable ? 'text-green-600' : 'text-ink-muted'">
             {{ m.writeable ? "可写" : "只读" }}
           </span>
           <span class="ml-auto flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+              class="rounded-md border border-line px-2 py-0.5 text-xs text-ink-secondary hover:bg-surface-raised disabled:opacity-50"
               :disabled="testing === m.id"
               @click="testMount(m)"
             >
@@ -216,7 +216,7 @@ onMounted(() => void refresh());
             </button>
             <button
               type="button"
-              class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100"
+              class="rounded-md border border-line px-2 py-0.5 text-xs text-ink-secondary hover:bg-surface-raised"
               @click="startEdit(m)"
             >
               编辑
@@ -231,7 +231,7 @@ onMounted(() => void refresh());
             </button>
           </span>
         </div>
-        <p class="mt-1 truncate font-mono text-xs text-gray-600">{{ m.profileName }} · {{ locationOf(m) }}</p>
+        <p class="mt-1 truncate font-mono text-xs text-ink-secondary">{{ m.profileName }} · {{ locationOf(m) }}</p>
         <p
           v-if="testResult && testResult.id === m.id"
           class="mt-1 text-xs font-semibold"
@@ -242,43 +242,43 @@ onMounted(() => void refresh());
       </li>
     </ul>
 
-    <div v-if="draft" class="mt-3 rounded-lg border border-gray-300 p-3">
+    <div v-if="draft" class="mt-3 rounded-lg border border-line-strong p-3">
       <div class="text-xs font-bold">{{ draft.id ? "编辑挂载" : "添加挂载" }}</div>
       <div class="mt-3 grid gap-2 sm:grid-cols-2">
-        <label class="flex flex-col gap-1 text-xs text-gray-500">
+        <label class="flex flex-col gap-1 text-xs text-ink-muted">
           选择存储连接
-          <select aria-label="选择存储连接 （ ） 先到存储中心新建一条连接。" v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
+          <select aria-label="选择存储连接 （ ） 先到存储中心新建一条连接。" v-model="draft.profileId" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink">
             <option v-for="p in profiles" :key="p.id" :value="p.id">
               {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
             </option>
           </select>
-          <span v-if="selectedProfile" class="font-mono text-gray-500">
+          <span v-if="selectedProfile" class="font-mono text-ink-muted">
             {{ selectedProfile.type === "s3" ? selectedProfile.endpoint : selectedProfile.root }}
           </span>
-          <span v-else class="text-gray-500">先到存储中心新建一条连接。</span>
+          <span v-else class="text-ink-muted">先到存储中心新建一条连接。</span>
         </label>
-        <label class="flex flex-col gap-1 text-xs text-gray-500">
+        <label class="flex flex-col gap-1 text-xs text-ink-muted">
           挂载名称
-          <input aria-label="挂载名称" v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" :placeholder="component === 'transfer' ? '在文件传输助手中显示的名称' : '在音乐库中显示的名称'" />
+          <input aria-label="挂载名称" v-model="draft.name" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink" :placeholder="component === 'transfer' ? '在文件传输助手中显示的名称' : '在音乐库中显示的名称'" />
         </label>
         <template v-if="selectedProfile?.type === 'local'">
-          <label class="flex flex-col gap-1 text-xs text-gray-500 sm:col-span-2">
+          <label class="flex flex-col gap-1 text-xs text-ink-muted sm:col-span-2">
             子目录（相对连接根目录）
-            <input aria-label="子目录（相对连接根目录）" v-model="draft.subPath" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
+            <input aria-label="子目录（相对连接根目录）" v-model="draft.subPath" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
           </label>
         </template>
         <template v-else>
-          <label class="flex flex-col gap-1 text-xs text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-ink-muted">
             桶（Bucket）
-            <input aria-label="桶（Bucket）" v-model="draft.bucket" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer' : 'music'" />
+            <input aria-label="桶（Bucket）" v-model="draft.bucket" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer' : 'music'" />
           </label>
-          <label class="flex flex-col gap-1 text-xs text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-ink-muted">
             前缀（Prefix）
-            <input aria-label="前缀（Prefix）" v-model="draft.prefix" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
+            <input aria-label="前缀（Prefix）" v-model="draft.prefix" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" :placeholder="component === 'transfer' ? 'transfer/' : 'music/'" />
           </label>
         </template>
       </div>
-      <div class="mt-2 flex flex-wrap gap-4 text-xs text-gray-600">
+      <div class="mt-2 flex flex-wrap gap-4 text-xs text-ink-secondary">
         <label class="flex items-center gap-1.5">
           <input aria-label="允许上传到此挂载" v-model="draft.writeable" type="checkbox" class="accent-blue-500" />
           允许上传到此挂载
@@ -295,13 +295,13 @@ onMounted(() => void refresh());
       <div class="mt-3 flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-gray-200"
+          class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-line"
           :disabled="saving || !draft.profileId"
           @click="saveDraft"
         >
           {{ saving ? "保存中" : "保存挂载" }}
         </button>
-        <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="draft = null">取消</button>
+        <button type="button" class="rounded-lg border border-line px-3 py-1.5 text-xs" @click="draft = null">取消</button>
       </div>
     </div>
   </section>

@@ -469,11 +469,11 @@ onMounted(() => {
       aria-labelledby="conflict-title"
     >
       <div
-        class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+        class="absolute inset-0 bg-black/40"
         @click.stop
       />
       <div
-        class="relative w-full max-w-md rounded-2xl bg-white dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        class="relative w-full max-w-md rounded-2xl bg-surface dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
       >
         <div class="p-5 sm:p-6">
           <div class="flex items-start gap-3">
@@ -504,14 +504,14 @@ onMounted(() => {
             <button
               type="button"
               @click.stop.prevent="store.resolveConflict('remote')"
-              class="min-h-[48px] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
             >
               采用服务端 (放弃本地)
             </button>
             <button
               type="button"
               @click.stop.prevent="store.resolveConflict('local')"
-              class="min-h-[48px] px-5 rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors shadow-sm"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors shadow-sm"
             >
               强制本端 (覆盖服务端)
             </button>
@@ -529,9 +529,9 @@ onMounted(() => {
       aria-modal="true"
       aria-labelledby="sync-confirm-title"
     >
-      <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px]" @click.stop />
+      <div class="absolute inset-0 bg-black/40" @click.stop />
       <div
-        class="relative w-full max-w-md rounded-2xl bg-white dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        class="relative w-full max-w-md rounded-2xl bg-surface dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
       >
         <div class="p-5 sm:p-6">
           <h2 id="sync-confirm-title" class="font-bold text-base text-neutral-900 dark:text-white">
@@ -544,14 +544,14 @@ onMounted(() => {
             <button
               type="button"
               @click.stop.prevent="store.dismissSyncConfirm()"
-              class="min-h-[48px] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
             >
               保留本地
             </button>
             <button
               type="button"
               @click.stop.prevent="store.confirmSyncFromServer()"
-              class="min-h-[48px] px-5 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
             >
               同步
             </button>
@@ -563,7 +563,7 @@ onMounted(() => {
   <Transition :css="false" @enter="enterSlideDown" @leave="leaveSlideDown">
     <div
       v-if="saveErrorMessage && !store.conflictState.show"
-      class="fixed top-0 inset-x-0 z-[111] bg-amber-500/95 text-white shadow-xl backdrop-blur-md border-b border-amber-400/50 pt-[env(safe-area-inset-top)]"
+      class="fixed top-0 inset-x-0 z-[111] bg-amber-500/95 text-white shadow-xl border-b border-amber-400/50 pt-[env(safe-area-inset-top)]"
       role="alert"
       aria-live="assertive"
     >
@@ -575,7 +575,7 @@ onMounted(() => {
 
   <div
     v-if="!store.isClientReady"
-    class="fixed inset-0 z-[120] bg-black/30 backdrop-blur-[2px] flex items-center justify-center text-white"
+    class="fixed inset-0 z-[120] bg-black/30 flex items-center justify-center text-white"
   >
     <div class="flex flex-col items-center gap-3 px-6 py-4 bg-black/60 rounded-2xl border border-white/10">
       <div class="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
@@ -587,7 +587,7 @@ onMounted(() => {
     <button
       v-if="showBackToTop"
       @click="scrollToTop"
-      class="fixed bottom-6 right-6 z-[100] w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white shadow-lg flex items-center justify-center hover:bg-white/40 active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer"
+      class="fixed bottom-6 right-6 z-[100] w-12 h-12 rounded-full bg-surface/20 border border-white/30 text-white shadow-lg flex items-center justify-center hover:bg-surface/40 active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer"
       title="返回首页"
     >
       <svg

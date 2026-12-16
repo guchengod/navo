@@ -1,12 +1,12 @@
 <template>
   <div
-    class="absolute bottom-12 right-2 bg-white rounded-xl shadow-xl border border-gray-200 p-3 z-[9999] w-56" v-fade-in
+    class="absolute bottom-12 right-2 bg-surface rounded-xl shadow-xl border border-line p-3 z-[9999] w-56" v-fade-in
     @click.stop
     @mousedown.stop
     @touchstart.stop
     @pointerdown.stop
   >
-    <div class="mb-2 text-xs font-bold text-gray-500 flex justify-between items-center">
+    <div class="mb-2 text-xs font-bold text-ink-muted flex justify-between items-center">
       <span>调整尺寸</span>
       <span class="text-blue-600">{{ formatSize(currentCols) }} x {{ formatSize(currentRows) }}</span>
     </div>
@@ -20,7 +20,7 @@
         @click="selectSize(i)"
       ></div>
     </div>
-    <div class="mt-2 text-xs text-gray-500 text-center">
+    <div class="mt-2 text-xs text-ink-muted text-center">
       点击选择网格大小
     </div>
   </div>
@@ -66,7 +66,7 @@ const getCellClass = (i: number) => {
   if (c <= targetC && r <= targetR) {
     return 'bg-blue-500 border-blue-600 scale-105'
   }
-  return 'bg-gray-50 border-gray-200 hover:bg-blue-50 hover:border-blue-200'
+  return 'bg-surface-muted border-line hover:bg-blue-50 hover:border-blue-200'
 }
 
 const selectSize = (i: number) => {

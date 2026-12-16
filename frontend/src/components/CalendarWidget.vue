@@ -244,7 +244,7 @@ const toggleDay = (key: string) => {
     @mouseleave="isHovered = false"
     :class="[
       widget.textColor ? '' : 'text-white',
-      'rounded-2xl backdrop-blur border border-white/10',
+      'rounded-2xl border border-white/10',
     ]"
     :style="{
       backgroundColor: `rgba(0, 0, 0, ${widget.opacity ?? 0.35})`,
@@ -253,7 +253,7 @@ const toggleDay = (key: string) => {
   >
     <button
       @click.stop="toggleStyle"
-      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-black/10 active:scale-95"
+      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95"
       title="切换视图"
       :class="widget.data?.style !== 'day' ? 'text-white/70' : 'text-white'"
     >
@@ -301,7 +301,7 @@ const toggleDay = (key: string) => {
         >
           {{ now.getMonth() + 1 }}
         </div>
-        <div class="text-xs md:text-xs opacity-60 tracking-widest uppercase mb-0.5">
+        <div class="text-xs md:text-xs tracking-widest uppercase mb-0.5">
           {{ yearMonth }}
         </div>
         <div class="text-lg md:text-2xl font-bold opacity-90 leading-tight truncate">
@@ -309,11 +309,11 @@ const toggleDay = (key: string) => {
         </div>
         <div class="flex items-center gap-2 mt-1">
           <span
-            class="text-xs md:text-xs bg-white/20 px-1.5 py-0.5 rounded backdrop-blur-md whitespace-nowrap"
+            class="text-xs md:text-xs bg-surface/20 px-1.5 py-0.5 rounded whitespace-nowrap"
           >
             {{ weekDay }}
           </span>
-          <span class="text-xs md:text-xs opacity-60 truncate">{{ lunarYear }}</span>
+          <span class="text-xs md:text-xs truncate">{{ lunarYear }}</span>
         </div>
         <div class="mt-1 truncate text-xs md:text-xs text-white/70">
           {{ todaySummary }}
@@ -325,7 +325,7 @@ const toggleDay = (key: string) => {
       <div class="flex items-center justify-center gap-1 mb-1 leading-none">
         <button aria-label="上个月"
           @click.stop="prevMonth"
-          class="p-0.5 md:p-1 hover:bg-white/10 rounded text-white/70 transition-colors"
+          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-white/70 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -348,7 +348,7 @@ const toggleDay = (key: string) => {
         </span>
         <button aria-label="下个月"
           @click.stop="nextMonth"
-          class="p-0.5 md:p-1 hover:bg-white/10 rounded text-white/70 transition-colors"
+          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-white/70 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -366,7 +366,7 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-xs md:text-[12px] leading-none text-white/60"
+        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-xs md:text-[0.75rem] leading-none text-white/60"
       >
         <div v-for="d in ['日', '一', '二', '三', '四', '五', '六']" :key="d" class="font-medium">
           {{ d }}
@@ -374,7 +374,7 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-xs md:text-[12px] content-start text-white/90"
+        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-xs md:text-[0.75rem] content-start text-white/90"
       >
         <div v-pressable
           v-for="(d, i) in calendarDays"
@@ -382,8 +382,8 @@ const toggleDay = (key: string) => {
           class="aspect-auto md:aspect-square flex items-center justify-center rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           :class="{
             'text-blue-300 font-bold': d.today,
-            'hover:bg-white/10': d.current && !d.today,
-            'bg-white/10': d.key && selectedDate === d.key,
+            'hover:bg-surface/10': d.current && !d.today,
+            'bg-surface/10': d.key && selectedDate === d.key,
             invisible: !d.current,
             'cursor-pointer': d.current,
           }"
@@ -405,16 +405,16 @@ const toggleDay = (key: string) => {
             >
             <span
               v-if="d.key && tasksOn(d.key).length"
-              class="mt-0.5 flex h-[4px] items-center gap-[2px] leading-none"
+              class="mt-0.5 flex h-[0.25rem] items-center gap-[0.125rem] leading-none"
             >
               <i
                 v-for="task in tasksOn(d.key).filter((item) => !item.done).slice(0, 3)"
                 :key="task.id"
-                class="h-1 w-1 rounded-full bg-white/85"
+                class="h-1 w-1 rounded-full bg-surface/85"
               ></i>
               <i
                 v-if="!tasksOn(d.key).some((item) => !item.done)"
-                class="h-1 w-1 rounded-full bg-white/35"
+                class="h-1 w-1 rounded-full bg-surface/35"
               ></i>
               <span
                 v-if="tasksOn(d.key).filter((item) => !item.done).length > 3"
@@ -428,7 +428,7 @@ const toggleDay = (key: string) => {
 
       <div
         v-if="selectedDate"
-        class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg backdrop-blur"
+        class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg"
         @click.stop
       >
         <div class="px-1.5 pb-1 text-xs text-white/50">{{ selectedLabel }}</div>
@@ -436,7 +436,7 @@ const toggleDay = (key: string) => {
           v-for="task in selectedTasks"
           :key="task.id"
           type="button"
-          class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-white/10"
+          class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-surface/10"
           :class="task.done ? 'text-white/40 line-through' : 'text-white/85'"
           @click="requestTodoEdit(task.id)"
         >

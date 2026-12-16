@@ -38,6 +38,20 @@ export default defineConfig(({ mode }) => {
           if (typeof warning.message === "string" && warning.message.includes("external")) return;
           warn(warning);
         },
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return;
+            // 仅按需加载的 widget 重依赖不并入公共 vendor，保留在各自异步 chunk 中
+            if (id.includes("pdfjs-dist") || id.includes("lunar-javascript")) return;
+            if (id.includes("animejs")) return "vendor-anime";
+            if (id.includes("grid-layout-plus") || id.includes("vue-draggable-plus")) return "vendor-grid";
+            if (id.includes("@vueuse")) return "vendor-vueuse";
+            if (id.includes("vue-i18n") || id.includes("@intlify")) return "vendor-i18n";
+            if (id.includes("/vue/") || id.includes("@vue/") || id.includes("pinia")) return "vendor-vue";
+            if (id.includes("dompurify") || id.includes("fuse.js") || id.includes("idb") || id.includes("uuid")) return "vendor-utils";
+            return "vendor-misc";
+          },
+        },
       },
     },
     plugins: [vue(), mode === "development" && vueDevTools()],

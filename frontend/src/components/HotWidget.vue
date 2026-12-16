@@ -25,26 +25,26 @@ const tabs = ref<TabConfig[]>([
   {
     id: "weibo",
     label: "微博",
-    icon: "🔥",
-    activeClass: "text-white bg-white/15",
-    barClass: "bg-white/60",
-    indexClass: "text-white bg-white/15",
+    icon: "",
+    activeClass: "text-white bg-surface/15",
+    barClass: "bg-surface/60",
+    indexClass: "text-white bg-surface/15",
   },
   {
     id: "news",
     label: "中新网",
-    icon: "🗞️",
-    activeClass: "text-white bg-white/15",
-    barClass: "bg-white/60",
-    indexClass: "text-white bg-white/15",
+    icon: "",
+    activeClass: "text-white bg-surface/15",
+    barClass: "bg-surface/60",
+    indexClass: "text-white bg-surface/15",
   },
   {
     id: "bilibili",
     label: "B站",
-    icon: "📺",
-    activeClass: "text-white bg-white/15",
-    barClass: "bg-white/60",
-    indexClass: "text-white bg-white/15",
+    icon: "",
+    activeClass: "text-white bg-surface/15",
+    barClass: "bg-surface/60",
+    indexClass: "text-white bg-surface/15",
   },
 ]);
 
@@ -176,7 +176,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl backdrop-blur border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow"
+    class="w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow"
     :style="{
       backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
       color: '#fff',
@@ -184,7 +184,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
   >
     <VueDraggable
       v-model="tabs"
-      class="flex border-b border-white/10 bg-white/10 select-none"
+      class="flex border-b border-white/10 bg-surface/10 select-none"
       :animation="150"
       :disabled="isEditMode"
     >
@@ -196,10 +196,9 @@ const handleScrollIsolation = (e: WheelEvent) => {
         :class="
           activeTab === tab.id
             ? tab.activeClass
-            : 'text-white/60 hover:bg-white/10 hover:text-white'
+            : 'text-white/60 hover:bg-surface/10 hover:text-white'
         "
       >
-        <span class="text-sm">{{ tab.icon }}</span>
         <span>{{ tab.label }}</span>
         <div
           v-if="activeTab === tab.id"
@@ -223,14 +222,14 @@ const handleScrollIsolation = (e: WheelEvent) => {
             :key="index"
             :href="item.url"
             target="_blank"
-            class="block px-3 py-1 hover:bg-white/10 transition-colors group/item flex items-start gap-2"
+            class="block px-3 py-1 hover:bg-surface/10 transition-colors group/item flex items-start gap-2"
           >
             <span
               class="text-xs font-bold min-w-[1.25rem] h-5 flex items-center justify-center rounded mt-0.5 transition-colors"
               :class="
                 index < 3
                   ? tabs.find((t) => t.id === activeTab)?.indexClass
-                  : 'text-white/60 bg-white/10'
+                  : 'text-white/60 bg-surface/10'
               "
             >
               {{ index + 1 }}

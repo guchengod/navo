@@ -476,7 +476,7 @@ const listIcon = computed(() => {
 
 <template>
   <div
-    class="todo-widget w-full h-full rounded-2xl backdrop-blur border border-white/10 overflow-hidden flex flex-col text-white p-3"
+    class="todo-widget w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white p-3"
     :style="{
       backgroundColor: `rgba(0,0,0,${widgetOpacity})`,
       color: widget.textColor || '#fff',
@@ -529,7 +529,7 @@ const listIcon = computed(() => {
       <span class="flex-1"></span>
       <button
         type="button"
-        class="grid h-6 w-6 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        class="grid h-6 w-6 place-items-center rounded-lg text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
         aria-label="切换列表"
         @click.stop="toggleListPop"
         ref="listBtnRef"
@@ -546,7 +546,7 @@ const listIcon = computed(() => {
         <div
           v-if="listOpen"
           ref="listPopRef"
-          class="fixed z-[90] min-w-[180px] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.96)] p-1.5 shadow-xl backdrop-blur"
+          class="fixed z-[90] min-w-[11.25rem] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.96)] p-1.5 shadow-xl"
           :style="listPopStyle"
           @click.stop
         >
@@ -555,8 +555,8 @@ const listIcon = computed(() => {
             v-for="list in TODO_SMART_LISTS"
             :key="list.id"
             type="button"
-            class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-white/10"
-            :class="list.id === activeList ? 'bg-white/10 text-white' : 'text-white/70'"
+            class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-surface/10"
+            :class="list.id === activeList ? 'bg-surface/10 text-white' : 'text-white/70'"
             :aria-current="list.id === activeList"
             @click="selectList(list.id)"
           >
@@ -611,7 +611,7 @@ const listIcon = computed(() => {
     <div v-if="doneTasks.length" class="mt-1 flex-none border-t border-white/10 pt-1">
       <button
         type="button"
-        class="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-white/10"
+        class="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-surface/10"
         :aria-expanded="completedOpen"
         @click="completedOpen = !completedOpen"
       >
@@ -641,7 +641,7 @@ const listIcon = computed(() => {
     </div>
 
     <div class="mt-2 flex items-center gap-2 border-t border-white/10 pt-2">
-      <svg class="h-[18px] w-[18px] flex-none text-white/70" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+      <svg class="h-[1.125rem] w-[1.125rem] flex-none text-white/70" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M10 4.2v11.6M4.2 10h11.6" />
       </svg>
       <input

@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
           <button
             ref="closeRef"
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             aria-label="关闭查看器"
             @click="close"
           >
@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
           <div class="ml-auto flex items-center gap-1">
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-white/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-surface/10 hover:text-white"
               aria-label="上一张"
               :disabled="!hasPrev"
               @click="go(-1)"
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-white/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-surface/10 hover:text-white"
               aria-label="下一张"
               :disabled="!hasNext"
               @click="go(1)"
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
             <button
               v-if="current?.kind === 'photo'"
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white"
               aria-label="放大"
               @click="zoom = 2.5"
             >
@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
             <button
               v-if="current?.kind === 'photo'"
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white"
               aria-label="缩小"
               @click="resetZoom"
             >
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-white/10 hover:text-white md:hidden"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white md:hidden"
               aria-label="显示信息"
               :aria-pressed="infoOpen"
               @click="infoOpen = !infoOpen"
@@ -238,7 +238,7 @@ onBeforeUnmount(() => {
 
         <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4">
           <template v-if="current?.kind === 'photo'">
-            <img aria-label="image click" v-pressable decoding="async" loading="lazy"
+            <img aria-label="切换图片显示" v-pressable decoding="async" loading="lazy"
               :src="current.file"
               :alt="current.name"
               class="max-h-full max-w-full select-none object-contain transition-transform duration-200"
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
             ></video>
           </template>
           <template v-else-if="current">
-            <div class="flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
+            <div class="flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/10 bg-surface/5 p-6 text-center">
               <span class="rounded border border-white/15 px-2 py-1 font-mono text-xs text-white/60">
                 {{ (current.name.split(".").pop() || "IMG").toUpperCase() }}
               </span>
@@ -270,7 +270,7 @@ onBeforeUnmount(() => {
               <a
                 :href="current.file"
                 :download="current.name"
-                class="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-900"
+                class="rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
               >
                 下载原图
               </a>
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
           <button
             v-if="hasPrev"
             type="button"
-            class="absolute left-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-white/10 md:left-4"
+            class="absolute left-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:left-4"
             aria-label="上一张"
             @click="go(-1)"
           >
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
           <button
             v-if="hasNext"
             type="button"
-            class="absolute right-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-white/10 md:right-4"
+            class="absolute right-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:right-4"
             aria-label="下一张"
             @click="go(1)"
           >
@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
       </div>
 
       <aside
-        class="flex min-h-0 flex-col gap-0 overflow-y-auto border-white/10 bg-[#121820] p-4 md:w-[300px] md:border-l"
+        class="flex min-h-0 flex-col gap-0 overflow-y-auto border-white/10 bg-[#121820] p-4 md:w-[18.75rem] md:border-l"
         :class="infoOpen ? 'max-h-[45vh] border-t' : 'hidden md:flex'"
       >
         <p class="break-all font-mono text-sm text-white/90">{{ current?.name }}</p>
@@ -329,13 +329,13 @@ onBeforeUnmount(() => {
             v-if="current"
             :href="current.file"
             :download="current.name"
-            class="flex h-8 items-center justify-center rounded-lg bg-white text-xs font-semibold text-gray-900 hover:bg-gray-100"
+            class="flex h-8 items-center justify-center rounded-lg bg-surface text-xs font-semibold text-ink hover:bg-surface-raised"
           >
             下载原图
           </a>
           <button
             type="button"
-            class="flex h-8 items-center justify-center rounded-lg border border-white/10 text-xs text-white/80 hover:bg-white/10"
+            class="flex h-8 items-center justify-center rounded-lg border border-white/10 text-xs text-white/80 hover:bg-surface/10"
             @click="copyPath"
           >
             复制路径

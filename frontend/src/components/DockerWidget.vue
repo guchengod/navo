@@ -467,7 +467,7 @@ const fetchDockerInfo = async (silent = true) => {
       dockerState.value = "ready";
       dockerInfo.value = data.info;
       if (!silent) {
-        showToast("✅ Docker 连接成功");
+        showToast("Docker 连接成功");
       }
     } else {
       dockerState.value = data.state || "unavailable";
@@ -476,12 +476,12 @@ const fetchDockerInfo = async (silent = true) => {
         if (!silent) showToast("Docker 服务已关闭");
         return;
       }
-      if (!silent) showToast(`❌ 连接失败: ${data.error}`);
+      if (!silent) showToast(`连接失败: ${data.error}`);
     }
   } catch (e: unknown) {
     if (!silent) {
       const msg = e instanceof Error ? e.message : String(e);
-      showToast("❌ 网络错误: " + msg);
+      showToast("网络错误: " + msg);
     }
   }
 };
@@ -1585,7 +1585,7 @@ onUnmounted(() => {
           >
             <span
               v-if="updateStatus?.isChecking"
-              class="dp-spinner"
+              class="dp-spinner animate-spin"
               aria-hidden="true"
             ></span>
             {{
@@ -2034,12 +2034,10 @@ onUnmounted(() => {
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;
-  animation: dp-spin 700ms linear infinite;
+
 }
 
-@keyframes dp-spin {
-  to { transform: rotate(360deg); }
-}
+
 
 .dp-warning {
   margin-top: 10px;
@@ -2509,8 +2507,6 @@ onUnmounted(() => {
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(9, 15, 27, 0.34);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  backdrop-filter: blur(20px) saturate(1.35);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 34px -18px rgba(2, 6, 23, 0.75);
   color: #f7fafc;
   font-size: 13px;
@@ -2880,8 +2876,6 @@ onUnmounted(() => {
   background: rgba(12, 19, 34, 0.94);
   color: rgba(247, 250, 252, 0.66);
   font-size: 11px;
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: 0 18px 36px -20px rgba(2, 6, 23, 0.9);
 }
 .dp-sort-menu button {
@@ -2951,9 +2945,7 @@ onUnmounted(() => {
   background: rgba(9, 15, 27, 0.22);
   box-shadow: none;
   padding: 8px 10px;
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-}
+  }
 .dp-caps[data-tier="m"] {
   --cap-h: 26px;
   --cap-gap: 2px;
@@ -3056,7 +3048,7 @@ onUnmounted(() => {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+
     transition-duration: 0.01ms !important;
   }
 }

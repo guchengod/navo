@@ -109,7 +109,7 @@ const confirmCrop = () => {
     <input aria-label="上传图标" ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileChange" />
 
     <div v-pressable
-      class="w-full h-32 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative overflow-hidden"
+      class="w-full h-32 border-2 border-dashed border-line-strong rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative overflow-hidden"
       @click="triggerSelect"
     >
       <!--
@@ -131,12 +131,12 @@ const confirmCrop = () => {
         class="z-10 flex flex-col items-center justify-center"
         :class="
           modelValue
-            ? 'opacity-0 group-hover:opacity-100 bg-white/80 absolute inset-0 transition-opacity'
+            ? 'opacity-0 group-hover:opacity-100 bg-surface/80 absolute inset-0 transition-opacity'
             : ''
         "
       >
-        <span class="text-2xl text-gray-500 mb-1 group-hover:text-blue-500">+</span>
-        <span class="text-xs text-gray-500 group-hover:text-blue-600">{{
+        <span class="text-2xl text-ink-muted mb-1 group-hover:text-blue-500">+</span>
+        <span class="text-xs text-ink-muted group-hover:text-blue-600">{{
           uploadOnly ? "点击上传" : crop ? "点击上传 / 裁剪" : "从壁纸库选择"
         }}</span>
       </div>
@@ -146,14 +146,14 @@ const confirmCrop = () => {
 
     <div
       v-if="showCropper"
-      class="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm"
+      class="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center p-4"
     >
       <div
-        class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[500px]"
+        class="bg-surface w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[31.25rem]"
       >
-        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
-          <h3 class="font-bold text-gray-700">裁剪图片</h3>
-          <button @click="showCropper = false" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-xl">
+        <div class="px-4 py-3 border-b border-line flex justify-between items-center">
+          <h3 class="font-bold text-ink-secondary">裁剪图片</h3>
+          <button @click="showCropper = false" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-xl">
             &times;
           </button>
         </div>
@@ -173,7 +173,6 @@ const confirmCrop = () => {
 
         <!-- Zoom Slider -->
         <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
-          <span class="text-gray-500 text-xs">🔍</span>
           <input aria-label="图标缩放"
             type="range"
             min="0.1"
@@ -183,15 +182,15 @@ const confirmCrop = () => {
             @input="onZoomChange"
             class="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
           />
-          <span class="text-gray-500 text-xs font-mono w-10 text-right"
+          <span class="text-ink-muted text-xs font-mono w-10 text-right"
             >{{ Math.round(zoom * 100) }}%</span
           >
         </div>
 
-        <div class="p-4 bg-gray-50 flex justify-end gap-3">
+        <div class="p-4 bg-surface-muted flex justify-end gap-3">
           <button
             @click="showCropper = false"
-            class="px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-200 transition-colors"
+            class="px-4 py-2 rounded-lg text-ink-secondary hover:bg-line transition-colors"
           >
             取消
           </button>

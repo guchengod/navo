@@ -301,15 +301,15 @@ watch(
 onUnmounted(() => window.removeEventListener("keydown", onKey));
 
 const iconBtn =
-  "grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 dark:text-gray-400 dark:hover:text-white";
+  "grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink dark:text-ink-faint dark:hover:text-white";
 const tBtn =
-  "mini-tbtn grid shrink-0 place-items-center rounded-full text-gray-700 transition-colors hover:bg-[rgba(127,140,160,.16)] dark:text-gray-200";
+  "mini-tbtn grid shrink-0 place-items-center rounded-full text-ink-secondary transition-colors hover:bg-[rgba(127,140,160,.16)] dark:text-gray-200";
 const headBtnPrimary =
   "mini-head-btn grid shrink-0 place-items-center rounded-lg bg-blue-500 text-white transition-colors hover:bg-blue-600 disabled:pointer-events-none disabled:opacity-40";
 const headBtnSecondary =
-  "mini-head-btn grid shrink-0 place-items-center rounded-lg border border-black/10 bg-white/60 text-gray-700 transition-colors hover:bg-white/85 disabled:pointer-events-none disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-gray-200";
+  "mini-head-btn grid shrink-0 place-items-center rounded-lg border border-black/10 bg-surface/60 text-ink-secondary transition-colors hover:bg-surface/85 disabled:pointer-events-none disabled:opacity-40 dark:border-white/15 dark:bg-surface/10 dark:text-gray-200";
 const pageBtn =
-  "mini-page-btn grid place-items-center rounded-md text-xs font-semibold tabular-nums text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 disabled:pointer-events-none disabled:opacity-35 dark:text-gray-400 dark:hover:text-white";
+  "mini-page-btn grid place-items-center rounded-md text-xs font-semibold tabular-nums text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink disabled:pointer-events-none disabled:opacity-35 dark:text-ink-faint dark:hover:text-white";
 </script>
 
 <template>
@@ -319,7 +319,7 @@ const pageBtn =
     variant="dialog"
     close-on-overlay
     overlay-class="p-0 sm:p-6"
-    panel-class="flex h-full w-full max-w-[860px] flex-col overflow-hidden border-0 bg-white/85 shadow-2xl backdrop-blur-xl dark:bg-[rgba(31,41,55,0.88)] sm:h-[640px] sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-black/10 dark:sm:border-white/15"
+    panel-class="flex h-full w-full max-w-[53.75rem] flex-col overflow-hidden border-0 bg-surface/85 shadow-2xl dark:bg-[rgba(31,41,55,0.88)] sm:h-[40rem] sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-black/10 dark:sm:border-white/15"
     @close="emit('close')"
   >
     <header
@@ -327,7 +327,7 @@ const pageBtn =
     >
       <button
         type="button"
-        class="shrink-0 rounded-full"
+        class="shrink-0 rounded-lg"
         :aria-label="panelView === 'lyrics' ? '返回列表' : '查看歌词'"
         :title="panelView === 'lyrics' ? '返回列表' : '查看歌词'"
         @click="panelView = panelView === 'lyrics' ? 'list' : 'lyrics'"
@@ -338,15 +338,15 @@ const pageBtn =
           :art-class="artClass"
           :is-playing="isPlaying"
           :cover-url="currentCoverUrl || undefined"
-          label-class="h-[26px] w-[26px] text-xs"
+          label-class="h-[1.625rem] w-[1.625rem] text-xs"
         />
       </button>
       <span class="min-w-0 flex-1">
         <span
-          class="block truncate text-base font-bold leading-tight text-gray-900 dark:text-gray-100"
+          class="block truncate text-base font-bold leading-tight text-ink dark:text-gray-100"
           >{{ displayTitle(currentName) || "暂无歌曲" }}</span
         >
-        <span v-if="subText" class="block truncate text-xs text-gray-500 dark:text-gray-400">{{
+        <span v-if="subText" class="block truncate text-xs text-ink-muted dark:text-ink-faint">{{
           subText
         }}</span>
       </span>
@@ -359,7 +359,7 @@ const pageBtn =
       >
         <button
           type="button"
-          :class="[tBtn, playbackMode !== 'sequence' ? 'bg-[rgba(59,130,246,.14)] text-blue-600 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200']"
+          :class="[tBtn, playbackMode !== 'sequence' ? 'bg-[rgba(59,130,246,.14)] text-blue-600 dark:text-blue-400' : 'text-ink-secondary dark:text-gray-200']"
           :aria-label="modeAria"
           :aria-pressed="playbackMode !== 'sequence'"
           :title="modeLabel"
@@ -367,7 +367,7 @@ const pageBtn =
         >
           <svg
             v-if="playbackMode === 'sequence'"
-            class="h-[18px] w-[18px]"
+            class="h-[1.125rem] w-[1.125rem]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -383,7 +383,7 @@ const pageBtn =
           </svg>
           <svg
             v-else-if="playbackMode === 'random'"
-            class="h-[18px] w-[18px]"
+            class="h-[1.125rem] w-[1.125rem]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -400,7 +400,7 @@ const pageBtn =
           </svg>
           <svg
             v-else
-            class="h-[18px] w-[18px]"
+            class="h-[1.125rem] w-[1.125rem]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -425,13 +425,13 @@ const pageBtn =
 
         <button
           type="button"
-          class="mini-play grid h-12 w-12 shrink-0 place-items-center rounded-full bg-blue-500 text-white transition hover:bg-blue-600 sm:h-[46px] sm:w-[46px]"
+          class="mini-play grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-blue-500 text-white transition hover:bg-blue-600 sm:h-[2.875rem] sm:w-[2.875rem]"
           aria-label="播放或暂停"
           @click="emit('toggle')"
         >
           <svg
             v-if="isPlaying"
-            class="h-[20px] w-[20px]"
+            class="h-[1.25rem] w-[1.25rem]"
             viewBox="0 0 16 16"
             fill="currentColor"
             aria-hidden="true"
@@ -440,7 +440,7 @@ const pageBtn =
           </svg>
           <svg
             v-else
-            class="h-[20px] w-[20px]"
+            class="h-[1.25rem] w-[1.25rem]"
             viewBox="0 0 16 16"
             fill="currentColor"
             aria-hidden="true"
@@ -455,7 +455,7 @@ const pageBtn =
           </svg>
         </button>
 
-        <span class="mini-volume flex items-center gap-2 text-gray-500 dark:text-gray-400">
+        <span class="mini-volume flex items-center gap-2 text-ink-muted dark:text-ink-faint">
           <svg
             class="h-4 w-4 shrink-0"
             viewBox="0 0 16 16"
@@ -504,7 +504,7 @@ const pageBtn =
     </header>
 
     <div
-      class="flex items-center gap-2.5 border-b border-black/10 px-4 pb-2 pt-1.5 text-xs tabular-nums text-gray-500 dark:border-white/10 dark:text-gray-400"
+      class="flex items-center gap-2.5 border-b border-black/10 px-4 pb-2 pt-1.5 text-xs tabular-nums text-ink-muted dark:border-white/10 dark:text-ink-faint"
       role="group"
       aria-label="播放进度"
     >
@@ -525,23 +525,23 @@ const pageBtn =
 
     <div
       v-if="panelView === 'list'"
-      class="flex gap-[22px] border-b border-black/10 px-4 dark:border-white/10"
+      class="flex gap-[1.375rem] border-b border-black/10 px-4 dark:border-white/10"
       role="tablist"
       aria-label="播放列表切换"
     >
       <button
         type="button"
-        class="-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-3 text-[13px] font-semibold transition-colors"
-        :class="activeTab === 'up' ? 'border-blue-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+        class="-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-3 text-[0.8125rem] font-semibold transition-colors"
+        :class="activeTab === 'up' ? 'border-blue-500 text-ink dark:text-gray-100' : 'border-transparent text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'"
         :aria-pressed="activeTab === 'up'"
         @click="activeTab = 'up'"
       >
         待播放列表
         <span
-          class="inline-flex items-center gap-1 rounded-md bg-[rgba(127,140,160,.20)] px-1.5 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-200"
+          class="inline-flex items-center gap-1 rounded-md bg-[rgba(127,140,160,.20)] px-1.5 py-0.5 text-xs font-semibold text-ink-secondary dark:text-gray-200"
           :title="`${upNext.length} 首`"
         >
-          <svg class="h-3 w-3 text-gray-500 dark:text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <svg class="h-3 w-3 text-ink-muted dark:text-ink-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
           </svg>
           {{ upNext.length }}
@@ -549,8 +549,8 @@ const pageBtn =
       </button>
       <button
         type="button"
-        class="-mb-px border-b-2 pb-2.5 pt-3 text-[13px] font-semibold transition-colors"
-        :class="activeTab === 'all' ? 'border-blue-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'"
+        class="-mb-px border-b-2 pb-2.5 pt-3 text-[0.8125rem] font-semibold transition-colors"
+        :class="activeTab === 'all' ? 'border-blue-500 text-ink dark:text-gray-100' : 'border-transparent text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white'"
         :aria-pressed="activeTab === 'all'"
         @click="activeTab = 'all'"
       >
@@ -563,12 +563,12 @@ const pageBtn =
       aria-label="待播放列表"
     >
       <div class="mb-1 flex items-center gap-2">
-        <span class="text-[13px] font-bold text-gray-900 dark:text-gray-100">待播放列表</span>
+        <span class="text-[0.8125rem] font-bold text-ink dark:text-gray-100">待播放列表</span>
         <span
-          class="inline-flex items-center gap-1 rounded-md bg-[rgba(127,140,160,.20)] px-1.5 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-200"
+          class="inline-flex items-center gap-1 rounded-md bg-[rgba(127,140,160,.20)] px-1.5 py-0.5 text-xs font-semibold text-ink-secondary dark:text-gray-200"
           :title="`${upNext.length} 首`"
         >
-          <svg class="h-3 w-3 text-gray-500 dark:text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <svg class="h-3 w-3 text-ink-muted dark:text-ink-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
           </svg>
           {{ upNext.length }}
@@ -582,7 +582,7 @@ const pageBtn =
             title="播放全部"
             @click="emit('playAll')"
           >
-            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4.8 5.6v12.8L14.5 12z" fill="currentColor" stroke="none" />
               <path d="M16.8 6.8H21.5M16.8 12H21.5M16.8 17.2H21.5" stroke-width="2.4" />
             </svg>
@@ -595,7 +595,7 @@ const pageBtn =
             title="随机播放"
             @click="emit('shuffleAll')"
           >
-            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 3h5v5" />
               <path d="M4 20 21 3" />
               <path d="M21 16v5h-5" />
@@ -606,7 +606,7 @@ const pageBtn =
           <button
             v-if="upNext.length"
             type="button"
-            class="rounded-lg px-2 py-1 text-xs font-semibold text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            class="rounded-lg px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink dark:text-ink-faint dark:hover:text-white"
             @click="emit('upClear')"
           >
             清空待播
@@ -620,33 +620,33 @@ const pageBtn =
         data-queue-row
         class="grid min-h-11 grid-cols-[28px_36px_minmax(0,1fr)_36px_36px_36px] items-center gap-2.5 border-t border-black/5 px-1 dark:border-white/10 sm:grid-cols-[34px_32px_minmax(0,1fr)_32px_32px_32px]"
       >
-        <span class="text-xs tabular-nums text-gray-500">{{ entry.pos + 1 }}</span>
-        <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
+        <span class="text-xs tabular-nums text-ink-muted">{{ entry.pos + 1 }}</span>
+        <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-ink-muted dark:bg-surface/10 dark:text-ink-faint sm:h-8 sm:w-8" aria-hidden="true">
           <img decoding="async" loading="lazy" v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
           <span v-else>{{ trackInitial(entry.name) }}</span>
         </span>
         <span v-pressable class="min-w-0 cursor-pointer" @click="emit('upPlay', entry.pos)">
-          <b class="block truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">{{
+          <b class="block truncate text-[0.8125rem] font-semibold text-ink dark:text-gray-100">{{
             trackTitle(entry.name)
           }}</b>
-          <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{
+          <span class="block truncate text-xs text-ink-muted dark:text-ink-faint">{{
             upSub(entry.name)
           }}</span>
         </span>
         <button
           type="button"
-          class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-blue-600 dark:text-gray-400 sm:h-8 sm:w-8"
+          class="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-blue-600 dark:text-ink-faint sm:h-8 sm:w-8"
           aria-label="播放"
           title="播放"
           @click="emit('upPlay', entry.pos)"
         >
-          <svg class="h-[13px] w-[13px]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <svg class="h-[0.8125rem] w-[0.8125rem]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M4 2.6v10.8L13 8z" />
           </svg>
         </button>
         <button
           type="button"
-          class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 disabled:pointer-events-none disabled:opacity-35 dark:text-gray-400 dark:hover:text-white sm:h-8 sm:w-8"
+          class="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink disabled:pointer-events-none disabled:opacity-35 dark:text-ink-faint dark:hover:text-white sm:h-8 sm:w-8"
           :disabled="entry.pos === 0"
           aria-label="上移"
           title="上移"
@@ -665,7 +665,7 @@ const pageBtn =
         </button>
         <button
           type="button"
-          class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 disabled:pointer-events-none disabled:opacity-35 dark:text-gray-400 dark:hover:text-white sm:h-8 sm:w-8"
+          class="grid h-9 w-9 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink disabled:pointer-events-none disabled:opacity-35 dark:text-ink-faint dark:hover:text-white sm:h-8 sm:w-8"
           :disabled="entry.pos === upNext.length - 1"
           aria-label="下移"
           title="下移"
@@ -685,7 +685,7 @@ const pageBtn =
       </div>
       <div
         v-if="!upNext.length"
-        class="border-t border-black/5 px-1 py-2 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400"
+        class="border-t border-black/5 px-1 py-2 text-xs text-ink-muted dark:border-white/10 dark:text-ink-faint"
       >
         暂无待播放歌曲，在「全部歌曲」点 + 加入
       </div>
@@ -697,7 +697,7 @@ const pageBtn =
         role="group"
         aria-label="待播放列表分页"
       >
-        <span class="text-xs tabular-nums text-gray-500 dark:text-gray-400"
+        <span class="text-xs tabular-nums text-ink-muted dark:text-ink-faint"
           >第 {{ queuePage }} / {{ queuePageCount }} 页</span
         >
         <span class="ml-auto flex items-center gap-1">
@@ -713,7 +713,7 @@ const pageBtn =
             </svg>
           </button>
           <template v-for="(p, pi) in queuePageWindow" :key="`q-${p}-${pi}`">
-            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-500">…</span>
+            <span v-if="p === 'gap'" class="px-0.5 text-xs text-ink-muted">…</span>
             <button
               v-else
               type="button"
@@ -743,7 +743,7 @@ const pageBtn =
     <div v-if="panelView === 'list' && activeTab === 'all'" class="flex min-h-0 flex-1 flex-col">
       <div class="flex flex-wrap items-center gap-2.5 px-4 pb-2.5 pt-3">
         <label
-          class="flex h-9 min-w-[170px] flex-1 items-center gap-2 rounded-lg border border-black/10 bg-white/60 px-3 text-gray-500 dark:border-white/15 dark:bg-white/10 dark:text-gray-400"
+          class="flex h-9 min-w-[10.625rem] flex-1 items-center gap-2 rounded-lg border border-black/10 bg-surface/60 px-3 text-ink-muted dark:border-white/15 dark:bg-surface/10 dark:text-ink-faint"
         >
           <svg class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="7" cy="7" r="4.5" />
@@ -754,10 +754,10 @@ const pageBtn =
             type="search"
             placeholder="搜索歌曲 / 歌手 / 专辑"
             aria-label="搜索歌曲"
-            class="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-gray-100"
+            class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted dark:text-gray-100"
           />
         </label>
-        <span class="inline-flex overflow-hidden rounded-lg border border-black/10 bg-white/60 dark:border-white/15 dark:bg-white/10" role="group" aria-label="全部歌曲查看方式">
+        <span class="inline-flex overflow-hidden rounded-lg border border-black/10 bg-surface/60 dark:border-white/15 dark:bg-surface/10" role="group" aria-label="全部歌曲查看方式">
           <button
             v-for="(opt, oi) in groupModeOptions"
             :key="opt.value"
@@ -767,7 +767,7 @@ const pageBtn =
               oi > 0 && 'border-l border-black/10 dark:border-white/15',
               groupMode === opt.value
                 ? 'bg-[rgba(59,130,246,.14)] text-blue-600 dark:text-blue-400'
-                : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white',
+                : 'text-ink-muted hover:text-ink dark:text-ink-faint dark:hover:text-white',
             ]"
             :aria-pressed="groupMode === opt.value"
             @click="groupMode = opt.value"
@@ -776,10 +776,10 @@ const pageBtn =
           </button>
         </span>
       </div>
-      <div class="min-h-[120px] flex-1 overflow-y-auto">
+      <div class="min-h-[7.5rem] flex-1 overflow-y-auto">
         <template v-if="tracks.length">
           <div
-            class="songs-head grid items-center gap-2.5 bg-[rgba(127,140,160,.10)] px-4 text-xs font-bold tracking-wide text-gray-500"
+            class="songs-head grid items-center gap-2.5 bg-[rgba(127,140,160,.10)] px-4 text-xs font-bold tracking-wide text-ink-muted"
           >
             <span>曲序</span><span>歌曲</span>
             <span class="flex items-center gap-2 justify-self-end">
@@ -791,7 +791,7 @@ const pageBtn =
                 title="播放全部"
                 @click="emit('playAll')"
               >
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4.8 5.6v12.8L14.5 12z" fill="currentColor" stroke="none" />
                   <path d="M16.8 6.8H21.5M16.8 12H21.5M16.8 17.2H21.5" stroke-width="2.4" />
                 </svg>
@@ -804,7 +804,7 @@ const pageBtn =
                 title="随机播放"
                 @click="emit('shuffleAll')"
               >
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M16 3h5v5" />
                   <path d="M4 20 21 3" />
                   <path d="M21 16v5h-5" />
@@ -817,49 +817,49 @@ const pageBtn =
           <template v-for="group in pagedGroups" :key="group.key || '__all__'">
             <div
               v-if="groupMode !== 'all'"
-              class="flex items-baseline gap-2 px-4 pb-1.5 pt-3 text-xs font-bold text-gray-500 dark:text-gray-400"
+              class="flex items-baseline gap-2 px-4 pb-1.5 pt-3 text-xs font-bold text-ink-muted dark:text-ink-faint"
             >
               <span>{{ group.key }}</span>
-              <span class="rounded-md bg-[rgba(127,140,160,.20)] px-2 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-200">{{ group.items.length }} 首</span>
+              <span class="rounded-md bg-[rgba(127,140,160,.20)] px-2 py-0.5 text-xs font-semibold text-ink-secondary dark:text-gray-200">{{ group.items.length }} 首</span>
             </div>
             <div v-pressable
               v-for="entry in group.items"
               :key="entry.name"
               data-song-row
-              class="grid min-h-[54px] w-full cursor-pointer grid-cols-[34px_36px_minmax(0,1fr)_36px_36px] items-center gap-2.5 border-b border-black/5 px-4 hover:bg-[rgba(127,140,160,.12)] dark:border-white/10 sm:grid-cols-[40px_32px_minmax(0,1fr)_32px_32px]"
+              class="grid min-h-[3.375rem] w-full cursor-pointer grid-cols-[34px_36px_minmax(0,1fr)_36px_36px] items-center gap-2.5 border-b border-black/5 px-4 hover:bg-[rgba(127,140,160,.12)] dark:border-white/10 sm:grid-cols-[40px_32px_minmax(0,1fr)_32px_32px]"
               :class="entry.name === currentName && 'bg-[rgba(59,130,246,.12)]'"
               @click="emit('playIndex', entry.srcIdx)"
             >
-              <span class="flex items-center text-xs tabular-nums text-gray-500">
+              <span class="flex items-center text-xs tabular-nums text-ink-muted">
                 <span
                   v-if="entry.name === currentName"
-                  class="flex h-3 items-end gap-[2px]"
+                  class="flex h-3 items-end gap-[0.125rem]"
                   :class="isPlaying && 'animate-pulse'"
                   aria-hidden="true"
                 >
-                  <i class="w-[3px] rounded bg-blue-500" style="height: 11px"></i>
-                  <i class="w-[3px] rounded bg-blue-500" style="height: 7px"></i>
-                  <i class="w-[3px] rounded bg-blue-500" style="height: 9px"></i>
+                  <i class="w-[0.1875rem] rounded bg-blue-500" style="height: 11px"></i>
+                  <i class="w-[0.1875rem] rounded bg-blue-500" style="height: 7px"></i>
+                  <i class="w-[0.1875rem] rounded bg-blue-500" style="height: 9px"></i>
                 </span>
                 <span v-else>{{ entry.srcIdx + 1 }}</span>
               </span>
-              <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-gray-500 dark:bg-white/10 dark:text-gray-300 sm:h-8 sm:w-8" aria-hidden="true">
+              <span class="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[rgba(127,140,160,.18)] text-xs font-bold text-ink-muted dark:bg-surface/10 dark:text-ink-faint sm:h-8 sm:w-8" aria-hidden="true">
                 <img decoding="async" loading="lazy" v-if="!coverBroken(entry.name)" data-cover :src="rowCoverSrc(entry.name)" alt="" class="absolute inset-0 h-full w-full object-cover" @error="onCoverError(entry.name)" />
                 <span v-else>{{ trackInitial(entry.name) }}</span>
               </span>
               <span class="min-w-0">
-                <b class="block truncate text-[13px] font-semibold text-gray-900 dark:text-gray-100">{{ trackTitle(entry.name) }}</b>
-                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ trackSub(entry.name) }}</span>
+                <b class="block truncate text-[0.8125rem] font-semibold text-ink dark:text-gray-100">{{ trackTitle(entry.name) }}</b>
+                <span class="block truncate text-xs text-ink-muted dark:text-ink-faint">{{ trackSub(entry.name) }}</span>
               </span>
               <span
                 role="button"
                 tabindex="-1"
-                class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-blue-600 dark:text-gray-400 sm:h-8 sm:w-8"
+                class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-blue-600 dark:text-ink-faint sm:h-8 sm:w-8"
                 aria-label="播放"
                 title="播放"
                 @click.stop="emit('playIndex', entry.srcIdx)"
               >
-                <svg class="h-[13px] w-[13px]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <svg class="h-[0.8125rem] w-[0.8125rem]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                   <path d="M4 2.6v10.8L13 8z" />
                 </svg>
               </span>
@@ -870,7 +870,7 @@ const pageBtn =
                 :class="
                   justAdded === entry.srcIdx
                     ? 'border-blue-500 bg-blue-500 text-white'
-                    : 'bg-white/60 text-gray-600 hover:border-blue-500/50 hover:text-blue-600 dark:bg-white/10 dark:text-gray-300'
+                    : 'bg-surface/60 text-ink-secondary hover:border-blue-500/50 hover:text-blue-600 dark:bg-surface/10 dark:text-ink-faint'
                 "
                 :aria-label="justAdded === entry.srcIdx ? '已加入待播放列表' : '加入待播放列表'"
                 :title="justAdded === entry.srcIdx ? '已加入待播放' : '加入待播放'"
@@ -882,14 +882,14 @@ const pageBtn =
           </template>
           <div
             v-if="!filteredEntries.length"
-            class="px-5 py-10 text-center text-xs text-gray-500 dark:text-gray-400"
+            class="px-5 py-10 text-center text-xs text-ink-muted dark:text-ink-faint"
           >
             没有匹配的歌曲，换个关键词试试
           </div>
         </template>
         <div v-else class="px-5 py-10 text-center">
           <div
-            class="mx-auto mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-500 dark:border-white/20"
+            class="mx-auto mb-3 grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border border-dashed border-line-strong text-ink-muted dark:border-white/20"
           >
             <svg
               class="h-6 w-6"
@@ -904,8 +904,8 @@ const pageBtn =
               <path d="M7.8 12V3.5L14.3 2v8.5" />
             </svg>
           </div>
-          <div class="text-[15px] font-bold text-gray-900 dark:text-gray-100">还没有歌曲</div>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <div class="text-[0.9375rem] font-bold text-ink dark:text-gray-100">还没有歌曲</div>
+          <p class="mt-1 text-xs text-ink-muted dark:text-ink-faint">
             先到「设置」里添加，歌曲会自动出现在这里。
           </p>
         </div>
@@ -913,7 +913,7 @@ const pageBtn =
 
       <div
         v-if="tracks.length && filteredEntries.length && songsPageCount > 1"
-        class="flex items-center gap-2 border-t border-black/10 px-4 py-2 text-gray-500 dark:border-white/10 dark:text-gray-400"
+        class="flex items-center gap-2 border-t border-black/10 px-4 py-2 text-ink-muted dark:border-white/10 dark:text-ink-faint"
         role="group"
         aria-label="全部歌曲分页"
       >
@@ -933,7 +933,7 @@ const pageBtn =
             </svg>
           </button>
           <template v-for="(p, pi) in songsPageWindow" :key="`s-${p}-${pi}`">
-            <span v-if="p === 'gap'" class="px-0.5 text-xs text-gray-500">…</span>
+            <span v-if="p === 'gap'" class="px-0.5 text-xs text-ink-muted">…</span>
             <button
               v-else
               type="button"
@@ -965,10 +965,10 @@ const pageBtn =
       class="flex min-h-0 flex-1 flex-col"
       aria-label="歌词"
     >
-      <div class="flex items-center gap-1 px-4 pt-3 text-xs font-bold text-gray-500 dark:text-gray-400">
+      <div class="flex items-center gap-1 px-4 pt-3 text-xs font-bold text-ink-muted dark:text-ink-faint">
         <button
           type="button"
-          class="rounded-lg px-2 py-1 text-xs font-semibold text-gray-500 transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+          class="rounded-lg px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:bg-[rgba(127,140,160,.16)] hover:text-ink dark:text-ink-faint dark:hover:text-white"
           @click="panelView = 'list'"
         >
           ‹ 返回列表
@@ -979,15 +979,15 @@ const pageBtn =
         <p
           v-for="(line, li) in lyricLines"
           :key="li"
-          class="py-1.5 text-[15px] leading-relaxed"
-          :class="li === currentLyricIdx ? 'font-bold text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-300'"
+          class="py-1.5 text-[0.9375rem] leading-relaxed"
+          :class="li === currentLyricIdx ? 'font-bold text-blue-600 dark:text-blue-400' : 'text-ink-secondary dark:text-ink-faint'"
         >
           {{ line.text }}
         </p>
       </div>
       <div v-else class="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
         <div
-          class="mb-3 grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-gray-300 text-gray-500 dark:border-white/20"
+          class="mb-3 grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border border-dashed border-line-strong text-ink-muted dark:border-white/20"
         >
           <svg
             class="h-6 w-6"
@@ -1002,8 +1002,8 @@ const pageBtn =
             <path d="M7.8 12V3.5L14.3 2v8.5" />
           </svg>
         </div>
-        <div class="text-[15px] font-bold text-gray-900 dark:text-gray-100">暂无歌词信息</div>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">该歌曲暂无歌词</p>
+        <div class="text-[0.9375rem] font-bold text-ink dark:text-gray-100">暂无歌词信息</div>
+        <p class="mt-1 text-xs text-ink-muted dark:text-ink-faint">该歌曲暂无歌词</p>
       </div>
     </section>
   </OverlayMotion>

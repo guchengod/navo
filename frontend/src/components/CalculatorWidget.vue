@@ -57,11 +57,11 @@ const calc = () => {
 
 <template>
   <div
-    class="w-full h-full backdrop-blur-md border border-white/10 rounded-2xl flex flex-col p-2 text-white overflow-hidden"
+    class="w-full h-full border border-white/10 rounded-2xl flex flex-col p-2 text-white overflow-hidden"
     :style="{ backgroundColor: `rgba(17, 24, 39, ${props.widget?.opacity ?? 0.9})` }"
   >
     <div class="flex-none flex flex-col justify-end items-end mb-1 px-1 h-8">
-      <div class="text-xs text-gray-500 truncate w-full text-right">{{ expression }}</div>
+      <div class="text-xs text-ink-muted truncate w-full text-right">{{ expression }}</div>
       <div class="text-lg font-mono font-bold truncate w-full text-right leading-none">
         {{ display }}
       </div>
@@ -74,10 +74,10 @@ const calc = () => {
       >
         C
       </button>
-      <button @click="append('/')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
+      <button @click="append('/')" class="bg-surface/10 hover:bg-surface/20 rounded text-xs">
         ÷
       </button>
-      <button @click="append('*')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
+      <button @click="append('*')" class="bg-surface/10 hover:bg-surface/20 rounded text-xs">
         ×
       </button>
       <button
@@ -86,44 +86,44 @@ const calc = () => {
             display = display.slice(0, -1) || '0';
           }
         "
-        class="bg-white/10 hover:bg-white/20 rounded text-xs"
+        class="bg-surface/10 hover:bg-surface/20 rounded text-xs"
       >
         ⌫
       </button>
 
-      <button @click="append('7')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('7')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         7
       </button>
-      <button @click="append('8')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('8')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         8
       </button>
-      <button @click="append('9')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('9')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         9
       </button>
-      <button @click="append('-')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
+      <button @click="append('-')" class="bg-surface/10 hover:bg-surface/20 rounded text-xs">
         -
       </button>
 
-      <button @click="append('4')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('4')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         4
       </button>
-      <button @click="append('5')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('5')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         5
       </button>
-      <button @click="append('6')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('6')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         6
       </button>
-      <button @click="append('+')" class="bg-white/10 hover:bg-white/20 rounded text-xs">
+      <button @click="append('+')" class="bg-surface/10 hover:bg-surface/20 rounded text-xs">
         +
       </button>
 
-      <button @click="append('1')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('1')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         1
       </button>
-      <button @click="append('2')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('2')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         2
       </button>
-      <button @click="append('3')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('3')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         3
       </button>
       <button
@@ -135,11 +135,11 @@ const calc = () => {
 
       <button
         @click="append('0')"
-        class="col-span-2 bg-white/5 hover:bg-white/10 rounded text-xs font-bold"
+        class="col-span-2 bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold"
       >
         0
       </button>
-      <button @click="append('.')" class="bg-white/5 hover:bg-white/10 rounded text-xs font-bold">
+      <button @click="append('.')" class="bg-surface/5 hover:bg-surface/10 rounded text-xs font-bold">
         .
       </button>
     </div>

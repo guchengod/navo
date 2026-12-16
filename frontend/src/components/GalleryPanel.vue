@@ -315,24 +315,24 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[110] flex flex-col bg-[#f8fafc] text-gray-900">
-      <header class="flex flex-wrap items-start gap-3 border-b border-gray-200 bg-white px-4 py-3">
+    <div class="fixed inset-0 z-[110] flex flex-col bg-[#f8fafc] text-ink">
+      <header class="flex flex-wrap items-start gap-3 border-b border-line bg-surface px-4 py-3">
         <button
           type="button"
-          class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"
+          class="rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted"
           @click="emit('close')"
         >
           ← 返回
         </button>
         <div class="min-w-0">
           <h2 class="text-xl font-bold leading-tight">图库</h2>
-          <p class="truncate font-mono text-xs text-gray-500">{{ pathLabel }}</p>
+          <p class="truncate font-mono text-xs text-ink-muted">{{ pathLabel }}</p>
         </div>
-        <span class="pt-1 font-mono text-xs text-gray-500">{{ total }} 项</span>
+        <span class="pt-1 font-mono text-xs text-ink-muted">{{ total }} 项</span>
         <div class="ml-auto flex flex-wrap items-center gap-2">
           <select
             v-model="sort"
-            class="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700"
+            class="h-8 rounded-lg border border-line bg-surface px-2 text-xs text-ink-secondary"
             aria-label="排序"
             @change="load(true)"
           >
@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
           <select
             v-if="sources.filter((s) => s.writeable).length"
             v-model="uploadSourceId"
-            class="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700"
+            class="h-8 rounded-lg border border-line bg-surface px-2 text-xs text-ink-secondary"
             aria-label="上传目标数据源"
             title="上传目标数据源"
           >
@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
           </select>
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
             :disabled="!canUpload"
             :title="canUpload ? '上传图片' : '没有可写的数据源'"
             @click="fileInput?.click()"
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-muted hover:bg-surface-muted"
             aria-label="关闭图库"
             @click="emit('close')"
           >
@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div class="flex flex-wrap items-center gap-1.5 border-b border-gray-200 bg-white px-4 py-2">
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface px-4 py-2">
         <button
           v-for="item in filters"
           :key="item.key"
@@ -378,14 +378,14 @@ onBeforeUnmount(() => {
           :class="
             filter === item.key
               ? 'bg-gray-900 text-white'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              : 'bg-surface-raised text-ink-secondary hover:bg-line'
           "
           @click="setFilter(item.key)"
         >
           {{ item.label }}
-          <span class="ml-1 font-mono text-xs opacity-60">{{ countFor(item.key) }}</span>
+          <span class="ml-1 font-mono text-xs">{{ countFor(item.key) }}</span>
         </button>
-        <span class="mx-1 h-4 w-px bg-gray-200"></span>
+        <span class="mx-1 h-4 w-px bg-line"></span>
         <button
           v-for="tag in tags"
           :key="tag.id"
@@ -393,8 +393,8 @@ onBeforeUnmount(() => {
           class="rounded-md border px-2 py-1 text-xs"
           :class="
             tagId === tag.id
-              ? 'border-gray-900 bg-gray-900 text-white'
-              : 'border-gray-200 text-gray-500 hover:border-gray-300'
+              ? 'border-ink bg-gray-900 text-white'
+              : 'border-line text-ink-muted hover:border-line-strong'
           "
           @click="selectTag(tag.id)"
         >
@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="rounded-md border px-2 py-1 text-xs"
-          :class="sourceId === '' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-500 hover:border-gray-300'"
+          :class="sourceId === '' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-line text-ink-muted hover:border-line-strong'"
           title="聚合全部数据源"
           @click="selectSource('')"
         >
@@ -417,7 +417,7 @@ onBeforeUnmount(() => {
           :class="
             sourceId === s.id
               ? 'border-blue-500 bg-blue-50 text-blue-700'
-              : 'border-gray-200 text-gray-500 hover:border-gray-300'
+              : 'border-line text-ink-muted hover:border-line-strong'
           "
           :title="s.type === 's3' ? s.endpoint : s.root"
           @click="selectSource(s.id)"
@@ -430,11 +430,11 @@ onBeforeUnmount(() => {
         <div ref="gridEl" class="w-full">
           <div v-if="needLogin" class="flex flex-col items-center gap-2 py-24 text-center">
             <p class="text-sm font-semibold">登录后查看图库</p>
-            <p class="text-xs text-gray-500">图库读取需要账号权限</p>
+            <p class="text-xs text-ink-muted">图库读取需要账号权限</p>
           </div>
           <div v-else-if="error" class="flex flex-col items-center gap-2 py-24 text-center">
-            <p class="text-sm text-gray-600">{{ error }}</p>
-            <button class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="load(true)">
+            <p class="text-sm text-ink-secondary">{{ error }}</p>
+            <button class="rounded-lg border border-line px-3 py-1.5 text-xs" @click="load(true)">
               重试
             </button>
           </div>
@@ -443,25 +443,25 @@ onBeforeUnmount(() => {
             class="grid grid-cols-4 gap-1.5"
             aria-label="加载中"
           >
-            <span v-for="n in 12" :key="n" class="aspect-square animate-pulse rounded-sm bg-gray-200"></span>
+            <span v-for="n in 12" :key="n" class="aspect-square animate-pulse rounded-sm bg-line"></span>
           </div>
           <div v-else-if="!sources.length" class="flex flex-col items-center gap-2 py-24 text-center">
             <p class="text-sm font-semibold">还没有数据源</p>
-            <p class="text-xs text-gray-500">在设置 → 组件 → 图库 里添加本地目录或 S3</p>
+            <p class="text-xs text-ink-muted">在设置 → 组件 → 图库 里添加本地目录或 S3</p>
           </div>
           <div v-else-if="!filtered.length" class="flex flex-col items-center gap-2 py-24 text-center">
             <p class="text-sm font-semibold">这里还没有照片</p>
-            <p class="text-xs text-gray-500">切换筛选，或点击上传</p>
+            <p class="text-xs text-ink-muted">切换筛选，或点击上传</p>
           </div>
           <div v-else class="flex flex-col gap-1.5">
             <template v-for="(group, gi) in groups" :key="gi">
-              <p v-if="group.label" class="mt-2 px-1 text-xs font-medium text-gray-500">{{ group.label }}</p>
+              <p v-if="group.label" class="mt-2 px-1 text-xs font-medium text-ink-muted">{{ group.label }}</p>
               <div v-for="(row, ri) in group.rows" :key="ri" class="flex gap-1.5">
                 <button
                   v-for="cell in row"
                   :key="cell.item.key"
                   type="button"
-                  class="group relative shrink-0 overflow-hidden rounded-sm bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  class="group relative shrink-0 overflow-hidden rounded-sm bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   :style="{ width: `${cell.w}px`, height: `${cell.h}px` }"
                   :aria-label="`${cell.item.name}，${formatBytes(cell.item.size)}`"
                   @click="viewerIndex = filtered.indexOf(cell.item)"
@@ -475,8 +475,8 @@ onBeforeUnmount(() => {
                     decoding="async"
                     @load="onThumbLoad(cell.item, $event)"
                   />
-                  <span v-else class="flex h-full w-full items-center justify-center font-mono text-xs text-gray-500">
-                    {{ cell.item.kind === "video" ? "▶" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
+                  <span v-else class="flex h-full w-full items-center justify-center font-mono text-xs text-ink-muted">
+                    {{ cell.item.kind === "video" ? "视频" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
                   </span>
                   <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
                   <span
@@ -489,7 +489,7 @@ onBeforeUnmount(() => {
                     v-if="cell.item.kind === 'video'"
                     class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs text-white"
                   >
-                    ▶
+                    视频
                   </span>
                 </button>
               </div>
@@ -500,7 +500,7 @@ onBeforeUnmount(() => {
         <div v-if="items.length && offset < total" class="flex justify-center py-4">
           <button
             type="button"
-            class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+            class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted disabled:opacity-50"
             :disabled="loading"
             @click="load(false)"
           >
@@ -509,10 +509,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-if="queue.length" class="border-t border-gray-200 bg-white px-4 py-2">
-        <div class="flex items-center gap-2 text-xs text-gray-500">
+      <div v-if="queue.length" class="border-t border-line bg-surface px-4 py-2">
+        <div class="flex items-center gap-2 text-xs text-ink-muted">
           <span>上传 {{ doneCount }} / {{ queue.length }}</span>
-          <button type="button" class="ml-auto hover:text-gray-800" @click="clearQueue">
+          <button type="button" class="ml-auto hover:text-ink" @click="clearQueue">
             清除已完成
           </button>
         </div>
@@ -521,14 +521,14 @@ onBeforeUnmount(() => {
           :key="task.file.name + task.status"
           class="mt-1 flex items-center gap-2 text-xs"
         >
-          <span class="w-40 truncate text-gray-700">{{ task.file.name }}</span>
-          <span class="h-1 flex-1 overflow-hidden rounded bg-gray-100">
+          <span class="w-40 truncate text-ink-secondary">{{ task.file.name }}</span>
+          <span class="h-1 flex-1 overflow-hidden rounded bg-surface-raised">
             <span
               class="block h-full bg-gray-800 transition-[width]"
               :style="{ width: `${task.pct}%` }"
             ></span>
           </span>
-          <span class="w-16 text-right font-mono" :class="task.status === 'error' ? 'text-red-500' : 'text-gray-500'">
+          <span class="w-16 text-right font-mono" :class="task.status === 'error' ? 'text-red-500' : 'text-ink-muted'">
             {{ task.status === "error" ? task.error : task.status === "done" ? "已上传" : `${task.pct}%` }}
           </span>
         </div>

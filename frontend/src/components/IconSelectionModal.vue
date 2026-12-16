@@ -97,40 +97,39 @@ watch(
     :show="show"
     :z-index="200"
     close-on-overlay
-    overlay-class="bg-black/50 backdrop-blur-sm p-4 pointer-events-auto"
+    overlay-class="bg-black/50 p-4 pointer-events-auto"
     panel-class="max-w-2xl"
     @close="$emit('update:show', false)"
   >
-    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-h-[80vh] flex flex-col">
+    <div class="bg-surface rounded-xl shadow-2xl p-6 w-full max-h-[80vh] flex flex-col">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <span v-if="source === 'local'">📁 本地图标</span>
-          <span v-else>🌐 网络图标</span>
-          <span class="text-sm font-normal text-gray-500">({{ candidates.length }}个匹配)</span>
+        <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+          <span v-if="source === 'local'">本地图标</span>
+          <span v-else>网络图标</span>
+          <span class="text-sm font-normal text-ink-muted">({{ candidates.length }}个匹配)</span>
         </h3>
         <div
           class="text-sm text-orange-500 font-medium bg-orange-50 px-2 py-1 rounded-full flex items-center gap-1"
         >
-          <span>⏱️</span>
           <span>{{ timeoutSeconds }}s 后自动选择</span>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-2 min-h-[200px]">
+      <div class="flex-1 overflow-y-auto p-2 min-h-[12.5rem]">
         <div class="grid grid-cols-4 sm:grid-cols-6 gap-4">
           <button
             v-for="icon in visibleCandidates"
             :key="icon"
             @click="selectIcon(icon)"
-            class="group flex flex-col items-center gap-3 p-3 rounded-xl hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border border-gray-100 hover:border-blue-200 hover:shadow-md"
+            class="group flex flex-col items-center gap-3 p-3 rounded-xl hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border border-line hover:border-blue-200 hover:shadow-md"
           >
             <div
-              class="w-12 h-12 flex items-center justify-center bg-white rounded-lg shadow-sm group-hover:scale-110 transition-transform"
+              class="w-12 h-12 flex items-center justify-center bg-surface rounded-lg shadow-sm group-hover:scale-110 transition-transform"
             >
               <img decoding="async" alt="" :src="store.getAssetUrl(icon)" class="w-8 h-8 object-contain" loading="lazy" />
             </div>
             <span
-              class="text-xs text-gray-600 truncate w-full text-center font-medium"
+              class="text-xs text-ink-secondary truncate w-full text-center font-medium"
               :title="getIconName(icon)"
             >
               {{ getIconName(icon) }}
@@ -140,7 +139,7 @@ watch(
         <div v-if="hasMore" class="mt-4 flex justify-center">
           <button
             @click="loadMore"
-            class="px-4 py-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-full transition-colors"
+            class="px-4 py-2 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
           >
             加载更多 ({{ candidates.length - visibleCount }} 个)
           </button>
@@ -153,13 +152,13 @@ watch(
           @click="$emit('cancelLink')"
           class="px-4 py-2 rounded-lg text-red-500 hover:bg-red-50 font-medium transition-colors flex items-center gap-1"
         >
-          <span>🔗</span> 取消链接
+          取消链接
         </button>
         <div v-else></div>
 
         <button
           @click="$emit('update:show', false)"
-          class="px-6 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium transition-colors"
+          class="px-6 py-2 rounded-lg bg-surface-raised text-ink-secondary hover:bg-line font-medium transition-colors"
         >
           取消
         </button>

@@ -254,12 +254,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="space-y-4 text-gray-800">
-    <div v-if="needLogin" class="rounded-xl border border-gray-200 bg-white p-4 text-sm">
+  <div class="space-y-4 text-ink">
+    <div v-if="needLogin" class="rounded-xl border border-line bg-surface p-4 text-sm">
       登录后才能配置书库。
     </div>
 
-    <div v-else-if="loading" class="rounded-xl border border-gray-200 bg-white p-4 text-xs text-gray-500">
+    <div v-else-if="loading" class="rounded-xl border border-line bg-surface p-4 text-xs text-ink-muted">
       载入中
     </div>
 
@@ -272,47 +272,47 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- 概览与扫描 -->
-      <section class="rounded-xl border border-gray-200 bg-white p-4">
+      <section class="rounded-xl border border-line bg-surface p-4">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-sm font-bold">书库</h3>
-          <span class="rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-600">
+          <span class="rounded-md bg-surface-raised px-1.5 py-0.5 text-xs font-semibold text-ink-secondary">
             {{ statsLine || "尚无索引" }}
           </span>
           <button
             type="button"
-            class="ml-auto rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-gray-200 disabled:text-gray-500"
+            class="ml-auto rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-line disabled:text-ink-muted"
             :disabled="scan?.running || !sources.length"
             @click="startScan"
           >
             {{ scan?.running ? "扫描中" : "扫描全部数据源" }}
           </button>
         </div>
-        <p class="mt-1 text-xs leading-relaxed text-gray-500">
+        <p class="mt-1 text-xs leading-relaxed text-ink-muted">
           扫描只读取文件与内嵌元数据，不移动、不改名、不改写图书。支持 EPUB、PDF、CBZ、TXT、FB2，其他格式只提供下载。
         </p>
         <div v-if="scan?.running" class="mt-2 text-xs text-amber-700">
           已发现 {{ scan.scanned }} 个文件 · 新增 {{ scan.added }} · 更新 {{ scan.updated }} · 移除
           {{ scan.removed }}
         </div>
-        <div v-else-if="scan?.finished" class="mt-2 text-xs text-gray-500">
+        <div v-else-if="scan?.finished" class="mt-2 text-xs text-ink-muted">
           上次扫描：{{ scan.scanned }} 个文件 · 新增 {{ scan.added }} · 更新 {{ scan.updated }} · 移除
           {{ scan.removed }}
         </div>
         <ul v-if="scan?.errors?.length" class="mt-2 space-y-0.5">
-          <li v-for="(msg, i) in scan.errors" :key="i" class="font-mono text-xs text-gray-500">
+          <li v-for="(msg, i) in scan.errors" :key="i" class="font-mono text-xs text-ink-muted">
             {{ msg }}
           </li>
         </ul>
       </section>
 
       <!-- 数据源 -->
-      <section class="rounded-xl border border-gray-200 bg-white p-4">
+      <section class="rounded-xl border border-line bg-surface p-4">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-bold">数据源挂载</h3>
-          <span class="text-xs text-gray-500">连接在存储中心统一配置，这里只选连接与桶/子目录</span>
+          <span class="text-xs text-ink-muted">连接在存储中心统一配置，这里只选连接与桶/子目录</span>
           <button
             type="button"
-            class="ml-auto rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            class="ml-auto rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink-secondary hover:bg-surface-muted"
             @click="startAdd"
           >
             + 添加
@@ -323,24 +323,24 @@ onBeforeUnmount(() => {
           <li
             v-for="mount in mounts"
             :key="mount.id"
-            class="rounded-lg border border-gray-200 bg-gray-50 p-3"
+            class="rounded-lg border border-line bg-surface-muted p-3"
           >
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold">{{ mount.name }}</span>
-              <span class="rounded bg-gray-100 px-1.5 text-xs font-semibold text-gray-700">
+              <span class="rounded bg-surface-raised px-1.5 text-xs font-semibold text-ink-secondary">
                 {{ mount.profileType === "s3" ? "S3" : "本地" }}
               </span>
               <span v-if="mount.isDefault" class="rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-600">上传目标</span>
               <span
                 class="text-xs font-semibold"
-                :class="mount.writeable ? 'text-green-600' : 'text-gray-500'"
+                :class="mount.writeable ? 'text-green-600' : 'text-ink-muted'"
               >
                 {{ mount.writeable ? "可写" : "只读" }}
               </span>
               <div class="ml-auto flex items-center gap-1.5">
                 <button
                   type="button"
-                  class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+                  class="rounded-md border border-line px-2 py-0.5 text-xs text-ink-secondary hover:bg-surface-raised disabled:opacity-50"
                   :disabled="testing === mount.id"
                   @click="testSource(mount)"
                 >
@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
                 </button>
                 <button
                   type="button"
-                  class="rounded-md border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-100"
+                  class="rounded-md border border-line px-2 py-0.5 text-xs text-ink-secondary hover:bg-surface-raised"
                   @click="startEdit(mount)"
                 >
                   编辑
@@ -362,7 +362,7 @@ onBeforeUnmount(() => {
                 </button>
               </div>
             </div>
-            <p class="mt-1 truncate font-mono text-xs text-gray-600">
+            <p class="mt-1 truncate font-mono text-xs text-ink-secondary">
               {{ mount.profileName }} · {{ mount.profileType === "s3" ? `${mount.bucket} / ${mount.prefix || ""}` : `${mount.profileRoot}${mount.subPath ? ` ＋ ${mount.subPath}` : ""}` }}
             </p>
             <p
@@ -373,48 +373,48 @@ onBeforeUnmount(() => {
               {{ testResult.text }}
             </p>
           </li>
-          <li v-if="!mounts.length" class="rounded-lg border border-dashed border-gray-300 p-3 text-xs text-gray-500">
+          <li v-if="!mounts.length" class="rounded-lg border border-dashed border-line-strong p-3 text-xs text-ink-muted">
             还没有挂载。{{ profiles.length ? "添加一个本地或 S3 挂载，然后扫描。" : "先到存储中心新建一条连接，再来添加挂载。" }}
           </li>
         </ul>
 
-        <div v-if="editing && draft" class="mt-3 rounded-lg border border-gray-300 p-3">
+        <div v-if="editing && draft" class="mt-3 rounded-lg border border-line-strong p-3">
           <div class="grid gap-2 sm:grid-cols-2">
-            <label class="flex flex-col gap-1 text-xs text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-ink-muted">
               选择存储连接
-              <select aria-label="选择存储连接 （ ） 还没有连接，请先到存储中心新建。" v-model="draft.profileId" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800">
+              <select aria-label="选择存储连接" v-model="draft.profileId" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink">
                 <option v-for="p in profiles" :key="p.id" :value="p.id">
                   {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
                 </option>
               </select>
-              <span v-if="selectedProfile" class="font-mono text-gray-500">
+              <span v-if="selectedProfile" class="font-mono text-ink-muted">
                 {{ selectedProfile.type === "s3" ? selectedProfile.endpoint : selectedProfile.root }}
               </span>
-              <span v-else class="text-gray-500">还没有连接，请先到存储中心新建。</span>
+              <span v-else class="text-ink-muted">还没有连接，请先到存储中心新建。</span>
             </label>
-            <label class="flex flex-col gap-1 text-xs text-gray-500">
+            <label class="flex flex-col gap-1 text-xs text-ink-muted">
               挂载名称
-              <input aria-label="挂载名称" v-model="draft.name" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs text-gray-800" placeholder="在书库中显示的名称" />
+              <input aria-label="挂载名称" v-model="draft.name" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink" placeholder="在书库中显示的名称" />
             </label>
             <template v-if="selectedProfile?.type === 's3'">
-              <label class="flex flex-col gap-1 text-xs text-gray-500">
+              <label class="flex flex-col gap-1 text-xs text-ink-muted">
                 桶
-                <input aria-label="桶" v-model="draft.bucket" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="books" />
+                <input aria-label="桶" v-model="draft.bucket" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" placeholder="books" />
               </label>
-              <label class="flex flex-col gap-1 text-xs text-gray-500">
+              <label class="flex flex-col gap-1 text-xs text-ink-muted">
                 前缀
-                <input aria-label="前缀" v-model="draft.prefix" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="library/" />
+                <input aria-label="前缀" v-model="draft.prefix" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" placeholder="library/" />
               </label>
             </template>
             <template v-else>
-              <label class="flex flex-col gap-1 text-xs text-gray-500 sm:col-span-2">
+              <label class="flex flex-col gap-1 text-xs text-ink-muted sm:col-span-2">
                 子目录（相对连接根目录）
-                <input aria-label="子目录（相对连接根目录）" v-model="draft.subPath" class="rounded-lg border border-gray-200 px-2 py-1.5 font-mono text-xs" placeholder="books/" />
+                <input aria-label="子目录（相对连接根目录）" v-model="draft.subPath" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" placeholder="books/" />
               </label>
             </template>
           </div>
 
-          <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-600">
+          <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
             <label class="flex items-center gap-1.5">
               <input aria-label="允许上传到这个挂载" v-model="draft.writeable" type="checkbox" class="accent-blue-500" />
               允许上传到这个挂载
@@ -424,18 +424,18 @@ onBeforeUnmount(() => {
               设为上传目标
             </label>
           </div>
-          <p class="mt-1 text-xs text-gray-500">连接与密钥在存储中心维护；上传默认写入上传目标，未设置时写入第一个可写挂载。</p>
+          <p class="mt-1 text-xs text-ink-muted">连接与密钥在存储中心维护；上传默认写入上传目标，未设置时写入第一个可写挂载。</p>
 
           <div class="mt-3 flex items-center gap-2">
             <button
               type="button"
-              class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-gray-200"
+              class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-line"
               :disabled="saving || !draft.profileId"
               @click="saveDraft"
             >
               {{ saving ? "保存中" : "保存挂载" }}
             </button>
-            <button type="button" class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs" @click="cancelEdit">
+            <button type="button" class="rounded-lg border border-line px-3 py-1.5 text-xs" @click="cancelEdit">
               取消
             </button>
           </div>
@@ -443,12 +443,12 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- 阅读器默认值 -->
-      <section v-if="settings" class="rounded-xl border border-gray-200 bg-white p-4">
+      <section v-if="settings" class="rounded-xl border border-line bg-surface p-4">
         <h3 class="text-sm font-bold">阅读器</h3>
-        <p class="mt-1 text-xs text-gray-500">这些默认值只影响在线阅读，不写入图书文件。</p>
+        <p class="mt-1 text-xs text-ink-muted">这些默认值只影响在线阅读，不写入图书文件。</p>
 
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <label class="flex flex-col gap-1 text-xs text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-ink-muted">
             正文大小：{{ settings.fontSize }}px
             <input aria-label="正文大小： px"
               :value="settings.fontSize"
@@ -460,7 +460,7 @@ onBeforeUnmount(() => {
               @change="onFontSize"
             />
           </label>
-          <label class="flex flex-col gap-1 text-xs text-gray-500">
+          <label class="flex flex-col gap-1 text-xs text-ink-muted">
             行距：{{ settings.lineHeight.toFixed(1) }}
             <input aria-label="行距"
               :value="Math.round(settings.lineHeight * 10)"
@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
           </label>
         </div>
 
-        <label class="mt-3 flex items-center gap-2 text-xs text-gray-700">
+        <label class="mt-3 flex items-center gap-2 text-xs text-ink-secondary">
           <input aria-label="记住阅读位置并在打开时继续"
             :checked="settings.resumeProgress"
             type="checkbox"
@@ -486,9 +486,9 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- 上传 -->
-      <section v-if="settings" class="rounded-xl border border-gray-200 bg-white p-4">
+      <section v-if="settings" class="rounded-xl border border-line bg-surface p-4">
         <h3 class="text-sm font-bold">上传</h3>
-        <label class="mt-2 flex items-center gap-2 text-xs text-gray-700">
+        <label class="mt-2 flex items-center gap-2 text-xs text-ink-secondary">
           <input aria-label="允许从浏览器上传图书"
             :checked="settings.allowedUpload"
             type="checkbox"
@@ -497,25 +497,25 @@ onBeforeUnmount(() => {
           />
           允许从浏览器上传图书
         </label>
-        <label class="mt-2 flex items-center gap-2 text-xs text-gray-500">
+        <label class="mt-2 flex items-center gap-2 text-xs text-ink-muted">
           单文件上限
           <input aria-label="单文件上限 MB"
             :value="settings.maxUploadMB"
             type="number"
             min="1"
             max="8192"
-            class="w-20 rounded-lg border border-gray-200 px-2 py-1 text-xs text-gray-800"
+            class="w-20 rounded-lg border border-line px-2 py-1 text-xs text-ink"
             @change="saveSettings({ maxUploadMB: Number(($event.target as HTMLInputElement).value) })"
           />
           MB
         </label>
-        <p class="mt-1 text-xs text-gray-500">文件写入第一个可写数据源，写入后自动触发扫描。</p>
+        <p class="mt-1 text-xs text-ink-muted">文件写入第一个可写数据源，写入后自动触发扫描。</p>
       </section>
 
       <!-- 危险区 -->
-      <section class="rounded-xl border border-red-200 bg-white p-4">
+      <section class="rounded-xl border border-red-200 bg-surface p-4">
         <h3 class="text-sm font-bold text-red-700">危险区</h3>
-        <p class="mt-1 text-xs text-gray-500">
+        <p class="mt-1 text-xs text-ink-muted">
           清空索引会移除书库条目与阅读进度，图书文件本身不会被删除，需要重新扫描。
         </p>
         <button

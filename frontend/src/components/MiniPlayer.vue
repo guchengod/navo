@@ -498,13 +498,13 @@ watch(
     >
       <button
         type="button"
-        class="relative shrink-0 rounded-full"
+        class="relative shrink-0 rounded-lg"
         aria-label="展开播放面板"
         title="展开面板"
         @click="panelOpen = true"
       >
         <MusicDisc
-          class="h-10 w-10 2xl:h-[52px] 2xl:w-[52px]"
+          class="h-10 w-10 2xl:h-[3.25rem] 2xl:w-[3.25rem]"
           :initial="discInitial"
           :art-class="discArtClass"
           :is-playing="isPlaying && hasTrack"
@@ -513,8 +513,8 @@ watch(
         />
       </button>
 
-      <div class="hidden w-[104px] min-w-0 flex-col 2xl:flex">
-        <span class="truncate text-[13px] font-bold leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]" :title="displayTitle">{{
+      <div class="hidden w-[6.5rem] min-w-0 flex-col 2xl:flex">
+        <span class="truncate text-[0.8125rem] font-bold leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]" :title="displayTitle">{{
           displayTitle
         }}</span>
         <span
@@ -527,7 +527,7 @@ watch(
       <div class="flex items-center gap-0.5">
         <button
           type="button"
-          class="hidden h-8 w-8 place-items-center rounded-full text-current/70 transition hover:bg-white/20 disabled:opacity-30 2xl:grid"
+          class="hidden h-8 w-8 place-items-center rounded-lg text-current/70 transition hover:bg-surface/20 disabled:opacity-30 2xl:grid"
           title="上一首"
           aria-label="上一首"
           :disabled="!hasTrack || historyIndex <= 0"
@@ -541,7 +541,7 @@ watch(
         </button>
         <button
           type="button"
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/30 bg-transparent text-white transition hover:bg-white/20 active:scale-95 disabled:opacity-40"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/30 bg-transparent text-white transition hover:bg-surface/20 active:scale-95 disabled:opacity-40"
           aria-label="播放或暂停"
           title="播放 / 暂停"
           :disabled="!hasTrack"
@@ -578,7 +578,7 @@ watch(
         </button>
         <button
           type="button"
-          class="hidden h-8 w-8 place-items-center rounded-full text-current/70 transition hover:bg-white/20 disabled:opacity-30 2xl:grid"
+          class="hidden h-8 w-8 place-items-center rounded-lg text-current/70 transition hover:bg-surface/20 disabled:opacity-30 2xl:grid"
           title="下一首"
           aria-label="下一首"
           :disabled="!hasTrack"

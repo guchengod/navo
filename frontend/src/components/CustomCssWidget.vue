@@ -312,7 +312,7 @@ watch(
     <button
       v-if="canEdit"
       @click="toggleEdit"
-      class="absolute top-2 right-2 z-50 p-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-gray-600"
+      class="absolute top-2 right-2 z-50 p-1.5 bg-surface-raised hover:bg-line rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-ink-secondary"
       title="编辑组件"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -325,24 +325,24 @@ watch(
     <!-- Edit Mode -->
     <div
       v-if="isEditing && canEdit"
-      class="absolute inset-0 z-40 bg-white flex flex-col overflow-hidden"
+      class="absolute inset-0 z-40 bg-surface flex flex-col overflow-hidden"
     >
       <!-- Header -->
-      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-100 bg-gray-50 flex-shrink-0">
-        <h3 class="font-bold text-gray-700 text-sm">编辑自定义组件</h3>
+      <div class="flex items-center justify-between px-3 py-2 border-b border-line bg-surface-muted flex-shrink-0">
+        <h3 class="font-bold text-ink-secondary text-sm">编辑自定义组件</h3>
         <div class="flex gap-1.5 items-center">
           <!-- Import -->
-          <label class="cursor-pointer px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs flex items-center gap-1 text-gray-700">
-            <span>📂</span><span>导入</span>
+          <label class="cursor-pointer px-2 py-1 bg-surface-raised hover:bg-line rounded text-xs flex items-center gap-1 text-ink-secondary">
+            <span>导入</span>
             <input aria-label="导入自定义样式文件" type="file" accept=".json,.txt,.html,.css" class="hidden" @change="handleFileUpload" />
           </label>
           <!-- Export -->
           <button
             @click="exportJson"
-            class="px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs text-gray-700 flex items-center gap-1"
+            class="px-2 py-1 bg-surface-raised hover:bg-line rounded text-xs text-ink-secondary flex items-center gap-1"
             title="导出为 JSON 文件"
           >
-            <span>💾</span><span>导出</span>
+            <span>导出</span>
           </button>
           <!-- Save -->
           <button
@@ -355,7 +355,7 @@ watch(
           <!-- Cancel -->
           <button
             @click="toggleEdit"
-            class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-gray-300"
+            class="px-2 py-1 bg-line text-ink-secondary rounded text-xs hover:bg-line-strong"
           >
             取消
           </button>
@@ -364,16 +364,16 @@ watch(
 
       <!-- Title Field -->
       <div class="px-3 pt-2 pb-1 flex-shrink-0">
-        <label class="text-xs font-semibold text-gray-500 block mb-1">标题</label>
+        <label class="text-xs font-semibold text-ink-muted block mb-1">标题</label>
         <input aria-label="标题"
           v-model="titleContent"
-          class="w-full p-1.5 border rounded text-xs focus:border-blue-500 outline-none text-gray-900"
+          class="w-full p-1.5 border rounded text-xs focus:border-blue-500 outline-none text-ink"
           placeholder="自定义组件"
         />
       </div>
 
       <!-- Tabs -->
-      <div class="flex border-b border-gray-200 px-3 flex-shrink-0">
+      <div class="flex border-b border-line px-3 flex-shrink-0">
         <button
           v-for="tab in (['html', 'css', 'js'] as const)"
           :key="tab"
@@ -382,7 +382,7 @@ watch(
             'px-3 py-1.5 text-xs font-medium border-b-2 transition-colors',
             activeTab === tab
               ? 'border-blue-500 text-blue-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
+              : 'border-transparent text-ink-muted hover:text-ink-secondary'
           ]"
         >
           {{ tab.toUpperCase() }}
@@ -394,10 +394,10 @@ watch(
       <div class="flex-1 flex flex-col min-h-0 p-3 gap-1">
         <!-- HTML Tab -->
         <template v-if="activeTab === 'html'">
-          <label class="text-xs text-gray-500">HTML 结构</label>
+          <label class="text-xs text-ink-muted">HTML 结构</label>
           <textarea
             v-model="htmlContent"
-            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
+            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-ink min-h-0"
             placeholder='<div class="my-widget">Hello World</div>'
             spellcheck="false"
           ></textarea>
@@ -405,24 +405,24 @@ watch(
 
         <!-- CSS Tab -->
         <template v-if="activeTab === 'css'">
-          <label class="text-xs text-gray-500">CSS 样式（自动作用域隔离，实时预览）</label>
+          <label class="text-xs text-ink-muted">CSS 样式（自动作用域隔离，实时预览）</label>
           <textarea
             v-model="cssContent"
-            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
+            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-ink min-h-0"
             placeholder=".my-widget { color: red; }"
             spellcheck="false"
           ></textarea>
-          <p class="text-xs text-gray-500">
+          <p class="text-xs text-ink-muted">
             提示：选择器自动加 <code>#widget-{{ widget.id }}</code> 前缀隔离。支持 <code>@media</code>、<code>@keyframes</code>。使用 <code>:root</code> 映射为当前 widget 容器。CSS 变化后 300ms 自动预览。
           </p>
         </template>
 
         <!-- JS Tab -->
         <template v-if="activeTab === 'js'">
-          <label class="text-xs text-gray-500">JavaScript（保存后生效）</label>
+          <label class="text-xs text-ink-muted">JavaScript（保存后生效）</label>
           <textarea
             v-model="jsContent"
-            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-gray-900 min-h-0"
+            class="flex-1 p-2 border rounded font-mono text-xs resize-none focus:border-blue-500 outline-none text-ink min-h-0"
             placeholder="// ctx.el     — widget 容器 DOM
 // ctx.query  — querySelector(限本 widget)
 // ctx.on / ctx.emit — 事件总线
@@ -436,7 +436,7 @@ ctx.onCleanup(() => {
             spellcheck="false"
           ></textarea>
           <p class="text-xs text-amber-600 bg-amber-50 rounded px-2 py-1 mt-0.5">
-            ⚠️ JS 保存后才会重新执行。非模块脚本可直接使用 <code>ctx</code> 变量访问 widget 上下文。
+            JS 保存后才会重新执行。非模块脚本可直接使用 <code>ctx</code> 变量访问 widget 上下文。
           </p>
         </template>
       </div>
@@ -444,11 +444,10 @@ ctx.onCleanup(() => {
       <!-- AI Helper -->
       <div class="mx-3 mb-3 p-2 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-100 flex-shrink-0">
         <div class="flex items-center gap-1 mb-1">
-          <span class="text-sm">🤖</span>
           <span class="text-xs font-bold text-purple-700">AI 辅助生成</span>
         </div>
         <div v-pressable
-          class="bg-white p-1.5 rounded border border-purple-100 text-xs text-gray-500 font-mono cursor-pointer hover:border-purple-300 transition-colors relative group/ai"
+          class="bg-surface p-1.5 rounded border border-purple-100 text-xs text-ink-muted font-mono cursor-pointer hover:border-purple-300 transition-colors relative group/ai"
           @click="copyPrompt"
           title="点击复制提示词"
         >

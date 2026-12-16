@@ -50,14 +50,14 @@ const confirm = async () => {
   <OverlayMotion
     :show="show"
     :z-index="60"
-    overlay-class="bg-black/50 backdrop-blur-sm p-4"
+    overlay-class="bg-black/50 p-4"
     panel-class="max-w-sm"
     @close="close"
   >
-    <div class="bg-white rounded-xl shadow-2xl w-full overflow-hidden border border-gray-100">
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-        <h3 class="font-bold text-gray-800">{{ title || "请输入密码确认操作" }}</h3>
-        <button @click="close" aria-label="关闭" class="text-gray-500 hover:text-gray-600 leading-none text-xl">
+    <div class="bg-surface rounded-xl shadow-2xl w-full overflow-hidden border border-line">
+      <div class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface-muted">
+        <h3 class="font-bold text-ink">{{ title || "请输入密码确认操作" }}</h3>
+        <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary leading-none text-xl">
           &times;
         </button>
       </div>
@@ -69,7 +69,7 @@ const confirm = async () => {
             v-model="password"
             type="password"
             placeholder="请输入管理员密码"
-            class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
+            class="w-full px-4 py-3 rounded-lg border border-line focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
             @keyup.enter="confirm"
           />
           <p v-if="errorMsg" class="text-red-500 text-xs mt-2 text-center">{{ errorMsg }}</p>
@@ -78,7 +78,7 @@ const confirm = async () => {
         <div class="flex gap-3">
           <button
             @click="close"
-            class="flex-1 bg-gray-100 text-gray-600 py-2.5 rounded-lg font-bold hover:bg-gray-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="flex-1 bg-surface-raised text-ink-secondary py-2.5 rounded-lg font-bold hover:bg-line transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           >
             取消
           </button>

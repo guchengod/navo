@@ -74,18 +74,18 @@ const handleSubmit = async () => {
   <OverlayMotion
     :show="show"
     :z-index="50"
-    overlay-class="bg-black/40 backdrop-blur-sm p-4"
+    overlay-class="bg-black/40 p-4"
     panel-class="max-w-sm"
     @close="close"
   >
-    <div class="bg-white rounded-2xl shadow-2xl w-full overflow-hidden">
+    <div class="bg-surface rounded-2xl shadow-2xl w-full overflow-hidden">
       <div
-        class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
+        class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface-muted/50"
       >
-        <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-          <span v-if="isRegister">👤 新用户注册</span>
+        <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+          <span v-if="isRegister">新用户注册</span>
           <template v-else>
-            <svg class="w-6 h-6 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-6 h-6 text-ink-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span>
@@ -93,7 +93,7 @@ const handleSubmit = async () => {
             </span>
           </template>
         </h3>
-        <button @click="close" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-2xl leading-none">
+        <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-2xl leading-none">
           &times;
         </button>
       </div>
@@ -105,7 +105,7 @@ const handleSubmit = async () => {
               v-model="username"
               type="text"
               placeholder="用户名"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-line focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>
@@ -115,7 +115,7 @@ const handleSubmit = async () => {
               v-model="password"
               type="password"
               placeholder="密码"
-              class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
+              class="w-full px-4 py-3 rounded-xl border border-line focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] text-center text-lg tracking-widest"
               @keyup.enter="handleSubmit"
             />
           </div>
@@ -131,7 +131,7 @@ const handleSubmit = async () => {
         <div class="mt-4 text-center" v-if="authMode === 'multi'">
           <button
             @click="isRegister = !isRegister"
-            class="text-sm text-gray-500 hover:text-gray-800 hover:underline transition-colors"
+            class="text-sm text-ink-muted hover:text-ink hover:underline transition-colors"
           >
             {{ isRegister ? "已有账号？去登录" : "没有账号？去注册" }}
           </button>

@@ -1029,7 +1029,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl backdrop-blur border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow"
+    class="w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow"
     :class="isDragOver ? 'shadow-[0_0_0_2px_rgba(96,165,250,0.55)]' : ''"
     :style="{
       backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
@@ -1045,7 +1045,7 @@ onBeforeUnmount(() => {
       class="absolute inset-0 z-20 pointer-events-none flex items-center justify-center"
     >
       <div
-        class="w-[92%] h-[92%] rounded-2xl border-2 border-dashed border-blue-300/70 bg-blue-500/10 backdrop-blur-sm flex items-center justify-center"
+        class="w-[92%] h-[92%] rounded-2xl border-2 border-dashed border-blue-300/70 bg-blue-500/10 flex items-center justify-center"
       >
         <div class="text-sm font-bold text-white/90">松开鼠标即可上传</div>
       </div>
@@ -1066,25 +1066,25 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-1 bg-white/10 rounded-xl p-1 border border-white/10">
+        <div class="flex items-center gap-1 bg-surface/10 rounded-xl p-1 border border-white/10">
           <button
             @click="activeTab = 'chat'"
             class="px-2.5 py-1 text-xs rounded-lg font-medium"
-            :class="activeTab === 'chat' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70'"
+            :class="activeTab === 'chat' ? 'bg-surface/20 text-white shadow-sm' : 'text-white/70'"
           >
             聊天
           </button>
           <button
             @click="activeTab = 'files'"
             class="px-2.5 py-1 text-xs rounded-lg font-medium"
-            :class="activeTab === 'files' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70'"
+            :class="activeTab === 'files' ? 'bg-surface/20 text-white shadow-sm' : 'text-white/70'"
           >
             文件
           </button>
           <button
             @click="activeTab = 'photos'"
             class="px-2.5 py-1 text-xs rounded-lg font-medium"
-            :class="activeTab === 'photos' ? 'bg-white/20 text-white shadow-sm' : 'text-white/70'"
+            :class="activeTab === 'photos' ? 'bg-surface/20 text-white shadow-sm' : 'text-white/70'"
           >
             图片
           </button>
@@ -1094,18 +1094,18 @@ onBeforeUnmount(() => {
           <select
             v-if="transferMounts.length"
             v-model="uploadMountId"
-            class="px-2 py-1.5 text-xs rounded-lg bg-white/10 text-white border border-white/10"
+            class="px-2 py-1.5 text-xs rounded-lg bg-surface/10 text-white border border-white/10"
             aria-label="上传目标数据源"
             @click.stop
           >
-            <option v-for="m in transferMounts" :key="m.id" :value="m.id" class="text-gray-900">{{ m.name }}{{ m.isDefault ? "（默认）" : "" }}</option>
+            <option v-for="m in transferMounts" :key="m.id" :value="m.id" class="text-ink">{{ m.name }}{{ m.isDefault ? "（默认）" : "" }}</option>
           </select>
           <button
             class="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors"
             :class="
               store.isLogged
                 ? 'bg-blue-500 text-white hover:bg-blue-600'
-                : 'bg-white/10 text-white/40 cursor-not-allowed'
+                : 'bg-surface/10 text-white/40 cursor-not-allowed'
             "
             :disabled="!store.isLogged"
             @click="openFilePicker"
@@ -1127,7 +1127,7 @@ onBeforeUnmount(() => {
       <div
         v-for="q in queue"
         :key="q.id"
-        class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 flex items-center gap-3"
+        class="rounded-xl border border-white/10 bg-surface/5 px-3 py-2 flex items-center gap-3"
       >
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
@@ -1138,7 +1138,7 @@ onBeforeUnmount(() => {
               {{ formatBytes(q.file.size) }}
             </div>
           </div>
-          <div class="mt-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div class="mt-1 h-1.5 bg-surface/10 rounded-full overflow-hidden">
             <div
               class="h-full bg-blue-500 rounded-full transition-[width]"
               :style="{ width: `${Math.round((q.progress || 0) * 100)}%` }"
@@ -1162,7 +1162,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-1">
               <button
                 v-if="q.status === 'uploading'"
-                class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
+                class="px-2 py-1 text-xs rounded-lg bg-surface/10 text-white hover:bg-surface/15"
                 @click="pauseUpload(q)"
               >
                 暂停
@@ -1190,14 +1190,14 @@ onBeforeUnmount(() => {
       :show="contextMenuOpen"
       :z-index="10001"
       variant="context-menu"
-      panel-class="fixed w-48 rounded-xl border border-white/10 bg-black/70 backdrop-blur shadow-xl overflow-hidden"
+      panel-class="fixed w-48 rounded-xl border border-white/10 bg-black/70 shadow-xl overflow-hidden"
       :panel-style="{ left: `${contextMenuX}px`, top: `${contextMenuY}px` }"
       panel-tag="div"
     >
       <div data-transfer-context-menu @contextmenu.prevent>
         <button
           v-if="contextMenuTargetId && findItemById(contextMenuTargetId)?.type === 'text'"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             async () => {
               const id = contextMenuTargetId;
@@ -1212,7 +1212,7 @@ onBeforeUnmount(() => {
           复制
         </button>
         <button
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
           :class="store.isLogged ? 'text-white' : 'text-white/40 cursor-not-allowed'"
           :disabled="!store.isLogged"
           @click="
@@ -1225,7 +1225,7 @@ onBeforeUnmount(() => {
           添加文件
         </button>
         <button
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             () => {
               closeContextMenu();
@@ -1237,7 +1237,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="multiSelectMode"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             () => {
               closeContextMenu();
@@ -1248,7 +1248,7 @@ onBeforeUnmount(() => {
           {{ isAllSelected ? "取消全选" : "全选" }}
         </button>
         <button
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
           :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
@@ -1261,7 +1261,7 @@ onBeforeUnmount(() => {
           删除选中 ({{ selectedCount }})
         </button>
         <button
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
           :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
@@ -1274,7 +1274,7 @@ onBeforeUnmount(() => {
           下载选中 ({{ selectedCount }})
         </button>
         <button
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
           :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
@@ -1287,11 +1287,11 @@ onBeforeUnmount(() => {
           清空选择
         </button>
 
-        <div v-if="contextMenuTargetId" class="h-px bg-white/10"></div>
+        <div v-if="contextMenuTargetId" class="h-px bg-surface/10"></div>
 
         <button
           v-if="contextMenuTargetId"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             () => {
               const id = contextMenuTargetId;
@@ -1304,7 +1304,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="contextMenuTargetId"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             async () => {
               const id = contextMenuTargetId;
@@ -1317,7 +1317,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="contextMenuTargetId && findItemById(contextMenuTargetId)?.type === 'file'"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             async () => {
               const id = contextMenuTargetId;
@@ -1331,7 +1331,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           v-if="contextMenuTargetId && findItemById(contextMenuTargetId)?.type === 'file'"
-          class="w-full text-left px-2.5 py-1.5 text-[13px] hover:bg-white/10 transition-colors text-white"
+          class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors text-white"
           @click="
             async () => {
               const id = contextMenuTargetId;
@@ -1349,7 +1349,6 @@ onBeforeUnmount(() => {
     <div class="flex-1 min-h-0 overflow-hidden">
       <div v-if="!store.isLogged" class="h-full flex items-center justify-center text-white/70">
         <div class="text-center px-6">
-          <div class="text-3xl mb-2">🔒</div>
           <div class="text-sm font-bold text-white">登录后使用文件传输助手</div>
         </div>
       </div>
@@ -1374,7 +1373,6 @@ onBeforeUnmount(() => {
 
           <template v-else-if="activeTab === 'chat'">
             <div v-if="!groupedChatItems.length" class="text-center text-white/70 text-sm py-10">
-              <div class="text-3xl mb-2">💬</div>
               <div class="font-bold text-white">把文件和文字发到这里</div>
               <div class="text-xs text-white/60 mt-1">支持拖拽上传；支持复制粘贴图片/文件</div>
             </div>
@@ -1383,7 +1381,7 @@ onBeforeUnmount(() => {
               <div v-for="g in groupedChatItems" :key="g.key" class="space-y-1.5">
                 <div class="flex justify-center">
                   <div
-                    class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-xs text-white/60"
+                    class="px-2 py-0.5 rounded-full bg-surface/10 border border-white/10 text-xs text-white/60"
                   >
                     {{ formatGroupTime(g.timestamp) }}
                   </div>
@@ -1392,7 +1390,7 @@ onBeforeUnmount(() => {
                 <div v-for="it in g.items" :key="it.id" class="flex">
                   <div v-pressable
                     v-if="it.type === 'text'"
-                    class="max-w-[90%] rounded-xl bg-white/10 text-white border border-white/10 transition-shadow select-text"
+                    class="max-w-[90%] rounded-xl bg-surface/10 text-white border border-white/10 transition-shadow select-text"
                     :class="[
                       selectedIds[it.id] ? 'shadow-[0_0_0_2px_rgba(96,165,250,0.55)]' : '',
                       isSmallLayout ? 'px-2 py-1.5 text-xs' : 'px-3 py-2 text-sm',
@@ -1429,7 +1427,7 @@ onBeforeUnmount(() => {
 
                   <button
                     v-else
-                    class="max-w-[90%] text-left rounded-xl bg-white/10 hover:bg-white/15 transition-colors border border-white/10 transition-shadow select-none"
+                    class="max-w-[90%] text-left rounded-xl bg-surface/10 hover:bg-surface/15 transition-colors border border-white/10 transition-shadow select-none"
                     :class="[
                       selectedIds[it.id] ? 'shadow-[0_0_0_2px_rgba(96,165,250,0.55)]' : '',
                       isSmallLayout ? 'px-2 py-1.5' : 'px-3 py-2',
@@ -1452,7 +1450,7 @@ onBeforeUnmount(() => {
                   >
                     <div class="flex items-center gap-3">
                       <div
-                        class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10 overflow-hidden"
+                        class="w-10 h-10 rounded-xl bg-surface/10 flex items-center justify-center border border-white/10 overflow-hidden"
                       >
                         <img decoding="async" loading="lazy" alt=""
                           v-if="
@@ -1477,7 +1475,7 @@ onBeforeUnmount(() => {
                               requestThumbGeneration(it)
                           "
                         >
-                          {{ String(it.file.type || "").startsWith("image/") ? "🖼️" : "📄" }}
+                          {{ String(it.file.type || "").startsWith("image/") ? "图" : "文" }}
                         </span>
                       </div>
                       <div class="min-w-0">
@@ -1498,7 +1496,6 @@ onBeforeUnmount(() => {
 
           <template v-else-if="activeTab === 'files'">
             <div v-if="!items.length" class="text-center text-white/70 text-sm py-10">
-              <div class="text-3xl mb-2">📁</div>
               <div class="font-bold text-white">暂无文件</div>
             </div>
 
@@ -1506,7 +1503,7 @@ onBeforeUnmount(() => {
               <div
                 v-for="it in items"
                 :key="it.id"
-                class="rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors px-3 py-2 flex items-center gap-3"
+                class="rounded-xl border border-white/10 bg-surface/5 hover:bg-surface/10 transition-colors px-3 py-2 flex items-center gap-3"
                 :ref="(el) => observeItem(el, it.id)"
               >
                 <input aria-label="选择文件"
@@ -1521,7 +1518,7 @@ onBeforeUnmount(() => {
                   "
                 />
                 <div
-                  class="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden"
+                  class="w-9 h-9 rounded-xl bg-surface/10 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden"
                 >
                   <img decoding="async" loading="lazy" alt=""
                     v-if="
@@ -1548,9 +1545,8 @@ onBeforeUnmount(() => {
                         requestThumbGeneration(it)
                     "
                     class="cursor-pointer"
-                    >🖼️</span
-                  >
-                  <span v-else>📄</span>
+                    >图</span>
+                  <span v-else>文</span>
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="text-sm font-bold text-white truncate">
@@ -1559,20 +1555,20 @@ onBeforeUnmount(() => {
                   <div class="text-xs text-white/60">
                     {{ it.type === "file" ? formatBytes(it.file.size) : "" }} ·
                     {{ formatTime(it.timestamp) }}
-                    <span v-if="it.type === 'file' && it.file.mountName" class="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/80">{{ it.file.mountName }}</span>
+                    <span v-if="it.type === 'file' && it.file.mountName" class="ml-1 rounded bg-surface/10 px-1.5 py-0.5 text-xs text-white/80">{{ it.file.mountName }}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
                   <button
                     v-if="it.type === 'file'"
-                    class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
+                    class="px-2 py-1 text-xs rounded-lg bg-surface/10 text-white hover:bg-surface/15"
                     @click="openPreview(it)"
                   >
                     预览
                   </button>
                   <button
                     v-if="it.type === 'file'"
-                    class="px-2 py-1 text-xs rounded-lg bg-white/10 text-white hover:bg-white/15"
+                    class="px-2 py-1 text-xs rounded-lg bg-surface/10 text-white hover:bg-surface/15"
                     @click="
                       async () => {
                         try {
@@ -1598,7 +1594,6 @@ onBeforeUnmount(() => {
 
           <template v-else>
             <div v-if="!items.length" class="text-center text-white/70 text-sm py-10">
-              <div class="text-3xl mb-2">🖼️</div>
               <div class="font-bold text-white">暂无图片</div>
             </div>
 
@@ -1606,7 +1601,7 @@ onBeforeUnmount(() => {
               <button
                 v-for="it in items"
                 :key="it.id"
-                class="w-16 h-16 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 overflow-hidden flex items-center justify-center"
+                class="w-16 h-16 rounded-xl border border-white/10 bg-surface/5 hover:bg-surface/10 overflow-hidden flex items-center justify-center"
                 @click="thumbUrlFor(it, '128') ? openPreview(it) : it.type === 'file' && !thumbGenerating[it.id] && requestThumbGeneration(it)"
                 :ref="(el) => observeItem(el, it.id)"
               >
@@ -1619,7 +1614,7 @@ onBeforeUnmount(() => {
                 <div v-else-if="it.type === 'file' && thumbGenerating[it.id]" class="animate-spin text-white/50 text-xl">
                   ⟳
                 </div>
-                <div v-else class="text-white/60 text-sm cursor-pointer">🖼️</div>
+                <div v-else class="text-white/60 text-sm cursor-pointer">图</div>
               </button>
             </div>
           </template>
@@ -1636,7 +1631,7 @@ onBeforeUnmount(() => {
               v-model="composerText"
               rows="1"
               :placeholder="isSmallLayout ? '粘贴/拖入 (Shift+Enter)' : 'Shift+Enter 换行'"
-              class="resize-none rounded-xl border border-white/20 bg-white/10 outline-none text-white placeholder-white/50 focus:border-blue-400"
+              class="resize-none rounded-xl border border-white/20 bg-surface/10 outline-none text-white placeholder-white/50 focus:border-blue-400"
               :class="
                 isSmallLayout
                   ? 'w-full pr-8 pl-2 py-1 text-xs scrollbar-hide'
@@ -1688,12 +1683,12 @@ onBeforeUnmount(() => {
       :show="previewOpen && !!previewItem"
       :z-index="9999"
       close-on-overlay
-      overlay-class="bg-black/40 backdrop-blur-sm p-4"
+      overlay-class="bg-black/40 p-4"
       panel-class="max-w-3xl"
       @close="closePreview"
     >
         <div
-          class="w-full rounded-2xl bg-black/50 backdrop-blur border border-white/10 shadow-xl overflow-hidden text-white"
+          class="w-full rounded-2xl bg-black/50 border border-white/10 shadow-xl overflow-hidden text-white"
         >
           <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
             <div class="min-w-0">
@@ -1707,7 +1702,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-2">
               <button
                 v-if="previewItem.type === 'file'"
-                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-white/10 text-white hover:bg-white/15"
+                class="px-3 py-1.5 text-xs font-bold rounded-lg bg-surface/10 text-white hover:bg-surface/15"
                 @click="
                   async () => {
                     try {
@@ -1747,12 +1742,12 @@ onBeforeUnmount(() => {
                   (blobUrlById[previewItem.id] || previewPlaceholderUrl(previewItem))
                 "
                 :src="blobUrlById[previewItem.id] || previewPlaceholderUrl(previewItem)"
-                class="max-h-[70vh] w-full object-contain rounded-xl bg-white/5 border border-white/10"
+                class="max-h-[70vh] w-full object-contain rounded-xl bg-surface/5 border border-white/10"
                 :alt="previewItem.file.name"
               />
               <div
                 v-else
-                class="rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-white/80"
+                class="rounded-xl bg-surface/5 border border-white/10 p-4 text-sm text-white/80"
               >
                 该文件类型暂不支持直接预览，请使用“下载”。
               </div>

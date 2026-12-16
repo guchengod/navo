@@ -223,13 +223,13 @@ onUnmounted(() => {
           </svg>
         </div>
         <div
-          class="star absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full animate-twinkle"
+          class="star absolute top-1/4 left-1/4 w-1 h-1 bg-surface rounded-full animate-twinkle"
         ></div>
         <div
-          class="star absolute top-3/4 right-1/3 w-1 h-1 bg-white rounded-full animate-twinkle delay-75"
+          class="star absolute top-3/4 right-1/3 w-1 h-1 bg-surface rounded-full animate-twinkle delay-75"
         ></div>
         <div
-          class="star absolute bottom-1/4 left-1/3 w-1 h-1 bg-white rounded-full animate-twinkle delay-150"
+          class="star absolute bottom-1/4 left-1/3 w-1 h-1 bg-surface rounded-full animate-twinkle delay-150"
         ></div>
       </div>
 
@@ -262,7 +262,7 @@ onUnmounted(() => {
         <div
           v-for="s in snowFlakes"
           :key="s.id"
-          class="absolute w-1.5 h-1.5 bg-white rounded-full animate-snow opacity-80"
+          class="absolute w-1.5 h-1.5 bg-surface rounded-full animate-snow opacity-80"
           :style="{
             left: s.left,
             top: s.top,
@@ -275,17 +275,17 @@ onUnmounted(() => {
       <!-- 雾天动画 -->
       <div v-if="weatherType === 'fog'" class="absolute inset-0 overflow-hidden">
         <div
-          class="absolute bottom-0 left-[-50%] w-[200%] h-[60%] bg-white/20 blur-[40px] animate-fog-flow"
+          class="absolute bottom-0 left-[-50%] w-[200%] h-[60%] bg-surface/20 blur-[2.5rem] animate-fog-flow"
         ></div>
         <div
-          class="absolute bottom-[-20%] left-[-20%] w-[150%] h-[50%] bg-white/10 blur-[30px] animate-fog-flow-reverse"
+          class="absolute bottom-[-20%] left-[-20%] w-[150%] h-[50%] bg-surface/10 blur-[1.875rem] animate-fog-flow-reverse"
         ></div>
       </div>
     </div>
 
     <!-- 玻璃质感遮罩 -->
     <div
-      class="absolute inset-0 backdrop-blur-[0px] group-hover:backdrop-blur-[2px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
+      class="absolute inset-0 group-hover: transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
       :class="isBrightWeather ? 'bg-black/30' : 'bg-black/5'"
       :style="{ opacity: widget?.opacity ?? 1 }"
     ></div>
@@ -308,7 +308,7 @@ onUnmounted(() => {
         </div>
         <div class="text-sm sm:text-base font-medium opacity-90 flex items-center gap-2">
           <span>{{ weather.text }}</span>
-          <span class="w-1 h-1 rounded-full bg-white/50"></span>
+          <span class="w-1 h-1 rounded-full bg-surface/50"></span>
           <span>{{ weather.city }}</span>
         </div>
         <div
@@ -341,7 +341,7 @@ onUnmounted(() => {
     >
       <button
         @click.stop="showCityInput = true"
-        class="p-1.5 bg-black/10 text-white/70 hover:text-white rounded-full hover:bg-black/30 backdrop-blur-md transition-colors"
+        class="p-1.5 bg-black/10 text-white/70 hover:text-white rounded-lg hover:bg-black/30 transition-colors"
         title="设置城市"
       >
         <svg
@@ -365,18 +365,18 @@ onUnmounted(() => {
     <OverlayMotion
       :show="showCityInput"
       :z-index="9999"
-      overlay-class="bg-black/60 backdrop-blur-md p-4"
+      overlay-class="bg-black/60 p-4"
       panel-class="max-w-sm"
     >
         <div
-          class="bg-gray-900/90 p-6 rounded-2xl border border-white/10 shadow-2xl w-full backdrop-blur-xl"
+          class="bg-gray-900/90 p-6 rounded-2xl border border-white/10 shadow-2xl w-full"
         >
           <div class="text-lg font-medium mb-4 text-white">设置城市</div>
           <input aria-label="输入城市 (为空自动)"
             v-model="customCityInput"
             @keyup.enter="saveCity"
             placeholder="输入城市 (为空自动)"
-            class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-white/20 focus:border-white/40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="w-full bg-surface/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-surface/20 focus:border-white/40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             autofocus
           />
 
@@ -407,7 +407,7 @@ onUnmounted(() => {
                 :class="
                   selectedProvince === province
                     ? 'bg-blue-500 border-blue-500 text-white shadow-md'
-                    : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/20'
+                    : 'bg-surface/5 border-white/10 text-white/70 hover:bg-surface/10 hover:border-white/20'
                 "
               >
                 {{ province }}
@@ -417,7 +417,7 @@ onUnmounted(() => {
             <!-- 城市列表 -->
             <div
               v-else-if="cityData && cityData[selectedProvince]"
-              class="grid grid-cols-4 gap-2 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar"
+              class="grid grid-cols-4 gap-2 max-h-[12.5rem] overflow-y-auto pr-1 custom-scrollbar"
             >
               <button
                 v-for="c in cityData[selectedProvince]"
@@ -426,13 +426,13 @@ onUnmounted(() => {
                   customCityInput = c;
                   saveCity();
                 "
-                class="px-2 py-1.5 bg-white/5 hover:bg-white/20 text-white/70 hover:text-white rounded text-xs transition-colors truncate border border-white/5 hover:border-white/20"
+                class="px-2 py-1.5 bg-surface/5 hover:bg-surface/20 text-white/70 hover:text-white rounded text-xs transition-colors truncate border border-white/5 hover:border-white/20"
                 :class="{ 'bg-blue-500 text-white': customCityInput === c }"
               >
                 {{ c }}
               </button>
             </div>
-            <div v-else class="h-[200px] flex items-center justify-center text-white/40 text-xs">
+            <div v-else class="h-[12.5rem] flex items-center justify-center text-white/40 text-xs">
               加载中...
             </div>
           </div>
@@ -440,7 +440,7 @@ onUnmounted(() => {
           <div class="flex gap-3 justify-end">
             <button
               @click="showCityInput = false"
-              class="px-4 py-2 bg-white/5 hover:bg-white/10 text-white/80 rounded-lg text-sm transition-colors"
+              class="px-4 py-2 bg-surface/5 hover:bg-surface/10 text-white/80 rounded-lg text-sm transition-colors"
             >
               取消
             </button>
@@ -458,107 +458,11 @@ onUnmounted(() => {
 
 <style scoped>
 /* 动画定义 */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-.animate-spin-slow {
-  animation: spin-slow 20s linear infinite;
-}
 
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateX(0) translateY(0);
-  }
-  50% {
-    transform: translateX(-10px) translateY(5px);
-  }
-}
-.animate-float-slow {
-  animation: float-slow 8s ease-in-out infinite;
-}
 
-@keyframes rain {
-  0% {
-    transform: translateY(-100px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(200px);
-    opacity: 0;
-  }
-}
-.animate-rain {
-  animation: rain 1.5s linear infinite;
-}
 
-@keyframes snow {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(300px) translateX(20px);
-    opacity: 0;
-  }
-}
-.animate-snow {
-  animation: snow linear infinite;
-}
 
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-.animate-twinkle {
-  animation: twinkle 3s ease-in-out infinite;
-}
 
-@keyframes fog-flow {
-  0% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(-10%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-.animate-fog-flow {
-  animation: fog-flow 20s ease-in-out infinite;
-}
 
-@keyframes fog-flow-reverse {
-  0% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(10%);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-.animate-fog-flow-reverse {
-  animation: fog-flow-reverse 15s ease-in-out infinite;
-}
+
 </style>

@@ -305,7 +305,7 @@ const isSmall = computed(
       widget.data?.style === 'neon'
         ? 'bg-gray-900 text-white border border-green-500/30'
         : widget.data?.style === 'simple'
-          ? 'bg-white/90 text-gray-800 border border-white/40'
+          ? 'bg-surface/90 text-ink border border-white/40'
           : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg border border-white/10',
     ]"
   >
@@ -314,14 +314,14 @@ const isSmall = computed(
       :show="showConfig"
       :z-index="50"
       close-on-overlay
-      overlay-class="bg-black/60 backdrop-blur-sm p-4"
+      overlay-class="bg-black/60 p-4"
       panel-class="max-w-sm"
       @close="saveConfig"
     >
-        <div class="bg-white text-gray-800 rounded-xl shadow-2xl w-full overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+        <div class="bg-surface text-ink rounded-xl shadow-2xl w-full overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-line flex justify-between items-center bg-surface-muted">
             <div class="font-bold text-lg">正计时设置</div>
-            <button aria-label="保存设置" @click="saveConfig" class="text-gray-500 hover:text-gray-600">
+            <button aria-label="保存设置" @click="saveConfig" class="text-ink-muted hover:text-ink-secondary">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -338,33 +338,33 @@ const isSmall = computed(
           </div>
           <div class="p-5 flex flex-col gap-4">
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >标题</label
               >
               <input aria-label="标题"
                 v-model="formData.title"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                 placeholder="例如：工作时长"
               />
             </div>
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >开始时间</label
               >
               <input aria-label="开始时间"
                 type="datetime-local"
                 step="1"
                 v-model="formData.startTime"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               />
             </div>
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >显示格式</label
               >
               <select aria-label="显示格式"
                 v-model="formData.displayFormat"
-                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-white"
+                class="w-full px-3 py-2 text-sm border border-line rounded-lg focus:border-emerald-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-surface"
               >
                 <option value="d-hms">按天时分秒</option>
                 <option value="d-only">只显示天数</option>
@@ -375,7 +375,7 @@ const isSmall = computed(
               </select>
             </div>
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label class="text-xs font-bold text-ink-muted uppercase tracking-wider block mb-1.5"
                 >风格</label
               >
               <div class="grid grid-cols-3 gap-2">
@@ -387,7 +387,7 @@ const isSmall = computed(
                   :class="
                     formData.style === s.value
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-600'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                      : 'border-line hover:border-line-strong text-ink-secondary'
                   "
                 >
                   {{ s.label }}
@@ -395,7 +395,7 @@ const isSmall = computed(
               </div>
             </div>
           </div>
-          <div class="p-4 bg-gray-50 border-t border-gray-100">
+          <div class="p-4 bg-surface-muted border-t border-line">
             <button
               @click="saveConfig"
               :disabled="store.isSaving"
@@ -413,7 +413,7 @@ const isSmall = computed(
       <!-- Settings Button -->
       <button
         @click.stop="openConfig"
-        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-black/10 active:scale-95 z-20"
+        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95 z-20"
         title="设置"
       >
         <svg
@@ -474,7 +474,7 @@ const isSmall = computed(
       <div class="flex items-center gap-2 mt-2" v-if="!isSmall">
         <button
           @click.stop="toggleTimer"
-          class="p-1.5 rounded-full hover:bg-black/20 transition-colors active:scale-95"
+          class="p-1.5 rounded-lg hover:bg-black/20 transition-colors active:scale-95"
           :title="widget.data?.isRunning ? '暂停' : '开始'"
         >
           <svg
@@ -506,7 +506,7 @@ const isSmall = computed(
         </button>
         <button
           @click.stop="resetTimer"
-          class="p-1.5 rounded-full hover:bg-black/20 transition-colors active:scale-95"
+          class="p-1.5 rounded-lg hover:bg-black/20 transition-colors active:scale-95"
           title="重置"
         >
           <svg

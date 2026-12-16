@@ -110,7 +110,7 @@ const form = ref<EditForm>({
   description1: "",
   description2: "",
   description3: "",
-  color: "bg-gray-100 text-gray-700",
+  color: "bg-surface-raised text-ink-secondary",
   titleColor: "",
   isPublic: false,
   backgroundImage: "",
@@ -174,7 +174,7 @@ watch(
           backupUrls: [],
           backupLanUrls: [],
           icon: "",
-          color: "bg-gray-100 text-gray-700",
+          color: "bg-surface-raised text-ink-secondary",
           titleColor: "",
           isPublic: false,
           backgroundImage: "",
@@ -475,32 +475,32 @@ const submit = async () => {
     :show="show"
     :z-index="50"
     close-on-overlay
-    overlay-class="bg-black/20 backdrop-blur-sm p-4"
+    overlay-class="bg-black/20 p-4"
     panel-class="max-w-md"
     @close="close"
   >
     <div
       class="rounded-2xl shadow-2xl w-full overflow-hidden"
-      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 backdrop-blur-xl border border-white/10' : 'bg-white'"
+      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 border border-white/10' : 'bg-surface'"
     >
       <div
-        class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white select-none"
+        class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface select-none"
       >
-        <h3 class="text-lg font-bold text-gray-800">{{ data ? "修改项目" : "添加新项目" }}</h3>
+        <h3 class="text-lg font-bold text-ink">{{ data ? "修改项目" : "添加新项目" }}</h3>
 
         <div class="flex items-center gap-2 ml-auto mr-4">
           <GroupSelector v-model="localGroupId" />
-          <div class="w-px h-4 bg-gray-200 mx-1"></div>
-          <span class="text-xs font-bold text-gray-500">公开</span>
+          <div class="w-px h-4 bg-line mx-1"></div>
+          <span class="text-xs font-bold text-ink-muted">公开</span>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input aria-label="is public" type="checkbox" v-model="form.isPublic" class="sr-only peer" />
+            <input aria-label="公开显示" type="checkbox" v-model="form.isPublic" class="sr-only peer" />
             <div
-              class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-gray-900"
+              class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-gray-900"
             ></div>
           </label>
         </div>
 
-        <button @click="close" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-2xl leading-none">
+        <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-2xl leading-none">
           &times;
         </button>
       </div>
@@ -508,22 +508,22 @@ const submit = async () => {
       <div class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
         <div class="flex gap-3">
           <div class="flex-1">
-            <label class="block text-sm font-medium text-gray-600 mb-1"
+            <label class="block text-sm font-medium text-ink-secondary mb-1"
               >标题 <span class="text-red-500">*</span></label
             >
             <div class="relative">
               <input aria-label="例如：我的博客"
                 v-model="form.title"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-gray-900 outline-none transition-colors pr-4"
+                class="w-full px-4 py-2 rounded-lg border border-line focus:border-ink outline-none transition-colors pr-4"
                 placeholder="例如：我的博客"
               />
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">标题颜色</label>
-            <div class="flex items-center h-[42px] px-2 border border-gray-200 rounded-lg bg-white">
-              <input aria-label="title color"
+            <label class="block text-sm font-medium text-ink-secondary mb-1">标题颜色</label>
+            <div class="flex items-center h-[2.625rem] px-2 border border-line rounded-lg bg-surface">
+              <input aria-label="标题颜色"
                 v-model="form.titleColor"
                 type="color"
                 class="w-8 h-8 rounded cursor-pointer border-none p-0 bg-transparent"
@@ -532,7 +532,7 @@ const submit = async () => {
               <button
                 v-if="form.titleColor"
                 @click="form.titleColor = ''"
-                class="ml-2 text-xs text-gray-500 hover:text-red-500"
+                class="ml-2 text-xs text-ink-muted hover:text-red-500"
                 title="清除颜色"
               >
                 ✕
@@ -542,13 +542,13 @@ const submit = async () => {
         </div>
 
         <div v-if="!isVertical">
-          <label class="block text-xs font-medium text-gray-500 mb-1"
+          <label class="block text-xs font-medium text-ink-muted mb-1"
             >描述 (水平模式显示，每行对应一行文字)</label
           >
           <textarea
             v-model="mergedDescription"
             @input="autoResize"
-            class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-gray-900 outline-none transition-colors text-sm resize-none overflow-hidden"
+            class="w-full px-3 py-2 rounded-lg border border-line focus:border-ink outline-none transition-colors text-sm resize-none overflow-hidden"
             placeholder="第一行 (上)
 第二行 (中)
 第三行 (下)"
@@ -557,11 +557,11 @@ const submit = async () => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-600 mb-1"
+          <label class="block text-sm font-medium text-ink-secondary mb-1"
             >外网链接 <span class="text-red-500">*</span>
             <button
               @click="addBackupUrl"
-              class="ml-2 text-xs text-gray-500 hover:text-gray-900 hover:underline"
+              class="ml-2 text-xs text-ink-muted hover:text-ink hover:underline"
               title="添加备用外网地址"
             >
               + 备用地址
@@ -571,7 +571,7 @@ const submit = async () => {
             <input aria-label="https://example.com"
               v-model="form.url"
               type="text"
-              class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-gray-900 outline-none transition-colors pr-4"
+              class="w-full px-4 py-2 rounded-lg border border-line focus:border-ink outline-none transition-colors pr-4"
               placeholder="https://example.com"
             />
           </div>
@@ -580,7 +580,7 @@ const submit = async () => {
             <div
               v-for="(item, index) in form.backupUrls"
               :key="'backup-wan-' + index"
-              class="flex flex-col sm:flex-row gap-2 items-start sm:items-center p-2 bg-gray-50 rounded-lg border border-gray-100"
+              class="flex flex-col sm:flex-row gap-2 items-start sm:items-center p-2 bg-surface-muted rounded-lg border border-line"
             >
               <!-- Name Field -->
               <div class="relative flex-1 w-full sm:w-auto">
@@ -588,13 +588,13 @@ const submit = async () => {
                   v-model="item.name"
                   type="text"
                   maxlength="50"
-                  class="w-full px-3 py-2 rounded-lg border focus:border-gray-900 outline-none transition-colors text-sm pr-8"
+                  class="w-full px-3 py-2 rounded-lg border focus:border-ink outline-none transition-colors text-sm pr-8"
                   :class="[
                     form.backupUrls.filter(
                       (i, idx) => i.name && i.name === item.name && idx !== index,
                     ).length > 0
                       ? 'border-red-300'
-                      : 'border-gray-200',
+                      : 'border-line',
                   ]"
                   placeholder="名称"
                   @keydown.enter.prevent
@@ -603,7 +603,7 @@ const submit = async () => {
                 <button
                   v-if="item.name"
                   @click="item.name = ''"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 rounded-full p-0.5"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-red-500 rounded-lg p-0.5"
                   title="清除"
                 >
                   <svg
@@ -625,15 +625,15 @@ const submit = async () => {
                   v-model="item.url"
                   type="text"
                   maxlength="500"
-                  class="w-full px-3 py-2 rounded-lg border focus:border-gray-900 outline-none transition-colors text-sm pr-8"
-                  :class="isValidUrl(item.url) ? 'border-gray-200' : 'border-red-300 bg-red-50'"
+                  class="w-full px-3 py-2 rounded-lg border focus:border-ink outline-none transition-colors text-sm pr-8"
+                  :class="isValidUrl(item.url) ? 'border-line' : 'border-red-300 bg-red-50'"
                   placeholder="请输入完整URL地址"
                   @keydown.enter.prevent
                 />
                 <button
                   v-if="item.url"
                   @click="item.url = ''"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 rounded-full p-0.5"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-red-500 rounded-lg p-0.5"
                   title="清除"
                 >
                   <svg
@@ -651,7 +651,7 @@ const submit = async () => {
 
               <button
                 @click="removeBackupUrl(index)"
-                class="text-gray-500 hover:text-red-500 p-2 sm:p-1 self-end sm:self-center"
+                class="text-ink-muted hover:text-red-500 p-2 sm:p-1 self-end sm:self-center"
                 title="删除"
               >
                 ✕
@@ -661,11 +661,11 @@ const submit = async () => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-600 mb-1"
-            >内网链接 <span class="text-gray-500 text-xs">(选填，内网访问时优先跳转)</span>
+          <label class="block text-sm font-medium text-ink-secondary mb-1"
+            >内网链接 <span class="text-ink-muted text-xs">(选填，内网访问时优先跳转)</span>
             <button
               @click="addBackupLanUrl"
-              class="ml-2 text-xs text-gray-500 hover:text-gray-900 hover:underline"
+              class="ml-2 text-xs text-ink-muted hover:text-ink hover:underline"
               title="添加备用内网地址"
             >
               + 备用地址
@@ -675,14 +675,14 @@ const submit = async () => {
             v-model="form.lanUrl"
             type="text"
             placeholder="http://192.168.1.x:8080"
-            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-gray-900 outline-none transition-colors"
+            class="w-full px-4 py-2 rounded-lg border border-line focus:border-ink outline-none transition-colors"
           />
           <!-- Backup LAN URLs -->
           <div v-if="form.backupLanUrls && form.backupLanUrls.length > 0" class="space-y-2 mt-2">
             <div
               v-for="(item, index) in form.backupLanUrls"
               :key="'backup-lan-' + index"
-              class="flex flex-col sm:flex-row gap-2 items-start sm:items-center p-2 bg-gray-50 rounded-lg border border-gray-100"
+              class="flex flex-col sm:flex-row gap-2 items-start sm:items-center p-2 bg-surface-muted rounded-lg border border-line"
             >
               <!-- Name Field -->
               <div class="relative flex-1 w-full sm:w-auto">
@@ -690,13 +690,13 @@ const submit = async () => {
                   v-model="item.name"
                   type="text"
                   maxlength="50"
-                  class="w-full px-3 py-2 rounded-lg border focus:border-gray-900 outline-none transition-colors text-sm pr-8"
+                  class="w-full px-3 py-2 rounded-lg border focus:border-ink outline-none transition-colors text-sm pr-8"
                   :class="[
                     form.backupLanUrls.filter(
                       (i, idx) => i.name && i.name === item.name && idx !== index,
                     ).length > 0
                       ? 'border-red-300'
-                      : 'border-gray-200',
+                      : 'border-line',
                   ]"
                   placeholder="名称"
                   @keydown.enter.prevent
@@ -705,7 +705,7 @@ const submit = async () => {
                 <button
                   v-if="item.name"
                   @click="item.name = ''"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 rounded-full p-0.5"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-red-500 rounded-lg p-0.5"
                   title="清除"
                 >
                   <svg
@@ -727,15 +727,15 @@ const submit = async () => {
                   v-model="item.url"
                   type="text"
                   maxlength="500"
-                  class="w-full px-3 py-2 rounded-lg border focus:border-gray-900 outline-none transition-colors text-sm pr-8"
-                  :class="isValidUrl(item.url) ? 'border-gray-200' : 'border-red-300 bg-red-50'"
+                  class="w-full px-3 py-2 rounded-lg border focus:border-ink outline-none transition-colors text-sm pr-8"
+                  :class="isValidUrl(item.url) ? 'border-line' : 'border-red-300 bg-red-50'"
                   placeholder="请输入完整URL地址"
                   @keydown.enter.prevent
                 />
                 <button
                   v-if="item.url"
                   @click="item.url = ''"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500 rounded-full p-0.5"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-red-500 rounded-lg p-0.5"
                   title="清除"
                 >
                   <svg
@@ -753,7 +753,7 @@ const submit = async () => {
 
               <button
                 @click="removeBackupLanUrl(index)"
-                class="text-gray-500 hover:text-red-500 p-2 sm:p-1 self-end sm:self-center"
+                class="text-ink-muted hover:text-red-500 p-2 sm:p-1 self-end sm:self-center"
                 title="删除"
               >
                 ✕
@@ -763,12 +763,12 @@ const submit = async () => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-600 mb-3">图标</label>
+          <label class="block text-sm font-medium text-ink-secondary mb-3">图标</label>
 
           <div class="flex items-start gap-4 mb-4">
             <!-- 预览框 -->
             <div v-pressable
-              class="shrink-0 w-20 h-20 rounded-xl border bg-gray-50 flex items-center justify-center overflow-hidden shadow-sm cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative"
+              class="shrink-0 w-20 h-20 rounded-xl border bg-surface-muted flex items-center justify-center overflow-hidden shadow-sm cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative"
               @click="triggerIconUpload"
             >
               <img decoding="async" loading="lazy" alt=""
@@ -779,7 +779,7 @@ const submit = async () => {
                 @error="handleIconError"
                 @load="onImgLoad"
               />
-              <span v-else class="text-gray-300 text-xs">预览</span>
+              <span v-else class="text-ink-faint text-xs">预览</span>
             </div>
 
             <!-- 操作区 -->
@@ -790,8 +790,8 @@ const submit = async () => {
                   class="text-xs px-3 py-1.5 rounded-lg font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border"
                   :class="
                     saveIconToLocal
-                      ? 'bg-gray-900 text-white border-gray-900'
-                      : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400'
+                      ? 'bg-gray-900 text-white border-ink'
+                      : 'bg-surface text-ink-muted border-line-strong hover:border-gray-400'
                   "
                 >
                   {{ saveIconToLocal ? "已缓存" : "缓存到本地" }}
@@ -803,7 +803,7 @@ const submit = async () => {
                   class="text-xs flex items-center gap-1 px-3 py-1.5 rounded-lg font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0"
                   :class="
                     isSmartMatching
-                      ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                      ? 'bg-surface-raised text-ink-muted cursor-not-allowed'
                       : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
                   "
                 >
@@ -828,7 +828,7 @@ const submit = async () => {
                       v-if="isSmartMatching"
                       class="w-3.5 h-3.5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0"
                     ></span>
-                    <span class="text-xs text-gray-600 truncate">
+                    <span class="text-xs text-ink-secondary truncate">
                       {{
                         isSmartMatching
                           ? "正在抓取图标..."
@@ -841,7 +841,7 @@ const submit = async () => {
                   <button
                     type="button"
                     @click="closeSmartMatchModal"
-                    class="text-xs text-gray-500 hover:text-gray-600 shrink-0"
+                    class="text-xs text-ink-muted hover:text-ink-secondary shrink-0"
                     title="收起"
                   >
                     收起
@@ -858,7 +858,7 @@ const submit = async () => {
                     type="button"
                     @click="selectSmartMatchCandidate(candidate)"
                     :title="candidate.label || getIconNameFromUrl(candidate.url)"
-                    class="group w-20 h-20 rounded-xl border border-transparent bg-white/90 hover:border-blue-200 hover:bg-white hover:shadow-sm flex items-center justify-center overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                    class="group w-20 h-20 rounded-xl border border-transparent bg-surface/90 hover:border-blue-200 hover:bg-surface hover:shadow-sm flex items-center justify-center overflow-hidden transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                   >
                     <img decoding="async" alt=""
                       :src="store.getAssetUrl(candidate.url)"
@@ -870,24 +870,24 @@ const submit = async () => {
 
                 <div
                   v-else-if="!isSmartMatching"
-                  class="mt-2 text-xs text-gray-500"
+                  class="mt-2 text-xs text-ink-muted"
                 >
                   请尝试修改标题、链接，或直接手动上传图标。
                 </div>
               </div>
 
               <!-- 缩放滑块 -->
-              <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100">
-                <span class="text-xs text-gray-500 whitespace-nowrap">缩放</span>
-                <input aria-label="icon size"
+              <div class="flex items-center gap-2 bg-surface-muted px-3 py-1.5 rounded-lg border border-line">
+                <span class="text-xs text-ink-muted whitespace-nowrap">缩放</span>
+                <input aria-label="图标尺寸"
                   type="range"
                   v-model.number="form.iconSize"
                   min="20"
                   max="200"
                   step="5"
-                  class="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                  class="flex-1 h-1.5 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                 />
-                <span class="text-xs text-gray-500 w-8 text-right">{{ form.iconSize }}%</span>
+                <span class="text-xs text-ink-muted w-8 text-right">{{ form.iconSize }}%</span>
               </div>
             </div>
           </div>
@@ -898,7 +898,7 @@ const submit = async () => {
               v-model="form.icon"
               type="text"
               placeholder="图片 URL 地址..."
-              class="w-full px-4 py-2 rounded-lg border border-gray-200 text-sm focus:border-gray-900 outline-none"
+              class="w-full px-4 py-2 rounded-lg border border-line text-sm focus:border-ink outline-none"
               @focus="iconInputFocused = true"
               @blur="onIconInputBlur"
             />
@@ -913,10 +913,10 @@ const submit = async () => {
           />
         </div>
 
-        <div class="pt-4 border-t border-gray-100">
-          <label class="block text-sm font-medium text-gray-600 mb-2"
+        <div class="pt-4 border-t border-line">
+          <label class="block text-sm font-medium text-ink-secondary mb-2"
             >卡片背景
-            <span class="text-xs text-gray-500 font-normal">(可选，支持模糊和遮罩效果)</span></label
+            <span class="text-xs text-ink-muted font-normal">(可选，支持模糊和遮罩效果)</span></label
           >
           <div class="space-y-3">
             <div class="flex items-center gap-2">
@@ -924,12 +924,12 @@ const submit = async () => {
                 v-model="form.backgroundImage"
                 type="text"
                 placeholder="背景图 URL..."
-                class="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm focus:border-gray-900 outline-none"
+                class="flex-1 px-4 py-2 rounded-lg border border-line text-sm focus:border-ink outline-none"
               />
               <button
                 v-if="form.backgroundImage"
                 @click="form.backgroundImage = ''"
-                class="text-gray-500 hover:text-red-500 px-2"
+                class="text-ink-muted hover:text-red-500 px-2"
                 title="清除背景"
               >
                 ✕
@@ -950,10 +950,10 @@ const submit = async () => {
 
             <div
               v-if="form.backgroundImage"
-              class="grid grid-cols-2 gap-4 mt-2 p-3 bg-gray-50 rounded-lg"
+              class="grid grid-cols-2 gap-4 mt-2 p-3 bg-surface-muted rounded-lg"
             >
               <div>
-                <label class="block text-xs text-gray-500 mb-1 flex justify-between">
+                <label class="block text-xs text-ink-muted mb-1 flex justify-between">
                   <span>模糊半径</span>
                   <span>{{ form.backgroundBlur }}px</span>
                 </label>
@@ -963,11 +963,11 @@ const submit = async () => {
                   min="0"
                   max="20"
                   step="1"
-                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                  class="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                 />
               </div>
               <div>
-                <label class="block text-xs text-gray-500 mb-1 flex justify-between">
+                <label class="block text-xs text-ink-muted mb-1 flex justify-between">
                   <span>遮罩浓度</span>
                   <span>{{ Math.round((form.backgroundMask || 0) * 100) }}%</span>
                 </label>
@@ -977,7 +977,7 @@ const submit = async () => {
                   min="0"
                   max="1"
                   step="0.1"
-                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-400"
+                  class="w-full h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                 />
               </div>
               <div class="col-span-2 text-right">
@@ -997,10 +997,10 @@ const submit = async () => {
         </div>
       </div>
 
-      <div class="px-6 py-4 bg-white flex justify-end gap-3 border-t border-gray-100">
+      <div class="px-6 py-4 bg-surface flex justify-end gap-3 border-t border-line">
         <button
           @click="close"
-          class="px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors text-sm font-medium"
+          class="px-4 py-2 rounded-lg text-ink-secondary hover:bg-surface-raised transition-colors text-sm font-medium"
         >
           取消
         </button>
@@ -1028,18 +1028,18 @@ const submit = async () => {
       :show="showIconCropper"
       :z-index="999"
       close-on-overlay
-      overlay-class="bg-black/60 backdrop-blur-sm p-4"
+      overlay-class="bg-black/60 p-4"
       panel-class="max-w-lg"
       @close="showIconCropper = false"
     >
       <div
-        class="bg-white w-full rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[500px]"
+        class="bg-surface w-full rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[31.25rem]"
         @mousedown.stop
         @mouseup.stop
       >
-        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
-          <h3 class="font-bold text-gray-700">裁剪图标</h3>
-          <button @click="showIconCropper = false" aria-label="关闭" class="text-gray-500 hover:text-gray-600 text-xl">
+        <div class="px-4 py-3 border-b border-line flex justify-between items-center">
+          <h3 class="font-bold text-ink-secondary">裁剪图标</h3>
+          <button @click="showIconCropper = false" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-xl">
             &times;
           </button>
         </div>
@@ -1057,7 +1057,6 @@ const submit = async () => {
           ></VueCropper>
         </div>
         <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
-          <span class="text-gray-500 text-xs">🔍</span>
           <input aria-label="图标缩放"
             type="range"
             min="0.1"
@@ -1067,14 +1066,14 @@ const submit = async () => {
             @input="onIconZoomChange"
             class="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
           />
-          <span class="text-gray-500 text-xs font-mono w-10 text-right"
+          <span class="text-ink-muted text-xs font-mono w-10 text-right"
             >{{ Math.round(iconZoom * 100) }}%</span
           >
         </div>
-        <div class="p-4 bg-gray-50 flex justify-end gap-3">
+        <div class="p-4 bg-surface-muted flex justify-end gap-3">
           <button
             @click="showIconCropper = false"
-            class="px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-200 transition-colors"
+            class="px-4 py-2 rounded-lg text-ink-secondary hover:bg-line transition-colors"
           >
             取消
           </button>
@@ -1094,41 +1093,39 @@ const submit = async () => {
 .night-settings {
   color: #f8fafc;
 }
-.night-settings :deep(.bg-white\/90),
-.night-settings :deep(.bg-white\/80),
-.night-settings :deep(.bg-white\/70),
-.night-settings :deep(.bg-white\/60),
-.night-settings :deep(.bg-white),
-.night-settings :deep(.bg-gray-50),
-.night-settings :deep(.bg-gray-100),
-.night-settings :deep(.bg-white\/90):hover,
-.night-settings :deep(.bg-white\/80):hover,
-.night-settings :deep(.bg-white\/70):hover,
-.night-settings :deep(.bg-white\/60):hover,
-.night-settings :deep(.bg-white):hover,
-.night-settings :deep(.bg-gray-50):hover,
-.night-settings :deep(.bg-gray-100):hover {
+.night-settings :deep(.bg-surface\/90),
+.night-settings :deep(.bg-surface\/80),
+.night-settings :deep(.bg-surface\/70),
+.night-settings :deep(.bg-surface\/60),
+.night-settings :deep(.bg-surface),
+.night-settings :deep(.bg-surface-muted),
+.night-settings :deep(.bg-surface-raised),
+.night-settings :deep(.bg-surface\/90):hover,
+.night-settings :deep(.bg-surface\/80):hover,
+.night-settings :deep(.bg-surface\/70):hover,
+.night-settings :deep(.bg-surface\/60):hover,
+.night-settings :deep(.bg-surface):hover,
+.night-settings :deep(.bg-surface-muted):hover,
+.night-settings :deep(.bg-surface-raised):hover {
   background-color: rgba(15, 23, 42, 0.55) !important;
-  backdrop-filter: blur(12px);
-}
-/* 夜间模式：侧栏等使用 hover:bg-gray-50 的按钮悬停时用深色背景，避免与浅色文字同色 */
-.night-settings :deep(.hover\:bg-gray-50):hover,
-.night-settings :deep(.hover\:bg-gray-100):hover {
+  }
+/* 夜间模式：侧栏等使用 hover:bg-surface-muted 的按钮悬停时用深色背景，避免与浅色文字同色 */
+.night-settings :deep(.hover\:bg-surface-muted):hover,
+.night-settings :deep(.hover\:bg-surface-raised):hover {
   background-color: rgba(15, 23, 42, 0.55) !important;
-  backdrop-filter: blur(8px);
-}
-.night-settings :deep(.text-gray-900),
-.night-settings :deep(.text-gray-800),
-.night-settings :deep(.text-gray-700),
-.night-settings :deep(.text-gray-600),
-.night-settings :deep(.text-gray-500),
-.night-settings :deep(.text-gray-500) {
+  }
+.night-settings :deep(.text-ink),
+.night-settings :deep(.text-ink),
+.night-settings :deep(.text-ink-secondary),
+.night-settings :deep(.text-ink-secondary),
+.night-settings :deep(.text-ink-muted),
+.night-settings :deep(.text-ink-muted) {
   color: #f8fafc !important;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
 }
-.night-settings :deep(.border-gray-100),
-.night-settings :deep(.border-gray-200),
-.night-settings :deep(.border-gray-300),
+.night-settings :deep(.border-line),
+.night-settings :deep(.border-line),
+.night-settings :deep(.border-line-strong),
 .night-settings :deep(.border-gray-400) {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }

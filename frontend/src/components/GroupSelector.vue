@@ -39,15 +39,15 @@ const toggle = () => {
     <button
       type="button"
       @click="toggle"
-      class="flex items-center gap-1 text-xs font-bold text-gray-600 hover:bg-gray-100 px-2 py-1.5 rounded-lg transition-colors border border-transparent hover:border-gray-200"
-      :class="{ 'opacity-50 cursor-not-allowed': disabled, 'bg-gray-50 border-gray-200': isOpen }"
+      class="flex items-center gap-1 text-xs font-bold text-ink-secondary hover:bg-surface-raised px-2 py-1.5 rounded-lg transition-colors border border-transparent hover:border-line"
+      :class="{ 'opacity-50 cursor-not-allowed': disabled, 'bg-surface-muted border-line': isOpen }"
       :disabled="disabled"
       title="切换分组"
     >
-      <span class="max-w-[100px] truncate">{{ currentGroup?.title || "选择分组" }}</span>
+      <span class="max-w-[6.25rem] truncate">{{ currentGroup?.title || "选择分组" }}</span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        class="w-3 h-3 transition-transform duration-200 text-gray-500"
+        class="w-3 h-3 transition-transform duration-200 text-ink-muted"
         :class="{ 'rotate-180': isOpen }"
         fill="none"
         viewBox="0 0 24 24"
@@ -65,18 +65,18 @@ const toggle = () => {
     <transition :css="false" @enter="enterScale" @leave="leaveScale">
       <div
         v-if="isOpen"
-        class="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden origin-top-right"
+        class="absolute right-0 top-full mt-2 w-48 bg-surface rounded-xl shadow-xl border border-line z-50 overflow-hidden origin-top-right"
       >
-        <div class="max-h-[320px] overflow-y-auto custom-scrollbar py-1.5">
+        <div class="max-h-[20rem] overflow-y-auto custom-scrollbar py-1.5">
           <button
             v-for="group in store.groups"
             :key="group.id"
             @click="selectGroup(group.id)"
-            class="w-full text-left px-4 py-2 text-xs hover:bg-gray-50 transition-colors flex items-center justify-between group"
+            class="w-full text-left px-4 py-2 text-xs hover:bg-surface-muted transition-colors flex items-center justify-between group"
             :class="
               modelValue === group.id
                 ? 'text-blue-600 font-bold bg-blue-50/50'
-                : 'text-gray-600'
+                : 'text-ink-secondary'
             "
           >
             <span class="truncate">{{ group.title }}</span>

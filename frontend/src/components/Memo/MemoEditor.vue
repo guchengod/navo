@@ -65,7 +65,7 @@ defineExpose({
   <div
     ref="editorRef"
     :contenteditable="editable"
-    class="w-full h-full bg-transparent outline-none text-sm text-gray-800 break-words font-sans leading-relaxed overflow-y-auto p-2 empty:before:content-[attr(data-placeholder)] empty:before:text-gray-500"
+    class="w-full h-full bg-transparent outline-none text-sm text-ink break-words font-sans leading-relaxed overflow-y-auto p-2 empty:before:content-[attr(data-placeholder)] empty:before:text-ink-muted"
     :data-placeholder="placeholder"
     @input="handleInput"
     @focus="handleFocus"

@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="panelRef"
-    class="fixed z-[100] p-3 rounded-2xl backdrop-blur border border-white/10 flex flex-col gap-1 text-white text-xs select-none cursor-move shadow-lg"
+    class="fixed z-[100] p-3 rounded-2xl border border-white/10 flex flex-col gap-1 text-white text-xs select-none cursor-move shadow-lg"
     :style="{
       left: position.x + 'px',
       top: position.y + 'px',

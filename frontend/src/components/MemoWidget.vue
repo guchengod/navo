@@ -1012,7 +1012,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl backdrop-blur border border-white/10 relative group flex flex-col transition-colors duration-300 overflow-hidden"
+    class="w-full h-full rounded-2xl border border-white/10 relative group flex flex-col transition-colors duration-300 overflow-hidden"
     :class="mode === 'simple' ? 'p-0' : 'p-4'"
     :style="containerStyle"
   >
@@ -1023,9 +1023,9 @@ onUnmounted(() => {
       title="切换模式"
     >
       <!-- The shadow of the curl -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/0 border-r-black/20 transform translate-x-0.5 translate-y-0.5 blur-[1px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-white/0 border-r-black/20 transform translate-x-0.5 translate-y-0.5 blur-[0.0625rem] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:scale-105"></div>
       <!-- The curled part -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[12px] border-r-[12px] border-t-white/90 border-r-transparent shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:border-t-white group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-white/90 border-r-transparent shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:border-t-white group-hover/curl:scale-105"></div>
     </div>
 
     <!-- Header / Controls -->
@@ -1038,11 +1038,11 @@ onUnmounted(() => {
       >
         <button
           type="button"
-          class="flex items-center justify-between gap-2 px-2 h-7 w-[120px] rounded-md text-xs font-medium text-gray-700 bg-white/40 border border-white/20 hover:bg-white/60 transition-colors"
+          class="flex items-center justify-between gap-2 px-2 h-7 w-[7.5rem] rounded-md text-xs font-medium text-ink-secondary bg-surface/40 border border-white/20 hover:bg-surface/60 transition-colors"
           :aria-expanded="versionMenuOpen"
           @click="toggleVersionMenu"
         >
-          <span class="truncate max-w-[80px]">{{ selectedVersionLabel }}</span>
+          <span class="truncate max-w-[5rem]">{{ selectedVersionLabel }}</span>
           <svg
             class="w-3 h-3 transition-transform duration-200"
             :class="versionMenuOpen ? 'rotate-180' : ''"
@@ -1059,7 +1059,7 @@ onUnmounted(() => {
 
         <div
           v-if="versionMenuOpen && !isMobile"
-          class="absolute right-0 top-full mt-1 z-40 w-[128px] max-h-[200px] overflow-y-auto no-scrollbar rounded-lg border border-white/20 bg-white/80 backdrop-blur shadow-lg p-1"
+          class="absolute right-0 top-full mt-1 z-40 w-[8rem] max-h-[12.5rem] overflow-y-auto no-scrollbar rounded-lg border border-white/20 bg-surface/80 shadow-lg p-1"
           @wheel="handleInnerWheel"
         >
           <div
@@ -1067,7 +1067,7 @@ onUnmounted(() => {
             :key="option.id"
             class="flex items-center gap-1 rounded-md transition-colors"
             :class="[
-              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-gray-700 hover:bg-white/60',
+              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-ink-secondary hover:bg-surface/60',
               selectedVersionId === option.id ? 'bg-[#0052D9]/20 text-[#0052D9]' : ''
             ]"
           >
@@ -1081,7 +1081,7 @@ onUnmounted(() => {
             <button
               v-if="option.kind === 'history'"
               type="button"
-              class="shrink-0 p-1 rounded-md text-gray-500 hover:text-red-500 hover:bg-white/60"
+              class="shrink-0 p-1 rounded-md text-ink-muted hover:text-red-500 hover:bg-surface/60"
               aria-label="删除版本"
               @click.stop="deleteVersionEntry(option)"
             >
@@ -1103,7 +1103,7 @@ onUnmounted(() => {
         v-if="mode === 'rich'"
         @click="triggerSave"
         class="
-          flex items-center justify-center gap-1 px-2 h-7 w-[72px] rounded-md text-xs font-medium text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300
+          flex items-center justify-center gap-1 px-2 h-7 w-[4.5rem] rounded-md text-xs font-medium text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300
           focus:outline-none border border-white/10 border-t-0 border-r-0
         "
         :class="[
@@ -1130,7 +1130,7 @@ onUnmounted(() => {
           <textarea
             v-if="mode === 'simple'"
             v-model="localData"
-            class="w-full h-full bg-transparent resize-none outline-none text-sm placeholder-gray-600 font-medium p-4 pt-4 text-gray-800"
+            class="w-full h-full bg-transparent resize-none outline-none text-sm placeholder:text-ink-muted font-medium p-4 pt-4 text-ink"
             :placeholder="store.isLogged ? '写点什么...' : '请先登录'"
             :readonly="!store.isLogged"
             @focus="handleFocus"
@@ -1157,7 +1157,7 @@ onUnmounted(() => {
     <!-- Conflict Resolution Overlay -->
     <div
       v-if="conflictState.hasConflict"
-      class="absolute inset-x-0 bottom-0 z-40 bg-red-50/95 border-t border-red-200 p-2 sm:p-3 backdrop-blur-sm flex flex-col gap-2 shadow-lg"
+      class="absolute inset-x-0 bottom-0 z-40 bg-red-50/95 border-t border-red-200 p-2 sm:p-3 flex flex-col gap-2 shadow-lg"
     >
       <div class="text-xs text-red-600 font-bold flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1171,13 +1171,13 @@ onUnmounted(() => {
       <div class="flex gap-2 mt-1">
         <button
           @click="resolveConflict('local')"
-          class="flex-1 px-3 py-2 min-h-[44px] bg-white border border-red-200 text-red-600 text-xs font-medium rounded hover:bg-red-50 transition-colors"
+          class="flex-1 px-3 py-2 min-h-[2.75rem] bg-surface border border-red-200 text-red-600 text-xs font-medium rounded hover:bg-red-50 transition-colors"
         >
           保留本地 (Overwrite Remote)
         </button>
         <button
           @click="resolveConflict('remote')"
-          class="flex-1 px-3 py-2 min-h-[44px] bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition-colors"
+          class="flex-1 px-3 py-2 min-h-[2.75rem] bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition-colors"
         >
           使用云端 (Discard Local)
         </button>
@@ -1189,18 +1189,18 @@ onUnmounted(() => {
 
     <div
       v-if="versionMenuOpen && isMobile"
-      class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+      class="fixed inset-0 z-50 bg-black/40"
       @click="closeVersionMenu"
     >
       <div
-        class="absolute inset-0 bg-white/95 text-gray-800 flex flex-col"
+        class="absolute inset-0 bg-surface/95 text-ink flex flex-col"
         @click.stop
       >
-        <div class="flex items-center justify-between p-4 border-b border-gray-200/60">
+        <div class="flex items-center justify-between p-4 border-b border-line/60">
           <span class="text-sm font-semibold">选择版本</span>
           <button
             type="button"
-            class="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
+            class="text-xs text-ink-muted hover:text-ink-secondary px-2 py-1 rounded-md hover:bg-surface-raised"
             @click="closeVersionMenu"
           >
             关闭
@@ -1212,7 +1212,7 @@ onUnmounted(() => {
             :key="option.id"
             class="flex items-center gap-2 rounded-md transition-colors"
             :class="[
-              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-gray-700 hover:bg-gray-100',
+              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-ink-secondary hover:bg-surface-raised',
               selectedVersionId === option.id ? 'bg-[#0052D9]/20 text-[#0052D9]' : ''
             ]"
           >
@@ -1226,7 +1226,7 @@ onUnmounted(() => {
             <button
               v-if="option.kind === 'history'"
               type="button"
-              class="shrink-0 mr-2 p-1 rounded-md text-gray-500 hover:text-red-500 hover:bg-gray-100"
+              class="shrink-0 mr-2 p-1 rounded-md text-ink-muted hover:text-red-500 hover:bg-surface-raised"
               aria-label="删除版本"
               @click.stop="deleteVersionEntry(option)"
             >
@@ -1279,7 +1279,7 @@ div::-webkit-scrollbar-thumb {
 
 /* Page Tear Animation */
 .page-tear-leave-active {
-  animation: tear-off 0.6s ease-in forwards;
+
   transform-origin: top left;
   position: absolute; /* Prevent layout shift */
   top: 0;
@@ -1290,27 +1290,4 @@ div::-webkit-scrollbar-thumb {
   pointer-events: none; /* Prevent clicks during animation */
 }
 
-.page-tear-enter-active {
-  animation: fade-in 0.6s ease-out;
-}
-
-@keyframes tear-off {
-  0% {
-    transform: rotate(0deg) translateY(0);
-    opacity: 1;
-    mask-image: linear-gradient(to bottom, black 100%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 100%, transparent 100%);
-  }
-  100% {
-    transform: rotate(-10deg) translateY(120%) translateX(-20px);
-    opacity: 0;
-    mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
-  }
-}
-
-@keyframes fade-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
 </style>

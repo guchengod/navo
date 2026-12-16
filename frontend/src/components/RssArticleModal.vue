@@ -78,7 +78,7 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-[220] flex items-center justify-center p-3 md:p-6" role="dialog" aria-modal="true">
-      <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="close"></div>
+      <div class="absolute inset-0 bg-black/60" @click="close"></div>
 
       <div
         class="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14161b]/95 text-white shadow-2xl"
@@ -93,7 +93,7 @@ onUnmounted(() => {
             </h3>
           </div>
           <button
-            class="shrink-0 rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+            class="shrink-0 rounded-lg p-1.5 text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
             aria-label="关闭"
             @click="close"
           >
@@ -105,11 +105,11 @@ onUnmounted(() => {
 
         <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
           <div v-if="loading" class="space-y-3" aria-busy="true">
-            <div class="h-3 w-4/5 animate-pulse rounded bg-white/10"></div>
-            <div class="h-3 w-full animate-pulse rounded bg-white/10"></div>
-            <div class="h-3 w-11/12 animate-pulse rounded bg-white/10"></div>
-            <div class="h-3 w-3/5 animate-pulse rounded bg-white/10"></div>
-            <div class="h-3 w-full animate-pulse rounded bg-white/10"></div>
+            <div class="h-3 w-4/5 animate-pulse rounded bg-surface/10"></div>
+            <div class="h-3 w-full animate-pulse rounded bg-surface/10"></div>
+            <div class="h-3 w-11/12 animate-pulse rounded bg-surface/10"></div>
+            <div class="h-3 w-3/5 animate-pulse rounded bg-surface/10"></div>
+            <div class="h-3 w-full animate-pulse rounded bg-surface/10"></div>
           </div>
 
           <div v-else-if="error" class="flex flex-col items-center gap-3 py-10 text-center">
@@ -117,7 +117,7 @@ onUnmounted(() => {
             <p class="text-xs text-white/40">部分站点禁止抓取，可以直接在浏览器中打开原文。</p>
             <div class="flex gap-2">
               <button
-                class="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
+                class="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-surface/10"
                 @click="loadArticle(true)"
               >
                 重试
@@ -132,7 +132,7 @@ onUnmounted(() => {
           </div>
 
           <article v-else-if="article" class="rss-reader">
-            <p v-if="article.excerpt" class="mb-4 rounded-lg bg-white/10 p-3 text-sm leading-relaxed text-white/80">
+            <p v-if="article.excerpt" class="mb-4 rounded-lg bg-surface/10 p-3 text-sm leading-relaxed text-white/80">
               {{ article.excerpt }}
             </p>
             <!-- 正文由后端 /api/rss/article 白名单清洗后返回 -->
@@ -162,7 +162,7 @@ onUnmounted(() => {
 .rss-reader :deep(h1),
 .rss-reader :deep(h2),
 .rss-reader :deep(h3),
-.rss-reader :deep(h4) {
+.rss-reader :deep(h3) {
   margin: 1.2em 0 0.5em;
   font-weight: 600;
   line-height: 1.35;

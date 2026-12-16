@@ -783,13 +783,13 @@ const toggle = () => {
   <!-- Mobile Backdrop -->
   <div
     v-if="isMobile && !isCollapsed"
-    class="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm transition-opacity duration-300"
+    class="fixed inset-0 z-30 bg-black/20 transition-opacity duration-300"
     @click="toggle"
   ></div>
 
   <div
     ref="sidebarRef"
-    class="flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 fixed text-black"
+    class="flex flex-col transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 fixed text-ink"
     :class="[
       isMobile
         ? [
@@ -798,14 +798,14 @@ const toggle = () => {
               ? '-translate-x-full opacity-0 pointer-events-none'
               : 'translate-x-0 opacity-100',
             'top-0 left-0 bottom-24 w-64',
-            'bg-white/80 backdrop-blur-xl border-r border-b border-white/20 shadow-2xl rounded-br-2xl rim rim-light',
+            'bg-surface/80 border-r border-b border-white/20 shadow-2xl rounded-br-2xl rim rim-light',
             'pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]',
           ]
         : [
             'z-50 rounded-xl left-4',
             'md:before:absolute md:before:-inset-10 md:before:content-[\'\'] md:before:bg-transparent md:before:z-[-1]',
-            'backdrop-blur-[12px] shadow-[0_4px_15px_rgba(0,0,0,0.1)] bg-white/20 border border-white/20 rim rim-light',
-            isCollapsed ? (isHiddenMode ? 'w-[20px]' : 'w-[48px]') : 'w-64',
+            'backdrop-blur-[0.75rem] shadow-[0_4px_15px_rgba(0,0,0,0.1)] bg-surface/20 border border-white/20 rim rim-light',
+            isCollapsed ? (isHiddenMode ? 'w-[1.25rem]' : 'w-[3rem]') : 'w-64',
           ],
     ]"
     :style="!isMobile ? { height: sidebarHeight, top: sidebarTop } : {}"
@@ -815,7 +815,7 @@ const toggle = () => {
     <!-- Hidden Mode Arrow -->
     <div
       v-if="isCollapsed && isHiddenMode && !isMobile"
-      class="h-full flex items-center justify-center cursor-pointer text-black/50 hover:text-black"
+      class="h-full flex items-center justify-center cursor-pointer text-ink/50 hover:text-ink"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -832,11 +832,11 @@ const toggle = () => {
     <!-- Toggle Button -->
     <div
       v-if="!isCollapsed || isMobile"
-      class="flex items-center text-black"
+      class="flex items-center text-ink"
       :class="[
         isMobile && isCollapsed
           ? 'p-0'
-          : 'px-3 h-[50px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b mb-1',
+          : 'px-3 h-[3.125rem] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b mb-1',
         'border-white/15',
         isCollapsed ? 'justify-center' : 'justify-between',
       ]"
@@ -844,7 +844,7 @@ const toggle = () => {
       <button
         v-if="!isCollapsed"
         @click="toggleViewMode"
-        class="font-bold text-lg truncate hover:opacity-70 transition-opacity flex items-center gap-1 text-black"
+        class="font-bold text-lg truncate hover:opacity-70 transition-opacity flex items-center gap-1 text-ink"
         :title="viewMode === 'bookmarks' ? '切换到分组导航' : '切换到书签'"
       >
         {{ viewMode === "bookmarks" ? "收藏夹" : "导航" }}
@@ -867,11 +867,11 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="store.isLogged ? props.onOpenEdit() : null"
-          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative border rim rim-light"
           :class="[
             store.isLogged
-              ? 'hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black bg-white/10 border-white/15 cursor-pointer'
-              : 'text-gray-500 bg-gray-200/20 border-gray-200/10 cursor-not-allowed opacity-50'
+              ? 'hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-surface/15 text-ink bg-surface/10 border-white/15 cursor-pointer'
+              : 'text-ink-muted bg-line/20 border-line/10 cursor-not-allowed opacity-50'
           ]"
           :title="store.isLogged ? '编辑模式' : '无编辑权限'"
         >
@@ -893,11 +893,11 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggleHiddenMode"
-          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative border rim rim-light hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-surface/15"
           :class="[
             isHiddenMode
               ? 'text-blue-500 bg-blue-50/10 border-blue-500/30'
-              : 'text-black bg-white/10 border-white/15',
+              : 'text-ink bg-surface/10 border-white/15',
           ]"
           title="隐藏侧边栏"
         >
@@ -924,7 +924,7 @@ const toggle = () => {
         <button
           v-if="store.isLogged && !isCollapsed && viewMode === 'bookmarks'"
           @click="handleImportClick"
-          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative bg-white/10 backdrop-blur-[8px] border border-white/15 rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 text-black"
+          class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative bg-surface/10 border border-white/15 rim rim-light hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-surface/15 text-ink"
           title="导入书签"
         >
           <svg
@@ -945,11 +945,11 @@ const toggle = () => {
         <button
           v-if="!isMobile"
           @click="toggle"
-          class="p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative backdrop-blur-[8px] border rim rim-light hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15"
+          class="p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative border rim rim-light hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-surface/15"
           :class="[
             isCollapsed
-              ? 'w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg'
-              : 'rounded-xl text-black bg-white/10 border-white/15',
+              ? 'w-12 h-12 flex justify-center items-center rounded-lg text-white bg-surface/20 border-white/30 shadow-lg'
+              : 'rounded-xl text-ink bg-surface/10 border-white/15',
           ]"
           title="Ctrl+B 切换侧边栏"
         >
@@ -986,10 +986,10 @@ const toggle = () => {
     <!-- Collapsed Title (Desktop Only) -->
     <div
       v-if="isCollapsed && !isMobile && !isHiddenMode"
-      class="px-2 h-[50px] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b border-white/15 mb-1 flex justify-center items-center"
+      class="px-2 h-[3.125rem] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 ease-in-out border-b border-white/15 mb-1 flex justify-center items-center"
     >
       <div
-        class="text-xs font-bold opacity-60 text-black leading-tight tracking-wider vertical-lr select-none"
+        class="text-xs font-bold text-ink leading-tight tracking-wider vertical-lr select-none"
         style="writing-mode: vertical-lr; text-orientation: mixed"
       >
         {{ viewMode === "bookmarks" ? "收藏夹" : "导航" }}
@@ -1029,10 +1029,10 @@ const toggle = () => {
               :key="category.id"
               @click="handleCategoryClick(category)"
               @contextmenu.prevent="onCategoryContextMenu($event, category)"
-              class="w-full h-10 px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-black transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/header rounded-lg hover:bg-white/10 shrink-0"
+              class="w-full h-10 px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-ink transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/header rounded-lg hover:bg-surface/10 shrink-0"
               :class="[
                 activeCategory?.id === category.id
-                  ? 'bg-white/20 opacity-100'
+                  ? 'bg-surface/20 opacity-100'
                   : 'opacity-70 hover:opacity-100',
                 isCollapsed ? 'justify-center' : '',
               ]"
@@ -1040,7 +1040,7 @@ const toggle = () => {
               <!-- Drag Handle (Desktop only, visible on hover) -->
               <div
                 v-if="!isCollapsed"
-                class="drag-handle mr-2 text-black/30 hover:text-black/80 cursor-grab active:cursor-grabbing opacity-0 group-hover/header:opacity-100 transition-opacity flex items-center"
+                class="drag-handle mr-2 text-ink/30 hover:text-ink/80 cursor-grab active:cursor-grabbing opacity-0 group-hover/header:opacity-100 transition-opacity flex items-center"
                 @click.stop
               >
                 <svg
@@ -1122,7 +1122,7 @@ const toggle = () => {
             <div
               v-for="item in ungroupedCategory.children"
               :key="item.id"
-              class="w-full h-10 px-2 flex items-center justify-between text-black transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/item rounded-lg hover:bg-white/10 shrink-0"
+              class="w-full h-10 px-2 flex items-center justify-between text-ink transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/item rounded-lg hover:bg-surface/10 shrink-0"
               :class="[isCollapsed ? 'justify-center' : '']"
               @contextmenu.prevent="onItemContextMenu($event, item, ungroupedCategory!)"
             >
@@ -1161,8 +1161,8 @@ const toggle = () => {
                 class="opacity-0 group-hover/item:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-black/10 ml-1"
                 :class="[
                   (item as BookmarkItem).pinned
-                    ? 'opacity-100 text-black'
-                    : 'text-black/30 hover:text-black',
+                    ? 'opacity-100 text-ink'
+                    : 'text-ink/30 hover:text-ink',
                 ]"
                 title="置顶"
               >
@@ -1194,7 +1194,7 @@ const toggle = () => {
         <!-- Mobile Backdrop for Flyout -->
         <div
           v-if="isMobile && activeCategory"
-          class="fixed inset-0 z-30 bg-black/10 backdrop-blur-[1px]"
+          class="fixed inset-0 z-30 bg-black/10"
           @click="activeCategory = null"
         ></div>
 
@@ -1202,12 +1202,12 @@ const toggle = () => {
         <div
           v-if="activeCategory && (!isCollapsed || isMobile)"
           @wheel.stop
- class="bg-white/90 backdrop-blur-xl border-l border-white/20 shadow-2xl flex flex-col z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 overflow-hidden rim rim-light" v-fade-in
+ class="bg-surface/90 border-l border-white/20 shadow-2xl flex flex-col z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 overflow-hidden rim rim-light" v-fade-in
           :class="[
             isMobile
               ? 'fixed inset-x-4 top-24 bottom-24 rounded-xl border border-white/20'
               : 'absolute left-full top-0 bottom-0 w-72 ml-2 rounded-r-xl my-0',
-            store.appConfig.background ? 'text-black bg-white/60 border-white/40' : 'text-black',
+            store.appConfig.background ? 'text-ink bg-surface/60 border-white/40' : 'text-ink',
           ]"
         >
           <div class="p-3 border-b border-black/5 flex justify-between items-center shrink-0">
@@ -1215,14 +1215,14 @@ const toggle = () => {
               class="flex items-center gap-1 overflow-x-auto no-scrollbar mask-gradient-right flex-1 min-w-0 mr-2"
             >
               <template v-for="(cat, index) in activePath" :key="cat.id">
-                <span v-if="index > 0" class="text-gray-500 text-xs shrink-0">/</span>
+                <span v-if="index > 0" class="text-ink-muted text-xs shrink-0">/</span>
                 <button
                   @click="navigateToLevel(index)"
                   class="text-sm font-bold whitespace-nowrap hover:underline shrink-0"
                   :class="
                     index === activePath.length - 1
-                      ? 'text-black cursor-default no-underline'
-                      : 'text-gray-500'
+                      ? 'text-ink cursor-default no-underline'
+                      : 'text-ink-muted'
 "
                 >
                   {{ cat.title }}
@@ -1250,7 +1250,7 @@ const toggle = () => {
             <VueDraggable
               v-if="currentFolder"
               v-model="currentFolder.children"
-              class="space-y-1 min-h-[50px]"
+              class="space-y-1 min-h-[3.125rem]"
               :animation="150"
               group="bookmarks"
               @end="store.markDirty()"
@@ -1343,8 +1343,8 @@ const toggle = () => {
                     class="opacity-0 group-hover:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-black/10"
                     :class="[
                       (item as BookmarkItem).pinned
-                        ? 'opacity-100 text-black'
-                        : 'text-black/30 hover:text-black',
+                        ? 'opacity-100 text-ink'
+                        : 'text-ink/30 hover:text-ink',
                     ]"
                     title="置顶"
                   >
@@ -1406,7 +1406,7 @@ const toggle = () => {
             v-for="group in store.groups"
             :key="group.id"
             @click="scrollToGroup(group.id)"
-            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
+            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-ink bg-surface/10 border border-white/15 hover:bg-surface/25 hover:shadow-md hover:-translate-y-[0.0625rem] active:translate-y-0 active:bg-surface/15"
             :class="[
               isCollapsed
                 ? 'justify-center w-10 h-10 p-0 rounded-xl'
@@ -1440,7 +1440,7 @@ const toggle = () => {
             <!-- Drag Handle (Right) -->
             <div
               v-if="!isCollapsed"
-              class="drag-handle cursor-move p-1 text-black/30 hover:text-black/80 transition-colors select-none text-xs font-bold"
+              class="drag-handle cursor-move p-1 text-ink/30 hover:text-ink/80 transition-colors select-none text-xs font-bold"
               title="拖动排序"
             >
               ::
@@ -1449,7 +1449,7 @@ const toggle = () => {
             <!-- Tooltip for collapsed -->
             <div
               v-if="isCollapsed"
-              class="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-1.5 bg-black/80 text-white text-xs rounded-lg pointer-events-none whitespace-nowrap z-[60] flex items-center gap-2 shadow-lg transition-opacity duration-200 backdrop-blur-md border border-white/10 opacity-100"
+              class="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-1.5 bg-black/80 text-white text-xs rounded-lg pointer-events-none whitespace-nowrap z-[60] flex items-center gap-2 shadow-lg transition-opacity duration-200 border border-white/10 opacity-100"
             >
               {{ group.title }}
               <!-- Arrow -->
@@ -1468,7 +1468,7 @@ const toggle = () => {
             v-for="group in store.groups"
             :key="group.id"
             @click="scrollToGroup(group.id)"
-            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-black bg-white/10 backdrop-blur-md border border-white/15 hover:bg-white/25 hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 active:bg-white/15"
+            class="w-full flex items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative text-left text-ink bg-surface/10 border border-white/15 hover:bg-surface/25 hover:shadow-md hover:-translate-y-[0.0625rem] active:translate-y-0 active:bg-surface/15"
             :class="[
               isCollapsed ? 'justify-center w-10 h-10 p-0 rounded-xl' : 'p-2 rounded-lg gap-2',
             ]"
@@ -1495,7 +1495,7 @@ const toggle = () => {
             </span>
             <div
               v-if="isCollapsed"
-              class="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-1.5 bg-black/80 text-white text-xs rounded-lg pointer-events-none whitespace-nowrap z-[60] flex items-center gap-2 shadow-lg transition-opacity duration-200 backdrop-blur-md border border-white/10 opacity-100"
+              class="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-1.5 bg-black/80 text-white text-xs rounded-lg pointer-events-none whitespace-nowrap z-[60] flex items-center gap-2 shadow-lg transition-opacity duration-200 border border-white/10 opacity-100"
             >
               {{ group.title }}
               <div
@@ -1516,21 +1516,21 @@ const toggle = () => {
     >
       <button
         @click="goHome"
-        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-white/25 border-black/20 text-black"
+        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-surface/25 border-black/20 text-ink"
         title="首页"
       >
         <span class="text-xs font-medium">首页</span>
       </button>
       <button
         @click="openAddCategoryModal(null)"
-        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-white/25 border-black/20 text-black"
+        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-surface/25 border-black/20 text-ink"
         title="添加分组"
       >
         <span class="text-xs font-medium">添加分组</span>
       </button>
       <button
         @click="openAddModal"
-        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-white/25 border-black/20 text-black"
+        class="py-2 rounded-lg transition-colors group relative flex-1 flex items-center justify-center border border-dashed hover:bg-surface/25 border-black/20 text-ink"
         title="添加书签"
       >
         <span class="text-xs font-medium">添加书签</span>
@@ -1543,20 +1543,20 @@ const toggle = () => {
       :show="showAddModal"
       :z-index="100"
       variant="popover"
-      panel-class="fixed left-[264px] top-1/2 -translate-y-1/2 w-[320px]"
+      panel-class="fixed left-[16.5rem] top-1/2 -translate-y-1/2 w-[20rem]"
     >
       <!-- Add Bookmark Modal -->
       <div
-        class="rounded-xl p-4 shadow-2xl space-y-3 border backdrop-blur-xl transition-colors duration-300"
+        class="rounded-xl p-4 shadow-2xl space-y-3 border transition-colors duration-300"
         :class="
           store.appConfig.background
-            ? 'bg-white/60 border-white/40'
-            : 'bg-white border-gray-100'
+            ? 'bg-surface/60 border-white/40'
+            : 'bg-surface border-line'
 "
       >
             <h3
               class="font-bold text-sm"
-              :class="store.appConfig.background ? 'text-black' : 'text-gray-800'"
+              :class="store.appConfig.background ? 'text-ink' : 'text-ink'"
             >
               添加书签
             </h3>
@@ -1564,7 +1564,7 @@ const toggle = () => {
               <div>
                 <label
                   class="text-xs opacity-70 mb-1 block"
-                  :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                  :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                   >网址</label
                 >
                 <input aria-label="网址"
@@ -1574,8 +1574,8 @@ const toggle = () => {
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                   :class="
                     store.appConfig.background
-                      ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
-                      : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                      ? 'bg-surface/40 border-white/40 text-ink placeholder-black/40 focus:bg-surface/60 focus:border-white/60'
+                      : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                   @keyup.enter="confirmAddBookmark()"
                 />
@@ -1584,7 +1584,7 @@ const toggle = () => {
               <div>
                 <label
                   class="text-xs opacity-70 mb-1 block"
-                  :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                  :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                   >分组</label
                 >
                 <select aria-label="分组"
@@ -1592,8 +1592,8 @@ const toggle = () => {
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors appearance-none"
                   :class="
                     store.appConfig.background
-                      ? 'bg-white/40 border-white/40 text-black focus:bg-white/60 focus:border-white/60'
-                      : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                      ? 'bg-surface/40 border-white/40 text-ink focus:bg-surface/60 focus:border-white/60'
+                      : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                 >
                   <option value="">默认 (未分组)</option>
@@ -1601,7 +1601,7 @@ const toggle = () => {
                     v-for="cat in allBookmarkCategories"
                     :key="cat.id"
                     :value="cat.id"
-                    class="text-black"
+                    class="text-ink"
                   >
                     {{ cat.label }}
                   </option>
@@ -1614,8 +1614,8 @@ const toggle = () => {
                 class="px-3 py-1.5 text-xs rounded-lg transition-colors"
                 :class="
                   store.appConfig.background
-                    ? 'text-black/60 hover:bg-white/20 hover:text-black'
-                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                    ? 'text-ink/60 hover:bg-surface/20 hover:text-ink'
+                    : 'text-ink-muted hover:bg-surface-raised hover:text-ink-secondary'
 "
               >
                 取消
@@ -1634,20 +1634,20 @@ const toggle = () => {
       :show="showEditModal"
       :z-index="100"
       variant="popover"
-      panel-class="fixed left-[264px] top-1/2 -translate-y-1/2 w-[320px]"
+      panel-class="fixed left-[16.5rem] top-1/2 -translate-y-1/2 w-[20rem]"
     >
       <!-- Edit Bookmark Modal -->
       <div
-        class="rounded-xl p-4 shadow-2xl space-y-3 border backdrop-blur-xl transition-colors duration-300"
+        class="rounded-xl p-4 shadow-2xl space-y-3 border transition-colors duration-300"
         :class="
           store.appConfig.background
-            ? 'bg-white/60 border-white/40'
-            : 'bg-white border-gray-100'
+            ? 'bg-surface/60 border-white/40'
+            : 'bg-surface border-line'
 "
       >
             <h3
               class="font-bold text-sm"
-              :class="store.appConfig.background ? 'text-black' : 'text-gray-800'"
+              :class="store.appConfig.background ? 'text-ink' : 'text-ink'"
             >
               {{ editingItemType === "category" ? "编辑分组" : "编辑书签" }}
             </h3>
@@ -1656,7 +1656,7 @@ const toggle = () => {
               <div>
                 <label
                   class="text-xs opacity-70 mb-1 block"
-                  :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                  :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                   >标题</label
                 >
                 <input aria-label="标题"
@@ -1665,8 +1665,8 @@ const toggle = () => {
                   class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                   :class="
                     store.appConfig.background
-                      ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
-                      : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                      ? 'bg-surface/40 border-white/40 text-ink placeholder-black/40 focus:bg-surface/60 focus:border-white/60'
+                      : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                   @keyup.enter="confirmEditBookmark"
                 />
@@ -1675,7 +1675,7 @@ const toggle = () => {
                 <div>
                   <label
                     class="text-xs opacity-70 mb-1 block"
-                    :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                    :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                     >分组</label
                   >
                   <select aria-label="分组"
@@ -1683,15 +1683,15 @@ const toggle = () => {
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors appearance-none"
                     :class="
                       store.appConfig.background
-                        ? 'bg-white/40 border-white/40 text-black focus:bg-white/60 focus:border-white/60'
-                        : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                        ? 'bg-surface/40 border-white/40 text-ink focus:bg-surface/60 focus:border-white/60'
+                        : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                   >
                     <option
                       v-for="cat in allBookmarkCategories"
                       :key="cat.id"
                       :value="cat.id"
-                      class="text-black"
+                      class="text-ink"
                     >
                       {{ cat.label }}
                     </option>
@@ -1700,7 +1700,7 @@ const toggle = () => {
                 <div>
                   <label
                     class="text-xs opacity-70 mb-1 block"
-                    :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                    :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                     >链接</label
                   >
                   <input aria-label="链接"
@@ -1708,8 +1708,8 @@ const toggle = () => {
                     class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                     :class="
                       store.appConfig.background
-                        ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
-                        : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                        ? 'bg-surface/40 border-white/40 text-ink placeholder-black/40 focus:bg-surface/60 focus:border-white/60'
+                        : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                     @keyup.enter="confirmEditBookmark"
                   />
@@ -1717,12 +1717,12 @@ const toggle = () => {
                 <div>
                   <label
                     class="text-xs opacity-70 mb-1 block"
-                    :class="store.appConfig.background ? 'text-black' : 'text-gray-600'"
+                    :class="store.appConfig.background ? 'text-ink' : 'text-ink-secondary'"
                     >图标 URL (可选)</label
                   >
                   <div class="flex gap-2">
                     <div
-                      class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden border border-gray-200/50"
+                      class="w-9 h-9 rounded-lg bg-surface-raised flex items-center justify-center shrink-0 overflow-hidden border border-line/50"
                     >
                       <img decoding="async" loading="lazy" alt=""
                         v-if="editingBookmarkIcon"
@@ -1730,15 +1730,15 @@ const toggle = () => {
                         class="w-5 h-5 object-contain"
                         @error="editingBookmarkIcon = ''"
                       />
-                      <span v-else class="text-xs text-gray-500">icon</span>
+                      <span v-else class="text-xs text-ink-muted">icon</span>
                     </div>
-                    <input aria-label="editing bookmark icon"
+                    <input aria-label="编辑书签图标"
                       v-model="editingBookmarkIcon"
                       class="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
                       :class="
                         store.appConfig.background
-                          ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
-                          : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                          ? 'bg-surface/40 border-white/40 text-ink placeholder-black/40 focus:bg-surface/60 focus:border-white/60'
+                          : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
                       @keyup.enter="confirmEditBookmark"
                     />
@@ -1753,8 +1753,8 @@ const toggle = () => {
                 class="px-3 py-1.5 text-xs rounded-lg transition-colors"
                 :class="
                   store.appConfig.background
-                    ? 'text-black/60 hover:bg-white/20 hover:text-black'
-                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                    ? 'text-ink/60 hover:bg-surface/20 hover:text-ink'
+                    : 'text-ink-muted hover:bg-surface-raised hover:text-ink-secondary'
 "
               >
                 取消
@@ -1773,20 +1773,20 @@ const toggle = () => {
       :show="showAddCategoryModal"
       :z-index="100"
       variant="popover"
-      panel-class="fixed left-[264px] top-1/2 -translate-y-1/2 w-[320px]"
+      panel-class="fixed left-[16.5rem] top-1/2 -translate-y-1/2 w-[20rem]"
     >
       <!-- Add Category Modal -->
       <div
-        class="rounded-xl p-4 shadow-2xl space-y-3 border backdrop-blur-xl transition-colors duration-300"
+        class="rounded-xl p-4 shadow-2xl space-y-3 border transition-colors duration-300"
         :class="
           store.appConfig.background
-            ? 'bg-white/60 border-white/40'
-            : 'bg-white border-gray-100'
+            ? 'bg-surface/60 border-white/40'
+            : 'bg-surface border-line'
 "
       >
             <h3
               class="font-bold text-sm"
-              :class="store.appConfig.background ? 'text-black' : 'text-gray-800'"
+              :class="store.appConfig.background ? 'text-ink' : 'text-ink'"
             >
               添加分组
             </h3>
@@ -1797,8 +1797,8 @@ const toggle = () => {
               class="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none transition-colors"
               :class="
                 store.appConfig.background
-                  ? 'bg-white/40 border-white/40 text-black placeholder-black/40 focus:bg-white/60 focus:border-white/60'
-                  : 'bg-gray-50 border-gray-200 text-gray-900 focus:bg-white focus:border-blue-500'
+                  ? 'bg-surface/40 border-white/40 text-ink placeholder-black/40 focus:bg-surface/60 focus:border-white/60'
+                  : 'bg-surface-muted border-line text-ink focus:bg-surface focus:border-blue-500'
 "
               @keyup.enter="confirmAddCategory"
             />
@@ -1808,8 +1808,8 @@ const toggle = () => {
                 class="px-3 py-1.5 text-xs rounded-lg transition-colors"
                 :class="
                   store.appConfig.background
-                    ? 'text-black/60 hover:bg-white/20 hover:text-black'
-                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                    ? 'text-ink/60 hover:bg-surface/20 hover:text-ink'
+                    : 'text-ink-muted hover:bg-surface-raised hover:text-ink-secondary'
 "
               >
                 取消
@@ -1829,12 +1829,12 @@ const toggle = () => {
       :show="showContextMenu"
       :z-index="9999"
       variant="context-menu"
-      panel-class="fixed bg-white/90 backdrop-blur-xl border border-white/20 shadow-xl rounded-lg overflow-hidden py-1 min-w-[120px]"
+      panel-class="fixed bg-surface/90 border border-white/20 shadow-xl rounded-lg overflow-hidden py-1 min-w-[7.5rem]"
       :panel-style="{ top: contextMenuPosition.y + 'px', left: contextMenuPosition.x + 'px' }"
     >
         <button
           @click="handleContextRename"
-          class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-black/5 transition-colors flex items-center gap-2"
+          class="w-full text-left px-3 py-2 text-sm text-ink-secondary hover:bg-black/5 transition-colors flex items-center gap-2"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -1879,7 +1879,7 @@ const toggle = () => {
       <button
         v-if="isMobile"
         @click="toggle"
-        class="fixed bottom-6 left-6 z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group backdrop-blur-[8px] border hover:bg-white/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-white/15 w-12 h-12 flex justify-center items-center rounded-full text-white bg-white/20 border-white/30 shadow-lg"
+        class="fixed bottom-6 left-6 z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group border hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_rgba(0,0,0,0.15)] active:translate-y-0 active:bg-surface/15 w-12 h-12 flex justify-center items-center rounded-lg text-white bg-surface/20 border-white/30 shadow-lg"
         :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
       >
         <svg

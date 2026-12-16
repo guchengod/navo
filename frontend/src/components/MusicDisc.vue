@@ -123,8 +123,6 @@ watch(
   background: #6b7280;
 }
 @media (prefers-reduced-motion: reduce) {
-  .disc {
-    animation: none !important;
-  }
+
 }
 </style>

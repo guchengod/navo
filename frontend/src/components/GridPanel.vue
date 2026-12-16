@@ -1317,8 +1317,20 @@ const sanitizedFooterHtml = computed(() => {
   return DOMPurify.sanitize(store.appConfig.footerHtml || "");
 });
 
+// 仅分页模式挂非 passive wheel 监听，避免普通模式阻塞滚动线程
+const syncPaginationWheel = () => {
+  const el = mainContainerRef.value;
+  if (!el) return;
+  el.removeEventListener("wheel", handleWebPaginationWheel);
+  if (isWebPaginationMode.value) {
+    el.addEventListener("wheel", handleWebPaginationWheel, { passive: false });
+  }
+};
+
+watch(isWebPaginationMode, () => syncPaginationWheel());
+
 onMounted(() => {
-  mainContainerRef.value?.addEventListener("wheel", handleWebPaginationWheel, { passive: false });
+  syncPaginationWheel();
   mainContainerRef.value?.addEventListener("pointerdown", onPagerPointerDown, true);
   window.addEventListener("pointermove", onPagerPointerMove, { passive: true });
   window.addEventListener("pointerup", onPagerPointerUp);
@@ -3145,7 +3157,7 @@ onUnmounted(() => {
     <Transition :css="false" @enter="enterFade" @leave="leaveFade">
       <div
         v-if="apiUpdateError"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500/90 backdrop-blur-sm text-white px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-[90vw]"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500/90 text-white px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-[90vw]"
       >
         <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -3153,7 +3165,7 @@ onUnmounted(() => {
         <span class="truncate">{{ apiUpdateError }}</span>
         <button
           @click="resetError"
-          class="shrink-0 ml-2 w-5 h-5 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors"
+          class="shrink-0 ml-2 w-5 h-5 flex items-center justify-center rounded-lg hover:bg-surface/20 transition-colors"
         >
           ×
         </button>
@@ -3170,8 +3182,7 @@ onUnmounted(() => {
       ></div>
       <div
         v-else-if="!store.appConfig.empireMode"
-        class="absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
-        style="background-image: linear-gradient(to top, #a18cd1 0%, #fbc2eb 100%)"
+        class="flatnas-default-bg absolute inset-0 transition-opacity duration-500"
       ></div>
 
       <!-- Empire Mode Background -->
@@ -3214,14 +3225,14 @@ onUnmounted(() => {
       <!-- 纹理平移图层 -->
       <div
         v-if="showRainEffect"
-        class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat animate-texture-pan pointer-events-none"
+        class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat pointer-events-none"
         :style="{ backgroundImage: `url('${store.getAssetUrl('/rain-texture.png')}')`, opacity: 0.15 }"
       ></div>
 
       <!-- 深度雾层 -->
       <div
         v-if="showFogEffect"
-        class="absolute inset-0 bg-gradient-to-b from-black/30 to-black/60 animate-fog-fade pointer-events-none"
+        class="absolute inset-0 bg-gradient-to-b from-black/30 to-black/60 pointer-events-none"
       ></div>
 
       <canvas
@@ -3265,7 +3276,7 @@ onUnmounted(() => {
         backgroundColor:
           store.appConfig.background || store.appConfig.solidBackgroundColor
             ? 'transparent'
-            : '#f3f4f6',
+            : 'var(--color-surface-muted)',
         '--group-title-color': store.appConfig.groupTitleColor || '#ffffff',
         '--card-bg-color': store.appConfig.cardBgColor || 'transparent',
         '--card-border-color': store.appConfig.cardBorderColor || 'transparent',
@@ -3299,12 +3310,12 @@ onUnmounted(() => {
               {{ store.appConfig.customTitle }}
             </h1>
             <div
-              class="items-center bg-white border border-gray-200 shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 pointer-events-auto"
+              class="items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 pointer-events-auto"
               :class="store.appConfig.hideHeaderOnMobile ? 'hidden xl:flex' : 'flex'"
             >
               <button aria-label="打开设置"
                 @click="openSettings"
-                class="xl:hidden w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                class="xl:hidden w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-raised text-ink-muted hover:bg-line flex items-center justify-center transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -3322,20 +3333,20 @@ onUnmounted(() => {
               <button
                 v-if="store.isLogged"
                 @click="toggleEditMode"
-                class="xl:hidden px-3 h-10 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="xl:hidden px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="
                   isEditMode
                     ? 'bg-red-500 text-white'
-                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    : 'bg-surface-raised text-ink-muted hover:bg-line'
                 "
               >
                 {{ isEditMode ? "完成" : "编辑" }}
               </button>
               <button
                 @click="toggleForceMode"
-                class="px-3 h-10 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="{
-                  'bg-gray-100 text-gray-500 hover:bg-gray-200': forceMode === 'auto',
+                  'bg-surface-raised text-ink-muted hover:bg-line': forceMode === 'auto',
                   'bg-green-100 text-green-600 hover:bg-green-200': forceMode === 'lan',
                   'bg-blue-100 text-blue-600 hover:bg-blue-200': forceMode === 'wan',
                   'bg-yellow-100 text-yellow-700 hover:bg-yellow-200': forceMode === 'latency',
@@ -3352,12 +3363,12 @@ onUnmounted(() => {
                 }}
               </button>
               <div v-pressable
-                class="flex items-center gap-2 px-3 h-full min-h-11 sm:min-h-0 rounded-lg text-xs font-medium cursor-pointer hover:bg-gray-100 transition-colors select-none"
+                class="flex items-center gap-2 px-3 h-full min-h-11 sm:min-h-0 rounded-lg text-xs font-medium cursor-pointer hover:bg-surface-raised transition-colors select-none"
                 @click="handleNetworkClick"
               >
                 <template v-if="isChecking"
                   ><div
-                    class="w-2 h-2 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"
+                    class="w-2 h-2 border-2 border-line-strong border-t-blue-500 rounded-full animate-spin"
                   ></div
                 ></template>
                 <template v-else
@@ -3368,16 +3379,16 @@ onUnmounted(() => {
                   <span :class="effectiveIsLan ? 'text-green-700' : 'text-blue-700'">{{
                     effectiveIsLan ? "内网" : "外网"
                   }}</span
-                  ><span class="text-gray-500 border-l pl-2 ml-1">{{ latency }}ms</span></template
+                  ><span class="text-ink-muted border-l pl-2 ml-1">{{ latency }}ms</span></template
                 >
               </div>
               <button
                 @click="handleAuthAction"
-                class="px-3 h-10 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="[
                   store.isLogged
                     ? 'bg-red-500 text-white hover:bg-red-600'
-                    : 'bg-gray-100 text-gray-500 hover:bg-blue-500 hover:text-white',
+                    : 'bg-surface-raised text-ink-muted hover:bg-blue-500 hover:text-white',
                 ]"
               >
                 {{ store.isLogged ? "退出" : "登录" }}
@@ -3391,10 +3402,10 @@ onUnmounted(() => {
             :class="isWideLayout ? 'xl:w-[32rem]' : 'xl:w-64'"
           >
             <form
-              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-white/90 backdrop-blur-md border border-white/40 flex items-center p-1 flatnas-search-form"
+              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-white/40 flex items-center p-1 flatnas-search-form"
               :style="{
                 width: '100%',
-                height: '41px',
+                height: '44px',
                 backgroundColor: `rgba(255, 255, 255, ${searchBgAlpha})`,
                 '--flatnas-search-text-color': searchTextColor,
                 '--flatnas-search-placeholder-color': searchPlaceholderColor,
@@ -3424,7 +3435,7 @@ onUnmounted(() => {
                 <select
                   v-model="effectiveEngine"
                   aria-label="搜索引擎"
-                  class="h-[34px] px-3 py-0 bg-transparent rounded-full border border-gray-200 focus:border-blue-400 outline-none flatnas-search-select"
+                  class="h-[2.125rem] px-3 py-0 bg-transparent rounded-full border border-line focus:border-blue-400 outline-none flatnas-search-select"
                   :style="{ width: 'calc(100%)', fontSize: '15px' }"
                   @click.stop
                 >
@@ -3445,7 +3456,7 @@ onUnmounted(() => {
             />
             <button aria-label="打开设置"
               @click="openSettings"
-              class="hidden xl:flex pointer-events-auto rounded-xl text-white items-center justify-center transition-colors w-10 h-10 bg-transparent xl:bg-white/20 xl:hover:bg-white/40 border-0 xl:border xl:border-white/20 shadow-none xl:shadow-sm"
+              class="hidden xl:flex pointer-events-auto rounded-xl text-white items-center justify-center transition-colors w-11 h-11 bg-transparent xl:bg-surface/20 xl:hover:bg-surface/40 border-0 xl:border xl:border-white/20 shadow-none xl:shadow-sm"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -3467,7 +3478,7 @@ onUnmounted(() => {
               :class="
                 isEditMode
                   ? 'bg-red-500 text-white px-4 py-2 shadow-sm'
-                  : 'bg-transparent text-white/70 hover:text-white xl:bg-white xl:text-gray-700 xl:hover:bg-gray-50 px-2 py-1 xl:px-4 xl:py-2 xl:shadow-sm shadow-none'
+                  : 'bg-transparent text-white/70 hover:text-white xl:bg-surface xl:text-ink-secondary xl:hover:bg-surface-muted px-2 py-1 xl:px-4 xl:py-2 xl:shadow-sm shadow-none'
               "
             >
               {{ isEditMode ? "完成" : "编辑" }}
@@ -3480,7 +3491,7 @@ onUnmounted(() => {
               :class="
                 store.hasUnsavedChanges
                   ? 'bg-amber-500 text-white shadow-sm hover:bg-amber-600'
-                  : 'bg-white/20 text-white/70 hover:bg-white/30'
+                  : 'bg-surface/20 text-white/70 hover:bg-surface/30'
               "
               title="保存配置到服务端"
             >
@@ -3550,7 +3561,7 @@ onUnmounted(() => {
             <button
               v-if="isEditMode && widget.type === 'div-card'"
               @click.stop="deleteDivCardWidget(widget.id)"
-              class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg z-50 hover:bg-red-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+              class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-red-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             >
               ✕
             </button>
@@ -3561,7 +3572,7 @@ onUnmounted(() => {
               @pointermove="onWidgetHandlePointerMove"
               @pointerup="onWidgetHandlePointerUp"
               @pointercancel="onWidgetHandlePointerUp"
-              class="widget-drag-handle absolute bottom-2 right-2 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg z-50 hover:bg-blue-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] touch-none"
+              class="widget-drag-handle absolute bottom-2 right-2 w-8 h-8 bg-blue-500 text-white rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-blue-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] touch-none"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -3595,7 +3606,7 @@ onUnmounted(() => {
               class="div-card-click-target w-full h-full p-3 rounded-2xl border text-white flex flex-col justify-center items-center text-center relative overflow-hidden group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
               :class="[
                 widget.data?.backgroundImage
-                  ? 'border-white/20 bg-white/10 backdrop-blur'
+                  ? 'border-white/20 bg-surface/10'
                   : 'border-transparent bg-transparent',
                 store.appConfig.mouseHoverEffect === 'lift'
                   ? 'hover:-translate-y-1 hover:shadow-lg'
@@ -3644,7 +3655,7 @@ onUnmounted(() => {
                     widget.data.color !== '#000000' &&
                     widget.data.color !== 'bg-black'
                       ? widget.data.color
-                      : 'bg-white'
+                      : 'bg-surface'
                   "
                   :icon="processIcon(widget.data.icon)"
                   class="w-full h-full"
@@ -3671,7 +3682,7 @@ onUnmounted(() => {
             </div>
             <div
               v-else-if="widget.type === 'ip'"
-              class="w-full h-full p-3 rounded-2xl backdrop-blur border border-white/10 flex flex-col items-center transition-colors text-center text-white"
+              class="w-full h-full p-3 rounded-2xl border border-white/10 flex flex-col items-center transition-colors text-center text-white"
               :style="{
                 backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
                 color: '#fff',
@@ -3679,13 +3690,13 @@ onUnmounted(() => {
             >
               <div
                 v-if="ipInfo.location && ipInfo.location !== '未知位置'"
-                class="text-[19px] font-medium sm:font-bold w-full truncate flex-1 flex items-center justify-center -mt-px"
+                class="text-[1.1875rem] font-medium sm:font-bold w-full truncate flex-1 flex items-center justify-center -mt-px"
                 :title="ipInfo.location"
               >
                 {{ formattedLocation }}
               </div>
               <div v-if="hasWanIp" class="flex items-center justify-center gap-2 w-full flex-1">
-                <span class="text-[12px] opacity-70 uppercase">外网</span>
+                <span class="text-[0.75rem] opacity-70 uppercase">外网</span>
                 <button
                   class="max-w-full font-mono font-medium sm:font-bold leading-tight text-center select-text break-all hover:opacity-90 transition-opacity text-xl"
                   type="button"
@@ -3711,15 +3722,15 @@ onUnmounted(() => {
               </div>
 
               <div class="flex items-center justify-center gap-2 w-full flex-1">
-                <span class="text-[12px] opacity-70 uppercase">PING测试</span>
+                <span class="text-[0.75rem] opacity-70 uppercase">PING测试</span>
                 <div
-                  class="text-base font-mono font-medium text-white/90 bg-white/20 backdrop-blur-sm border border-white/20 px-2 py-0.5 rounded"
+                  class="text-base font-mono font-medium text-white/90 bg-surface/20 border border-white/20 px-2 py-0.5 rounded"
                 >
                   {{ ipInfo.baiduLatency }}
                 </div>
                 <button
                   @click="fetchIp(true)"
-                  class="text-[12px] text-white/80 bg-white/20 px-2.5 py-0.5 rounded hover:bg-white/30 transition-colors"
+                  class="text-[0.75rem] text-white/80 bg-surface/20 px-2.5 py-0.5 rounded hover:bg-surface/30 transition-colors"
                 >
                   刷新
                 </button>
@@ -3775,11 +3786,11 @@ onUnmounted(() => {
               v-for="group in displayGroups"
               :key="group.id"
               type="button"
-              class="shrink-0 h-9 px-3 rounded-lg text-sm font-medium backdrop-blur-md transition-colors border border-transparent text-white/75 hover:bg-white/12 hover:text-white/90 active:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
+              class="shrink-0 h-9 px-3 rounded-lg text-sm font-medium transition-colors border border-transparent text-white/75 hover:bg-surface/12 hover:text-white/90 active:bg-surface/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
               :class="[
-                activePaginationGroupId === group.id ? 'bg-white/20 border-white/35 text-white' : '',
+                activePaginationGroupId === group.id ? 'bg-surface/20 border-white/35 text-white' : '',
                 paginationPreviewId === group.id
-                  ? 'border-dashed border-white/40 bg-white/10 text-white/90'
+                  ? 'border-dashed border-white/40 bg-surface/10 text-white/90'
                   : '',
               ]"
               @click="selectPaginationGroup(group.id)"
@@ -3819,9 +3830,9 @@ onUnmounted(() => {
             <button
               data-testid="add-group-btn"
               @click="store.addGroup"
-              class="bg-white/10 hover:bg-white/20 text-white backdrop-blur border border-white/20 px-6 py-2 rounded-full font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2 shadow-lg"
+              class="bg-surface/10 hover:bg-surface/20 text-white border border-white/20 px-6 py-2 rounded-lg font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2 shadow-lg"
             >
-              <span>➕</span> 新建分组
+              新建分组
             </button>
           </div>
         </Transition>
@@ -3882,7 +3893,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged"
                   @click="openAddModal(group.id)"
-                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
                   title="添加卡片"
                 >
                   <svg
@@ -3904,7 +3915,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged"
                   @click.stop="toggleGroupSettings(group.id)"
-                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
                   title="分组设置"
                 >
                   <svg
@@ -3932,7 +3943,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged && isEditMode"
                   @click="openGroupDeleteConfirm(group.id)"
-                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-red-500 hover:text-white text-white/50 flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-red-500 hover:text-white text-white/50 flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
                   title="删除分组"
                 >
                   <svg
@@ -3966,9 +3977,9 @@ onUnmounted(() => {
               :animation="200"
               :forceFallback="true"
               :disabled="!isEditMode || !!searchText"
-              class="grid transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 min-h-[100px] rounded-xl"
+              class="grid transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 min-h-[6.25rem] rounded-xl"
               :class="
-                isEditMode ? 'bg-white/5 border-2 border-dashed border-white/20 p-2 md:p-4' : ''
+                isEditMode ? 'bg-surface/5 border-2 border-dashed border-white/20 p-2 md:p-4' : ''
               "
               :style="{
                 gap: getLayoutConfig(group).gap + 'px',
@@ -4009,7 +4020,7 @@ onUnmounted(() => {
                         : 'rounded-lg',
                   (group.showCardBackground ?? store.appConfig.showCardBackground) === false
                     ? ''
-                    : 'border backdrop-blur-sm',
+                    : 'border',
                   store.appConfig.mouseHoverEffect === 'lift'
                     ? 'hover:-translate-y-1 hover:shadow-lg'
                     : store.appConfig.mouseHoverEffect === 'glow'
@@ -4069,7 +4080,7 @@ onUnmounted(() => {
                   <!-- Updating Indicator -->
                   <div
                     v-if="item.containerId && isUpdating.has(item.containerId)"
-                    class="absolute inset-0 z-[60] flex items-center justify-center bg-black/10 backdrop-blur-[1px]"
+                    class="absolute inset-0 z-[60] flex items-center justify-center bg-black/10"
                   >
                     <div
                       class="animate-spin w-8 h-8 border-4 border-yellow-400 border-t-transparent rounded-full"
@@ -4167,7 +4178,7 @@ onUnmounted(() => {
                         item.color !== '#000000' &&
                         item.color !== 'bg-black'
                           ? item.color
-                          : 'bg-white'
+                          : 'bg-surface'
                       "
                       :icon="processIcon(item.icon || '')"
                       class="transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 relative z-10 w-full h-full"
@@ -4180,7 +4191,7 @@ onUnmounted(() => {
                     v-if="getContainerStatus(item)"
                     class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-white z-20"
                     :class="
-                      getContainerStatus(item)?.state === 'running' ? 'bg-green-500' : 'bg-gray-400'
+                      getContainerStatus(item)?.state === 'running' ? 'bg-green-500' : 'bg-ink-faint'
                     "
                     :title="getContainerStatus(item)?.state"
                   ></div>
@@ -4400,7 +4411,7 @@ onUnmounted(() => {
           <div
             v-if="store.appConfig.showFooterStats"
             class="flex gap-4 select-none"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-600'"
+            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
           >
             <div class="flex flex-col gap-1">
               <span>{{ $t('footer.visitorStats') }}</span>
@@ -4425,7 +4436,7 @@ onUnmounted(() => {
             v-if="store.appConfig.footerHtml"
             v-html="sanitizedFooterHtml"
             class="text-center"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-600'"
+            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
           ></div>
         </div>
 
@@ -4440,14 +4451,14 @@ onUnmounted(() => {
           >
             <p
               class="font-serif italic mb-1 opacity-70"
-              :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-600'"
+              :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
               style="font-size: 1.25em"
             >
               “ {{ hitokoto.hitokoto }} ”
             </p>
             <p
               class="opacity-70"
-              :class="store.appConfig.background ? 'text-white/80 shadow-text' : 'text-gray-500'"
+              :class="store.appConfig.background ? 'text-white/80 shadow-text' : 'text-ink-muted'"
             >
               —— {{ hitokoto.from }}
             </p>
@@ -4478,7 +4489,7 @@ onUnmounted(() => {
       :show="showContextMenu"
       :z-index="50"
       variant="context-menu"
-      panel-class="fixed bg-white rounded-lg shadow-xl border border-gray-200 py-1 min-w-[160px] overflow-hidden"
+      panel-class="fixed bg-surface rounded-lg shadow-xl border border-line py-1 min-w-[10rem] overflow-hidden"
       :panel-style="{ top: contextMenuPosition.y + 'px', left: contextMenuPosition.x + 'px' }"
       @close="closeContextMenu"
     >
@@ -4490,14 +4501,14 @@ onUnmounted(() => {
       <div v-pressable
         v-if="contextMenuItem?.lanUrl"
         @click="handleMenuLanOpen"
-        class="px-4 py-2 hover:bg-green-50 text-green-700 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+        class="px-4 py-2 hover:bg-green-50 text-green-700 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
         role="menuitem"
         :aria-label="'内网访问 ' + (contextMenuItem.title || '')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
         </svg>
-        <span class="text-[14px] truncate">内网访问</span>
+        <span class="text-[0.875rem] truncate">内网访问</span>
       </div>
       <!-- Backup LAN URLs -->
       <template v-if="contextMenuItem?.backupLanUrls && contextMenuItem.backupLanUrls.length > 0">
@@ -4505,27 +4516,27 @@ onUnmounted(() => {
           v-for="(url, index) in contextMenuItem.backupLanUrls"
           :key="'backup-lan-' + index"
           @click="handleMenuOpen(url)"
-          class="px-4 py-2 hover:bg-green-50 text-green-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-green-50 text-green-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
           </svg>
-          <span class="text-[14px] truncate">{{ typeof url === "string" ? "备用内网 " + (index + 1) : url.name || "备用内网 " + (index + 1) }}</span>
+          <span class="text-[0.875rem] truncate">{{ typeof url === "string" ? "备用内网 " + (index + 1) : url.name || "备用内网 " + (index + 1) }}</span>
         </div>
       </template>
 
       <div v-pressable
         v-if="contextMenuItem?.url"
         @click="handleMenuWanOpen"
-        class="px-4 py-2 hover:bg-blue-50 text-blue-700 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+        class="px-4 py-2 hover:bg-blue-50 text-blue-700 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
         role="menuitem"
         :aria-label="'外网访问 ' + (contextMenuItem.title || '')"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
         </svg>
-        <span class="text-[14px] truncate">外网访问</span>
+        <span class="text-[0.875rem] truncate">外网访问</span>
       </div>
       <!-- Backup WAN URLs -->
       <template v-if="contextMenuItem?.backupUrls && contextMenuItem.backupUrls.length > 0">
@@ -4533,13 +4544,13 @@ onUnmounted(() => {
           v-for="(url, index) in contextMenuItem.backupUrls"
           :key="'backup-wan-' + index"
           @click="handleMenuOpen(url)"
-          class="px-4 py-2 hover:bg-blue-50 text-blue-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-blue-50 text-blue-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
           </svg>
-          <span class="text-[14px] truncate">{{ typeof url === "string" ? "备用外网 " + (index + 1) : url.name || "备用外网 " + (index + 1) }}</span>
+          <span class="text-[0.875rem] truncate">{{ typeof url === "string" ? "备用外网 " + (index + 1) : url.name || "备用外网 " + (index + 1) }}</span>
         </div>
       </template>
 
@@ -4551,13 +4562,13 @@ onUnmounted(() => {
             handleDockerAction(contextMenuItem, 'update');
             closeContextMenu();
           "
-          class="px-4 py-2 hover:bg-yellow-50 text-yellow-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-yellow-50 text-yellow-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span class="text-[14px] truncate">升级镜像</span>
+          <span class="text-[0.875rem] truncate">升级镜像</span>
         </div>
 
         <div v-pressable
@@ -4566,14 +4577,14 @@ onUnmounted(() => {
             handleDockerAction(contextMenuItem, 'stop');
             closeContextMenu();
           "
-          class="px-4 py-2 hover:bg-red-50 text-red-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-red-50 text-red-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
           </svg>
-          <span class="text-[14px] truncate">停止容器</span>
+          <span class="text-[0.875rem] truncate">停止容器</span>
         </div>
         <div v-pressable
           v-else
@@ -4581,14 +4592,14 @@ onUnmounted(() => {
             handleDockerAction(contextMenuItem, 'start');
             closeContextMenu();
           "
-          class="px-4 py-2 hover:bg-green-50 text-green-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-green-50 text-green-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span class="text-[14px] truncate">启动容器</span>
+          <span class="text-[0.875rem] truncate">启动容器</span>
         </div>
 
         <div v-pressable
@@ -4596,37 +4607,37 @@ onUnmounted(() => {
             handleDockerAction(contextMenuItem, 'restart');
             closeContextMenu();
           "
-          class="px-4 py-2 hover:bg-blue-50 text-blue-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-gray-100 truncate"
+          class="px-4 py-2 hover:bg-blue-50 text-blue-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-b border-line truncate"
           role="menuitem"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span class="text-[14px] truncate">重启容器</span>
+          <span class="text-[0.875rem] truncate">重启容器</span>
         </div>
       </template>
 
       <div v-pressable
         @click="handleMenuEdit"
-        class="px-4 py-2 hover:bg-blue-50 text-gray-700 cursor-pointer flex items-center gap-3 text-sm transition-colors"
+        class="px-4 py-2 hover:bg-blue-50 text-ink-secondary cursor-pointer flex items-center gap-3 text-sm transition-colors"
         role="menuitem"
         aria-label="编辑卡片"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
-        <span class="text-[14px] truncate">编辑卡片</span>
+        <span class="text-[0.875rem] truncate">编辑卡片</span>
       </div>
       <div v-pressable
         @click="handleMenuDelete"
-        class="px-4 py-2 hover:bg-red-50 text-red-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-t border-gray-100"
+        class="px-4 py-2 hover:bg-red-50 text-red-600 cursor-pointer flex items-center gap-3 text-sm transition-colors border-t border-line"
         role="menuitem"
         aria-label="删除卡片"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
         </svg>
-        <span class="text-[14px] truncate">删除卡片</span>
+        <span class="text-[0.875rem] truncate">删除卡片</span>
       </div>
     </div>
     </OverlayMotion>
@@ -4636,29 +4647,29 @@ onUnmounted(() => {
       :show="showDeleteConfirm"
       :z-index="60"
       close-on-overlay
-      overlay-class="bg-black/50 backdrop-blur-sm p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      overlay-class="bg-black/50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
       panel-class="max-w-sm"
       @close="showDeleteConfirm = false"
     >
-      <div class="bg-white rounded-xl shadow-2xl p-6 w-full border border-gray-100">
-        <h3 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
-          <span class="text-red-500 text-xl">⚠️</span> 删除确认
+      <div class="bg-surface rounded-xl shadow-2xl p-6 w-full border border-line">
+        <h3 class="text-lg font-bold text-ink mb-2 flex items-center gap-2">
+          删除确认
         </h3>
-        <p class="text-gray-600 mb-6">
+        <p class="text-ink-secondary mb-6">
           确定要删除这个{{ deleteType === "group" ? "分组" : "卡片" }}吗？此操作无法撤销。
         </p>
         <div class="flex justify-end gap-3">
           <button
             @click="showDeleteConfirm = false"
-            class="px-4 py-2 min-h-[44px] rounded-lg text-gray-600 hover:bg-gray-100 font-medium transition-colors"
+            class="px-4 py-2 min-h-[2.75rem] rounded-lg text-ink-secondary hover:bg-surface-raised font-medium transition-colors"
           >
             取消
           </button>
           <button
             @click="confirmDelete"
-            class="px-4 py-2 min-h-[44px] rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium shadow-sm transition-colors flex items-center gap-1"
+            class="px-4 py-2 min-h-[2.75rem] rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium shadow-sm transition-colors flex items-center gap-1"
           >
-            <span>🗑️</span> 删除
+            删除
           </button>
         </div>
       </div>
@@ -4692,8 +4703,7 @@ onUnmounted(() => {
   background: rgba(12, 17, 27, 0.46);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 20px 44px -24px rgba(2, 6, 16, 0.7), 0 2px 8px rgba(2, 6, 16, 0.22);
-  backdrop-filter: blur(18px) saturate(150%);
-}
+  }
 
 .flatnas-pager-arrow {
   display: grid;
@@ -4772,7 +4782,7 @@ onUnmounted(() => {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.25'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   mix-blend-mode: screen;
-  animation: weather-texture-pan 18s linear infinite;
+
 }
 
 .weather-fog-layer {
@@ -4781,27 +4791,12 @@ onUnmounted(() => {
     radial-gradient(circle at 70% 60%, rgba(180, 210, 255, 0.4), transparent 60%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(120, 140, 170, 0.35));
   filter: blur(12px);
-  animation: weather-fog-drift 22s ease-in-out infinite;
+
 }
 
-@keyframes weather-texture-pan {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 240px 240px;
-  }
-}
 
-@keyframes weather-fog-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-3%, 2%, 0);
-  }
-}
+
+
 
 :deep(path[class*="fill-sky-100"]),
 :deep(path[class*="fill-blue-100"]),
@@ -4821,20 +4816,17 @@ onUnmounted(() => {
   color: #ffd700 !important;
 }
 
-.empire-theme :deep(.text-gray-900),
-.empire-theme :deep(.text-gray-800),
-.empire-theme :deep(.text-gray-700),
-.empire-theme :deep(.text-gray-600),
-.empire-theme :deep(.text-gray-500),
-.empire-theme :deep(.text-gray-500) {
+.empire-theme :deep(.text-ink),
+.empire-theme :deep(.text-ink),
+.empire-theme :deep(.text-ink-secondary),
+.empire-theme :deep(.text-ink-secondary),
+.empire-theme :deep(.text-ink-muted),
+.empire-theme :deep(.text-ink-muted) {
   color: #ffd700 !important;
 }
 
-.empire-theme :deep(.bg-white) {
-  backdrop-filter: blur(10px);
-}
 
-.empire-theme :deep(.bg-gray-50) {
+.empire-theme :deep(.bg-surface-muted) {
   background-color: rgba(0, 0, 0, 0.2) !important;
 }
 
@@ -4843,8 +4835,8 @@ onUnmounted(() => {
   fill: currentColor;
 }
 
-.empire-theme :deep(.border-gray-200),
-.empire-theme :deep(.border-gray-100) {
+.empire-theme :deep(.border-line),
+.empire-theme :deep(.border-line) {
   border-color: rgba(255, 215, 0, 0.2) !important;
 }
 
@@ -4863,8 +4855,8 @@ onUnmounted(() => {
 /* Hide original backgrounds of inner elements */
 .empire-theme .vgl-item > * > [class*="bg-"],
 .empire-theme .vgl-item > * > [class*="bg-gradient-"],
-.empire-theme :deep(.bg-white),
-.empire-theme :deep(.bg-white\/80),
+.empire-theme :deep(.bg-surface),
+.empire-theme :deep(.bg-surface\/80),
 .empire-theme :deep(.bg-yellow-100\/90),
 .empire-theme :deep(.bg-gradient-to-br) {
   background: transparent !important;
@@ -4872,17 +4864,12 @@ onUnmounted(() => {
   border: none !important;
 }
 
-/* Ensure backdrop-blur doesn't make things white */
-.empire-theme :deep(.backdrop-blur),
-.empire-theme :deep(.backdrop-blur-md),
-.empire-theme :deep(.backdrop-blur-sm) {
-  backdrop-filter: none !important;
-}
+/* Ensure doesn't make things white */
 
 /* Specific fix for Calendar, Todo, Bookmarks which use specific classes */
-.empire-theme .vgl-item :deep(.bg-white\/90),
-.empire-theme .vgl-item :deep(.bg-white\/50),
-.empire-theme .vgl-item :deep(.hover\:bg-white:hover) {
+.empire-theme .vgl-item :deep(.bg-surface\/90),
+.empire-theme .vgl-item :deep(.bg-surface\/50),
+.empire-theme .vgl-item :deep(.hover\:bg-surface:hover) {
   background-color: transparent !important;
 }
 
@@ -4893,19 +4880,19 @@ onUnmounted(() => {
 }
 
 /* Ensure text visibility on the dark background */
-.empire-theme :deep(.text-gray-900),
-.empire-theme :deep(.text-gray-800),
-.empire-theme :deep(.text-gray-700),
-.empire-theme :deep(.text-gray-600),
-.empire-theme :deep(.text-gray-500),
-.empire-theme :deep(.text-gray-500),
-.empire-theme :deep(.text-gray-300) {
+.empire-theme :deep(.text-ink),
+.empire-theme :deep(.text-ink),
+.empire-theme :deep(.text-ink-secondary),
+.empire-theme :deep(.text-ink-secondary),
+.empire-theme :deep(.text-ink-muted),
+.empire-theme :deep(.text-ink-muted),
+.empire-theme :deep(.text-ink-faint) {
   color: #ffd700 !important;
 }
 
 /* Fix for Todo Widget input area */
-.empire-theme :deep(.bg-gray-50),
-.empire-theme :deep(.focus\:bg-white:focus),
+.empire-theme :deep(.bg-surface-muted),
+.empire-theme :deep(.focus\:bg-surface:focus),
 .empire-theme :deep(input),
 .empire-theme :deep(textarea) {
   background-color: rgba(255, 255, 255, 0.05) !important;
@@ -4920,8 +4907,8 @@ onUnmounted(() => {
 .empire-theme :deep(.bg-red-100),
 .empire-theme :deep(.bg-orange-50),
 .empire-theme :deep(.bg-green-100),
-.empire-theme :deep(.hover\:bg-gray-100:hover),
-.empire-theme :deep(.hover\:bg-gray-200:hover) {
+.empire-theme :deep(.hover\:bg-surface-raised:hover),
+.empire-theme :deep(.hover\:bg-line:hover) {
   background-color: rgba(255, 215, 0, 0.1) !important;
   color: #ffd700 !important;
   border-color: rgba(255, 215, 0, 0.2) !important;
@@ -4946,22 +4933,9 @@ onUnmounted(() => {
 }
 
 /* Docker Status Bars */
-.empire-theme :deep(.bg-gray-200) {
+.empire-theme :deep(.bg-line) {
   background-color: rgba(255, 255, 255, 0.1) !important;
 }
 /* Weather Animations */
-.animate-texture-pan {
-  animation: texturePan 15s linear infinite;
-}
-.animate-fog-fade {
-  animation: fogFade 8s ease-in-out infinite alternate;
-}
-@keyframes texturePan {
-  0% { background-position: 0 0; }
-  100% { background-position: 100% 100%; }
-}
-@keyframes fogFade {
-  0% { opacity: 0.3; }
-  100% { opacity: 0.7; }
-}
+
 </style>

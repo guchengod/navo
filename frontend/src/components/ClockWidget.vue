@@ -88,10 +88,10 @@ const hourDeg = computed(() => hours.value * 30);
     class="w-full h-full relative group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] overflow-hidden rounded-2xl border border-white/10"
     :class="[
       widget.data?.style === 'digital'
-        ? `backdrop-blur hover:bg-black/30 ${!widget.textColor ? 'text-white' : ''}`
+        ? ` hover:bg-black/30 ${!widget.textColor ? 'text-white' : ''}`
         : widget.data?.style === 'retro'
-          ? `${!widget.textColor ? 'text-gray-900' : ''} border-[#8b5a2b]`
-          : `${!widget.textColor ? 'text-gray-800' : ''}`,
+          ? `${!widget.textColor ? 'text-ink' : ''} border-[#8b5a2b]`
+          : `${!widget.textColor ? 'text-ink' : ''}`,
     ]"
     :style="{
       backgroundColor:
@@ -106,9 +106,9 @@ const hourDeg = computed(() => hours.value * 30);
     <!-- Toggle Button -->
     <button
       @click.stop="toggleStyle"
-      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-black/10 active:scale-95"
+      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95"
       title="切换风格"
-      :class="widget.data?.style === 'digital' ? 'text-white' : 'text-gray-600'"
+      :class="widget.data?.style === 'digital' ? 'text-white' : 'text-ink-secondary'"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -140,7 +140,7 @@ const hourDeg = computed(() => hours.value * 30);
       v-else-if="widget.data?.style === 'analog'"
       class="w-full h-full flex items-center justify-center p-2"
     >
-      <div class="relative w-full max-w-[140px] aspect-square">
+      <div class="relative w-full max-w-[8.75rem] aspect-square">
         <!-- Clock Face -->
         <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
           <circle cx="50" cy="50" r="48" fill="white" stroke="#e5e7eb" stroke-width="2" />
@@ -201,7 +201,7 @@ const hourDeg = computed(() => hours.value * 30);
       v-else-if="widget.data?.style === 'retro'"
       class="w-full h-full flex items-center justify-center p-2"
     >
-      <div class="relative w-full max-w-[140px] aspect-square">
+      <div class="relative w-full max-w-[8.75rem] aspect-square">
         <!-- Top Ring -->
         <div
           class="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 border-2 border-[#8b5a2b] rounded-full z-0"

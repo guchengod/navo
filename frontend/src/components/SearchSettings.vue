@@ -124,10 +124,10 @@ const removeSearchEngine = (key: string) => {
 
 <style scoped>
 .drag-fallback {
-  opacity: 1 !important;
-  background: white;
-  border: 1px solid #3b82f6;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  opacity: 1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-ref-3b82f6);
+  box-shadow: 0 10px 15px -3px var(--color-overlay-10), 0 4px 6px -2px var(--color-overlay-5);
   transform: scale(1.02);
   cursor: grabbing;
   z-index: 9999;

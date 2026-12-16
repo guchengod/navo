@@ -9,7 +9,7 @@
   --vgl-item-dragging-opacity: 100%;
 
   --vgl-resizer-size: 10px;
-  --vgl-resizer-border-color: #444;
+  --vgl-resizer-border-color: var(--color-ref-444444);
   --vgl-resizer-border-width: 2px;
 
   position: relative;

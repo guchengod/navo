@@ -348,7 +348,7 @@ watch(
           <button
             @click="save"
             :disabled="isSaving"
-            class="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="px-3 py-1 bg-blue-500 text-media rounded text-xs hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {{ isSaving ? '保存中...' : '保存' }}
           </button>

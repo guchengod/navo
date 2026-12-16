@@ -74,7 +74,7 @@ const handleSubmit = async () => {
   <OverlayMotion
     :show="show"
     :z-index="50"
-    overlay-class="bg-black/40 p-4"
+    overlay-class="bg-overlay-40 p-4"
     panel-class="max-w-sm"
     @close="close"
   >
@@ -82,7 +82,7 @@ const handleSubmit = async () => {
       <div
         class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface-muted/50"
       >
-        <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+        <h2 class="text-lg font-bold text-ink flex items-center gap-2">
           <span v-if="isRegister">新用户注册</span>
           <template v-else>
             <svg class="w-6 h-6 text-ink-secondary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -92,7 +92,7 @@ const handleSubmit = async () => {
               {{ authMode === "single" ? "管理员登录" : "用户登录" }}
             </span>
           </template>
-        </h3>
+        </h2>
         <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-2xl leading-none">
           &times;
         </button>
@@ -123,7 +123,7 @@ const handleSubmit = async () => {
 
         <button
           @click="handleSubmit"
-          class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-lg"
+          class="w-full bg-preview-800 text-media py-3 rounded-xl font-bold hover:bg-overlay active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-lg"
         >
           {{ isRegister ? "注 册" : "登 录" }}
         </button>

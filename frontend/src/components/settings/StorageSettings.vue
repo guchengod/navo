@@ -206,7 +206,7 @@ onMounted(() => void refresh());
           </button>
           <button
             type="button"
-            class="rounded-lg bg-blue-500 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
+            class="rounded-lg bg-blue-500 px-3 py-1 text-xs font-semibold text-media transition-colors hover:bg-blue-600"
             @click="startAdd('s3')"
           >
             + S3 连接
@@ -295,7 +295,7 @@ onMounted(() => void refresh());
             <button
               type="button"
               class="rounded-md px-2 py-1 text-xs"
-              :class="draft.type === 'local' ? 'bg-gray-900 text-white' : 'text-ink-muted hover:bg-surface-raised'"
+              :class="draft.type === 'local' ? 'bg-preview-900 text-media' : 'text-ink-muted hover:bg-surface-raised'"
               :disabled="!!editingId"
               @click="draft.type = 'local'"
             >
@@ -304,7 +304,7 @@ onMounted(() => void refresh());
             <button
               type="button"
               class="rounded-md px-2 py-1 text-xs"
-              :class="draft.type === 's3' ? 'bg-gray-900 text-white' : 'text-ink-muted hover:bg-surface-raised'"
+              :class="draft.type === 's3' ? 'bg-preview-900 text-media' : 'text-ink-muted hover:bg-surface-raised'"
               :disabled="!!editingId"
               @click="draft.type = 's3'"
             >
@@ -368,7 +368,7 @@ onMounted(() => void refresh());
         <div class="mt-3 flex items-center gap-2">
           <button
             type="button"
-            class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-line"
+            class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-media hover:bg-blue-600 disabled:bg-line"
             :disabled="saving"
             @click="saveDraft"
           >

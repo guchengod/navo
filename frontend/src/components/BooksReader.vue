@@ -452,13 +452,13 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[120] flex flex-col bg-surface text-ink dark:bg-[#1f2937] dark:text-gray-100">
+    <div class="fixed inset-0 z-[120] flex flex-col bg-surface text-ink">
       <header
-        class="flex items-center gap-1.5 border-b border-line px-2 pb-1.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:gap-2 sm:px-3 sm:py-2 dark:border-white/10"
+        class="flex items-center gap-1.5 border-b border-line px-2 pb-1.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:gap-2 sm:px-3 sm:py-2"
       >
         <button
           type="button"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8 sm:w-auto sm:px-2.5 sm:text-xs sm:font-medium dark:text-ink-faint dark:hover:bg-surface/5"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-base text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8 sm:w-auto sm:px-2.5 sm:text-xs sm:font-medium"
           aria-label="返回书库"
           @click="close"
         >
@@ -479,7 +479,7 @@ onBeforeUnmount(() => {
           <button
             v-if="book.format === 'epub' && chapters.length"
             type="button"
-            class="flex h-10 items-center rounded-lg border border-line px-2.5 text-xs text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8 dark:border-white/15 dark:text-ink-faint dark:hover:bg-surface/5"
+            class="flex h-10 items-center rounded-lg border border-line px-2.5 text-xs text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8"
             :aria-expanded="tocOpen"
             @click="tocOpen = !tocOpen"
           >
@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
           <a
             v-if="links.file"
             :href="links.file"
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-xs text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8 sm:w-auto sm:px-2.5 dark:border-white/15 dark:text-ink-faint dark:hover:bg-surface/5"
+            class="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-xs text-ink-secondary transition-colors hover:bg-surface-muted sm:h-8 sm:w-auto sm:px-2.5"
             download
             aria-label="下载原文件"
           >
@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div class="h-0.5 bg-surface-raised dark:bg-surface/10">
+      <div class="h-0.5 bg-surface-raised">
         <div
           class="h-full bg-blue-500 transition-[width] duration-200"
           :style="{ width: `${Math.max(1, Math.min(100, percent))}%` }"
@@ -523,16 +523,16 @@ onBeforeUnmount(() => {
           aria-modal="true"
           aria-label="目录"
         >
-          <div class="absolute inset-0 bg-black/40" @click="tocOpen = false"></div>
+          <div class="absolute inset-0 bg-overlay-40" @click="tocOpen = false"></div>
           <aside
             id="reader-toc"
-            class="relative flex h-full w-[84vw] max-w-[20rem] flex-col overflow-y-auto bg-surface pb-4 pl-1 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] shadow-xl dark:bg-[#182028]"
+            class="relative flex h-full w-[84vw] max-w-[20rem] flex-col overflow-y-auto bg-surface pb-4 pl-1 pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] shadow-xl"
           >
             <div class="flex items-center justify-between px-2 pb-1">
               <span class="text-xs font-bold tracking-wide text-ink-muted">目录</span>
               <button
                 type="button"
-                class="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-raised dark:hover:bg-surface/5"
+                class="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-raised"
                 aria-label="关闭目录"
                 @click="tocOpen = false"
               >
@@ -543,8 +543,8 @@ onBeforeUnmount(() => {
               v-for="c in chapters"
               :key="c.index"
               type="button"
-              class="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-[0.8125rem] transition-colors hover:bg-surface-raised dark:hover:bg-surface/5"
-              :class="c.index === chapter ? 'bg-surface-raised font-bold text-ink dark:bg-surface/10 dark:text-white' : 'text-ink-secondary dark:text-ink-faint'"
+              class="flex min-h-10 w-full items-center rounded-lg px-2.5 text-left text-[0.8125rem] transition-colors hover:bg-surface-raised"
+              :class="c.index === chapter ? 'bg-surface-raised font-bold text-ink' : 'text-ink-secondary'"
               @click="clampChapter(c.index)"
             >
               {{ c.title }}
@@ -554,14 +554,14 @@ onBeforeUnmount(() => {
 
         <aside
           v-if="tocOpen && chapters.length"
-          class="hidden w-60 shrink-0 overflow-y-auto border-r border-line bg-[#f8fafc] p-2 sm:block dark:border-white/10 dark:bg-[#182028]"
+          class="hidden w-60 shrink-0 overflow-y-auto border-r border-line bg-surface-muted p-2 sm:block"
         >
           <button
             v-for="c in chapters"
             :key="c.index"
             type="button"
-            class="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-raised dark:hover:bg-surface/5"
-            :class="c.index === chapter ? 'bg-surface font-bold text-ink shadow-sm dark:bg-surface/10 dark:text-white' : 'text-ink-secondary dark:text-ink-faint'"
+            class="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-surface-raised"
+            :class="c.index === chapter ? 'bg-surface font-bold text-ink shadow-sm' : 'text-ink-secondary'"
             @click="clampChapter(c.index)"
           >
             {{ c.title }}
@@ -595,7 +595,7 @@ onBeforeUnmount(() => {
           <div
             v-else-if="book.format === 'pdf'"
             ref="pdfEl"
-            class="relative min-h-0 flex-1 overflow-y-auto bg-[#525659] dark:bg-[#1b1f24]"
+            class="relative min-h-0 flex-1 overflow-y-auto bg-preview-600 "
             @scroll="onPdfScroll"
           >
             <div class="flex flex-col items-center gap-3 py-3">
@@ -614,7 +614,7 @@ onBeforeUnmount(() => {
 
           <div
             v-else-if="book.format === 'cbz' && currentPageSrc"
-            class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0f1319]"
+            class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[var(--color-ref-0f1319)]"
           >
             <img decoding="async" loading="lazy"
               :key="currentPageSrc"
@@ -635,7 +635,7 @@ onBeforeUnmount(() => {
               @click="nextUnit"
             ></button>
             <span
-              class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-2 py-0.5 text-xs tabular-nums text-white/85"
+              class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-overlay-55 px-2 py-0.5 text-xs tabular-nums text-media-85"
             >
               {{ page + 1 }} / {{ pages.length }}
             </span>
@@ -648,7 +648,7 @@ onBeforeUnmount(() => {
             :style="{ fontSize: `${fontSize}px`, lineHeight: String(lineHeight) }"
             @scroll.passive="onTextScroll"
           >
-            <p v-for="(para, i) in text.split(/\n{2,}/)" :key="i" class="mx-auto mb-4 max-w-[68ch] text-ink-secondary dark:text-ink-faint">
+            <p v-for="(para, i) in text.split(/\n{2,}/)" :key="i" class="mx-auto mb-4 max-w-[68ch] text-ink-secondary">
               {{ para }}
             </p>
           </article>
@@ -658,18 +658,18 @@ onBeforeUnmount(() => {
             <p class="max-w-[46ch] text-xs text-ink-muted">
               {{ book.note || "可以在设置里开启转换，或直接下载到本地阅读器。" }}
             </p>
-            <a v-if="links.file" :href="links.file" class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white" download>
+            <a v-if="links.file" :href="links.file" class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-media" download>
               下载原文件
             </a>
           </div>
 
           <footer
             v-if="book.format === 'epub' || book.format === 'cbz' || book.format === 'pdf'"
-            class="flex items-center gap-1.5 border-t border-line px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 text-xs text-ink-muted sm:gap-2 sm:px-3 sm:py-2 dark:border-white/10"
+            class="flex items-center gap-1.5 border-t border-line px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 text-xs text-ink-muted sm:gap-2 sm:px-3 sm:py-2"
           >
             <button
               type="button"
-              class="h-10 flex-1 rounded-lg border border-line text-[0.8125rem] transition-colors hover:bg-surface-muted disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs dark:border-white/15 dark:hover:bg-surface/5"
+              class="h-10 flex-1 rounded-lg border border-line text-[0.8125rem] transition-colors hover:bg-surface-muted disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs"
               :disabled="book.format === 'epub' ? chapter <= 0 : book.format === 'pdf' ? pdfPage <= 0 : page <= 0"
               @click="prevUnit"
             >
@@ -677,7 +677,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="h-10 flex-1 rounded-lg border border-line text-[0.8125rem] transition-colors hover:bg-surface-muted disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs dark:border-white/15 dark:hover:bg-surface/5"
+              class="h-10 flex-1 rounded-lg border border-line text-[0.8125rem] transition-colors hover:bg-surface-muted disabled:opacity-40 sm:h-8 sm:flex-none sm:px-2.5 sm:text-xs"
               :disabled="
                 book.format === 'epub'
                   ? chapter >= chapters.length - 1

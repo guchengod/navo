@@ -827,7 +827,7 @@ onBeforeUnmount(() => {
     :show="show"
     :z-index="100"
     close-on-overlay
-    overlay-class="bg-black/50"
+    overlay-class="bg-overlay-50"
     panel-class="w-full md:max-w-5xl h-full md:h-[85vh]"
     @close="$emit('update:show', false)"
   >
@@ -837,9 +837,9 @@ onBeforeUnmount(() => {
           class="px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:px-6 md:py-4 border-b border-line flex justify-between items-center bg-surface"
         >
           <div class="flex items-center gap-4">
-            <h3 class="text-lg font-bold text-ink">
+            <h2 class="text-lg font-bold text-ink">
               {{ title || "壁纸库" }}
-            </h3>
+            </h2>
 
             <div class="flex items-center bg-surface-raised rounded-lg p-1">
               <button
@@ -949,7 +949,7 @@ onBeforeUnmount(() => {
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 shadow-sm"
               :class="
                 isWallpaperLocked
-                  ? 'bg-blue-500 text-white hover:bg-blue-600 shadow-blue-200'
+                  ? 'bg-blue-500 text-media hover:bg-blue-600 shadow-blue-200'
                   : 'bg-surface-raised text-ink-secondary hover:bg-line'
               "
               title="锁定当前壁纸（会停止 PC 与手机端自动轮播）"
@@ -1027,7 +1027,7 @@ onBeforeUnmount(() => {
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 shadow-sm"
               :class="
                 store.appConfig.enableMobileWallpaper
-                  ? 'bg-green-500 text-white hover:bg-green-600 shadow-green-200'
+                  ? 'bg-green-500 text-media hover:bg-green-600 shadow-green-200'
                   : 'bg-surface-raised text-ink-secondary hover:bg-line'
               "
               title="开启后，手机端将优先使用手机壁纸；关闭后，手机端将使用 PC 端壁纸"
@@ -1045,7 +1045,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               @click="triggerUpload"
-              class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1"
+              class="px-4 py-1.5 rounded-lg text-xs font-bold text-media bg-blue-600 hover:bg-blue-700 shadow-sm shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1"
               :disabled="uploading"
             >
               <span v-if="uploading">上传中...</span>
@@ -1137,30 +1137,30 @@ onBeforeUnmount(() => {
               v-if="index === 0"
               class="absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 pointer-events-none"
               :style="{
-                backgroundColor: `rgba(0,0,0,${
+                backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${
                   activeTab === 'pc'
                     ? (store.appConfig.backgroundMask ?? 0)
                     : (store.appConfig.mobileBackgroundMask ?? 0)
-                })`,
+                } * 100%), transparent)`,
               }"
             ></div> -->
 
               <!-- Current Wallpaper Badge -->
               <div
                 v-if="index === 0"
-                class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-sm z-10 flex items-center gap-1"
+                class="absolute top-2 left-2 bg-green-500 text-media text-xs font-bold px-2 py-1 rounded-full shadow-sm z-10 flex items-center gap-1"
               >
                 <span>默认壁纸</span>
               </div>
 
               <!-- Hover Overlay -->
               <div
-                class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors"
+                class="absolute inset-0 bg-overlay-0 group-hover:bg-overlay-10 transition-colors"
               ></div>
 
               <!-- Set as Default Overlay -->
               <div
-                class="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-lg font-bold opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                class="absolute inset-0 flex items-center justify-center bg-overlay-50 text-media text-lg font-bold opacity-0 group-hover:opacity-100 transition-opacity z-10"
                 @click="selectWallpaper(img, activeTab === 'pc' ? 'pc' : 'mobile')"
               >
                 设为默认壁纸
@@ -1169,7 +1169,7 @@ onBeforeUnmount(() => {
               <!-- Delete Button -->
               <button
                 @click.stop="handleDelete(img, activeTab === 'pc' ? 'pc' : 'mobile')"
-                class="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 shadow-sm z-20"
+                class="absolute top-2 right-2 p-1.5 bg-red-500 text-media rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 shadow-sm z-20"
                 title="删除"
               >
                 <svg
@@ -1237,7 +1237,7 @@ onBeforeUnmount(() => {
                       <div
                         class="absolute inset-0 pointer-events-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
                         :style="{
-                          backgroundColor: `rgba(0,0,0,${store.appConfig.backgroundMask})`,
+                          backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${store.appConfig.backgroundMask} * 100%), transparent)`,
                         }"
                       ></div>
                     </div>
@@ -1320,7 +1320,7 @@ onBeforeUnmount(() => {
                         <div
                           class="absolute inset-0 pointer-events-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
                           :style="{
-                            backgroundColor: `rgba(0,0,0,${store.appConfig.mobileBackgroundMask})`,
+                            backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${store.appConfig.mobileBackgroundMask} * 100%), transparent)`,
                           }"
                         ></div>
                       </div>
@@ -1389,7 +1389,7 @@ onBeforeUnmount(() => {
                     >图片 URL / API 地址</label
                   >
                   <div class="flex gap-2">
-                    <input aria-label="https://example.com/image.jpg 或 随机图片API"
+                    <input aria-label="图片地址或随机 API"
                       v-model="customApiUrl"
                       class="flex-1 px-4 py-3 border border-line rounded-lg text-sm focus:border-blue-500 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                       placeholder="https://example.com/image.jpg 或 随机图片API"
@@ -1421,13 +1421,13 @@ onBeforeUnmount(() => {
                 <div class="pt-4 flex items-center gap-3 border-t border-line mt-4">
                   <button
                     @click="applyCustomApi('pc')"
-                    class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 flex items-center justify-center gap-2"
+                    class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-media text-sm font-bold rounded-lg shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 flex items-center justify-center gap-2"
                     :disabled="!customApiUrl || applyingApi || resolvingUrl"
                     :class="!customApiUrl || applyingApi || resolvingUrl ? 'opacity-50 cursor-not-allowed' : ''"
                   >
                     <span
                       v-if="applyingApi"
-                      class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                      class="w-4 h-4 border-2 border-media-30 border-t-media rounded-full animate-spin"
                     ></span>
                     {{ applyingApi ? "保存中..." : "应用到 PC 壁纸" }}
                   </button>
@@ -1439,7 +1439,7 @@ onBeforeUnmount(() => {
                   >
                     <span
                       v-if="applyingApi"
-                      class="w-4 h-4 border-2 border-gray-400 border-t-gray-600 rounded-full animate-spin"
+                      class="w-4 h-4 border-2 border-preview-400 border-t-preview-600 rounded-full animate-spin"
                     ></span>
                     {{ applyingApi ? "保存中..." : "应用到 手机壁纸" }}
                   </button>
@@ -1455,7 +1455,7 @@ onBeforeUnmount(() => {
     :show="showConfirmModal"
     :z-index="200"
     close-on-overlay
-    overlay-class="bg-black/60 p-4"
+    overlay-class="bg-overlay-60 p-4"
     panel-class="max-w-sm"
     @close="closeConfirmModal"
   >
@@ -1478,7 +1478,7 @@ onBeforeUnmount(() => {
             </svg>
           </div>
           <div>
-            <h3 class="text-lg font-bold text-ink mb-2">提示</h3>
+            <h2 class="text-lg font-bold text-ink mb-2">提示</h2>
             <p class="text-sm text-ink-secondary leading-relaxed">{{ confirmMessage }}</p>
           </div>
         </div>
@@ -1491,7 +1491,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             @click="handleConfirm"
-            class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+            class="px-4 py-2 text-sm font-medium text-media bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
           >
             确定
           </button>

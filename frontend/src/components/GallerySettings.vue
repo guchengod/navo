@@ -435,7 +435,7 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:opacity-60"
+            class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-media hover:bg-blue-600 disabled:opacity-60"
             :disabled="saving || !draft.profileId"
             @click="saveMount"
           >
@@ -469,7 +469,7 @@ onMounted(() => {
       </div>
       <button
         type="button"
-        class="rounded-lg border border-dashed border-line-strong px-3 py-3 text-xs text-ink-muted hover:border-gray-400 disabled:opacity-50"
+        class="rounded-lg border border-dashed border-line-strong px-3 py-3 text-xs text-ink-muted hover:border-preview-400 disabled:opacity-50"
         :disabled="!canUpload || uploading"
         @click="pickFiles"
       >
@@ -479,7 +479,7 @@ onMounted(() => {
         <div v-for="task in queue.slice(-4)" :key="task.file.name + task.status" class="flex items-center gap-2 text-xs">
           <span class="w-40 truncate text-ink-secondary">{{ task.file.name }}</span>
           <span class="h-1 flex-1 overflow-hidden rounded bg-surface-raised">
-            <span class="block h-full bg-gray-800" :style="{ width: `${task.pct}%` }"></span>
+            <span class="block h-full bg-preview-800" :style="{ width: `${task.pct}%` }"></span>
           </span>
           <span class="w-16 text-right font-mono" :class="task.status === 'error' ? 'text-red-500' : 'text-ink-muted'">
             {{ task.status === "error" ? task.error : task.status === "done" ? "已上传" : `${task.pct}%` }}

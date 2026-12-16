@@ -110,7 +110,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
 }
 .td-row:hover,
 .td-row:focus-within {
-  background: var(--tw-hover, rgba(255, 255, 255, 0.09));
+  background: var(--tw-hover, var(--color-ref-ffffff-9));
 }
 
 .td-check {
@@ -121,7 +121,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   height: 20px;
   margin-top: 1px;
   border-radius: 50%;
-  border: 1px solid var(--tw-check, rgba(255, 255, 255, 0.5));
+  border: 1px solid var(--tw-check, var(--color-media-50));
   color: transparent;
   transition:
     background 120ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -138,13 +138,13 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   stroke-linejoin: round;
 }
 .td-row:hover .td-check {
-  border-color: var(--tw-ink-2, rgba(255, 255, 255, 0.82));
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--tw-ink-2, var(--color-ref-ffffff-82));
+  background: var(--color-ref-ffffff-8);
 }
 .td-row.is-done .td-check {
-  background: var(--tw-accent, #3b82f6);
-  border-color: var(--tw-accent, #3b82f6);
-  color: #fff;
+  background: var(--tw-accent, var(--color-ref-3b82f6));
+  border-color: var(--tw-accent, var(--color-ref-3b82f6));
+  color: var(--color-media);
 }
 
 .td-body {
@@ -157,11 +157,11 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   display: block;
   font-size: 14px;
   line-height: 1.45;
-  color: var(--tw-ink, #fff);
+  color: var(--tw-ink, var(--color-media));
   overflow-wrap: anywhere;
 }
 .td-row.is-done .td-title {
-  color: var(--tw-ink-4, rgba(255, 255, 255, 0.38));
+  color: var(--tw-ink-4, var(--color-ref-ffffff-38));
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
@@ -173,7 +173,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.35;
-  color: var(--tw-ink-3, rgba(255, 255, 255, 0.55));
+  color: var(--tw-ink-3, var(--color-media-55));
 }
 .td-bit {
   display: inline-flex;
@@ -190,7 +190,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   stroke-linejoin: round;
 }
 .td-bit.is-overdue {
-  color: #ffb4a8;
+  color: var(--color-ref-ffb4a8);
 }
 .td-note {
   display: -webkit-box;
@@ -200,7 +200,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--tw-ink-3, rgba(255, 255, 255, 0.55));
+  color: var(--tw-ink-3, var(--color-media-55));
 }
 
 .td-actions {
@@ -215,7 +215,7 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  color: var(--tw-ink-3, rgba(255, 255, 255, 0.55));
+  color: var(--tw-ink-3, var(--color-media-55));
   opacity: 0;
   transition:
     background 120ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -232,14 +232,14 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
   stroke-linejoin: round;
 }
 .td-icon:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--tw-ink, #fff);
+  background: var(--color-media-10);
+  color: var(--tw-ink, var(--color-media));
 }
 .td-icon[aria-pressed="true"] {
   opacity: 1;
 }
 .td-icon.is-starred {
-  color: var(--tw-star, #f59e0b);
+  color: var(--tw-star, var(--color-ref-f59e0b));
 }
 .td-icon.is-starred svg {
   fill: currentColor;

@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[110] flex flex-col bg-[#f8fafc] text-ink">
+    <div class="fixed inset-0 z-[110] flex flex-col bg-[var(--color-ref-f8fafc)] text-ink">
       <header class="flex flex-wrap items-start gap-3 border-b border-line bg-surface px-4 py-3">
         <button
           type="button"
@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
           </select>
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-media hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-muted"
             :disabled="!canUpload"
             :title="canUpload ? '上传图片' : '没有可写的数据源'"
             @click="fileInput?.click()"
@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
           class="rounded-md px-2 py-1 text-xs font-semibold"
           :class="
             filter === item.key
-              ? 'bg-gray-900 text-white'
+              ? 'bg-preview-900 text-media'
               : 'bg-surface-raised text-ink-secondary hover:bg-line'
           "
           @click="setFilter(item.key)"
@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
           class="rounded-md border px-2 py-1 text-xs"
           :class="
             tagId === tag.id
-              ? 'border-ink bg-gray-900 text-white'
+              ? 'border-ink bg-preview-900 text-media'
               : 'border-line text-ink-muted hover:border-line-strong'
           "
           @click="selectTag(tag.id)"
@@ -478,16 +478,16 @@ onBeforeUnmount(() => {
                   <span v-else class="flex h-full w-full items-center justify-center font-mono text-xs text-ink-muted">
                     {{ cell.item.kind === "video" ? "视频" : (cell.item.name.split(".").pop() || "IMG").toUpperCase() }}
                   </span>
-                  <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/5 group-hover:ring-black/30"></span>
+                  <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-overlay-5 group-hover:ring-overlay-30"></span>
                   <span
                     v-if="showNames !== false"
-                    class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-black/70 px-1 py-0.5 font-mono text-xs text-white group-hover:block"
+                    class="absolute bottom-1 left-1 hidden max-w-[calc(100%-8px)] truncate rounded bg-overlay-70 px-1 py-0.5 font-mono text-xs text-media group-hover:block"
                   >
                     {{ cell.item.name }}
                   </span>
                   <span
                     v-if="cell.item.kind === 'video'"
-                    class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs text-white"
+                    class="absolute bottom-1 right-1 rounded bg-overlay-70 px-1 text-xs text-media"
                   >
                     视频
                   </span>
@@ -524,7 +524,7 @@ onBeforeUnmount(() => {
           <span class="w-40 truncate text-ink-secondary">{{ task.file.name }}</span>
           <span class="h-1 flex-1 overflow-hidden rounded bg-surface-raised">
             <span
-              class="block h-full bg-gray-800 transition-[width]"
+              class="block h-full bg-preview-800 transition-[width]"
               :style="{ width: `${task.pct}%` }"
             ></span>
           </span>

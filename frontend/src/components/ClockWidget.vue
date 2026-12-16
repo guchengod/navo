@@ -85,30 +85,30 @@ const hourDeg = computed(() => hours.value * 30);
 
 <template>
   <div
-    class="w-full h-full relative group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] overflow-hidden rounded-2xl border border-white/10"
+    class="w-full h-full relative group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] overflow-hidden rounded-2xl border border-media-10"
     :class="[
       widget.data?.style === 'digital'
-        ? ` hover:bg-black/30 ${!widget.textColor ? 'text-white' : ''}`
+        ? ` hover:bg-overlay-30 ${!widget.textColor ? 'text-media' : ''}`
         : widget.data?.style === 'retro'
-          ? `${!widget.textColor ? 'text-ink' : ''} border-[#8b5a2b]`
+          ? `${!widget.textColor ? 'text-ink' : ''} border-[var(--color-ref-8b5a2b)]`
           : `${!widget.textColor ? 'text-ink' : ''}`,
     ]"
     :style="{
       backgroundColor:
         widget.data?.style === 'digital'
-          ? `rgba(0, 0, 0, ${widget.opacity ?? 0.2})`
+          ? `color-mix(in srgb, var(--color-overlay) calc(${widget.opacity ?? 0.2} * 100%), transparent)`
           : widget.data?.style === 'retro'
-            ? `rgba(232, 220, 196, ${widget.opacity ?? 1})`
-            : `rgba(255, 255, 255, ${widget.opacity ?? 0.9})`,
+            ? `color-mix(in srgb, var(--color-ref-e8dcc4) calc(${widget.opacity ?? 1} * 100%), transparent)`
+            : `color-mix(in srgb, var(--color-media) calc(${widget.opacity ?? 0.9} * 100%), transparent)`,
       color: widget.textColor
     }"
   >
     <!-- Toggle Button -->
     <button
       @click.stop="toggleStyle"
-      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95"
+      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-overlay-10 active:scale-95"
       title="切换风格"
-      :class="widget.data?.style === 'digital' ? 'text-white' : 'text-ink-secondary'"
+      :class="widget.data?.style === 'digital' ? 'text-media' : 'text-ink-secondary'"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -143,7 +143,7 @@ const hourDeg = computed(() => hours.value * 30);
       <div class="relative w-full max-w-[8.75rem] aspect-square">
         <!-- Clock Face -->
         <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
-          <circle cx="50" cy="50" r="48" fill="white" stroke="#e5e7eb" stroke-width="2" />
+          <circle cx="50" cy="50" r="48" fill="white" stroke="var(--color-preview-200)" stroke-width="2" />
 
           <!-- Hour Markers -->
           <g v-for="i in 12" :key="i" :transform="`rotate(${i * 30} 50 50)`">
@@ -152,7 +152,7 @@ const hourDeg = computed(() => hours.value * 30);
               y1="6"
               x2="50"
               y2="10"
-              stroke="#374151"
+              stroke="var(--color-preview-700)"
               stroke-width="2"
               stroke-linecap="round"
             />
@@ -164,7 +164,7 @@ const hourDeg = computed(() => hours.value * 30);
             y1="50"
             x2="50"
             y2="25"
-            stroke="#1f2937"
+            stroke="var(--color-preview-800)"
             stroke-width="3"
             stroke-linecap="round"
             :transform="`rotate(${hourDeg} 50 50)`"
@@ -174,7 +174,7 @@ const hourDeg = computed(() => hours.value * 30);
             y1="50"
             x2="50"
             y2="15"
-            stroke="#4b5563"
+            stroke="var(--color-preview-600)"
             stroke-width="2"
             stroke-linecap="round"
             :transform="`rotate(${minDeg} 50 50)`"
@@ -184,14 +184,14 @@ const hourDeg = computed(() => hours.value * 30);
             y1="50"
             x2="50"
             y2="10"
-            stroke="#ef4444"
+            stroke="var(--color-ref-ef4444)"
             stroke-width="1"
             stroke-linecap="round"
             :transform="`rotate(${secDeg} 50 50)`"
           />
 
           <!-- Center Dot -->
-          <circle cx="50" cy="50" r="2" fill="#ef4444" />
+          <circle cx="50" cy="50" r="2" fill="var(--color-ref-ef4444)" />
         </svg>
       </div>
     </div>
@@ -204,14 +204,14 @@ const hourDeg = computed(() => hours.value * 30);
       <div class="relative w-full max-w-[8.75rem] aspect-square">
         <!-- Top Ring -->
         <div
-          class="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 border-2 border-[#8b5a2b] rounded-full z-0"
+          class="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 border-2 border-[var(--color-ref-8b5a2b)] rounded-full z-0"
         ></div>
-        <div class="absolute -top-0.5 left-1/2 -translate-x-1/2 w-2 h-1 bg-[#8b5a2b] z-0"></div>
+        <div class="absolute -top-0.5 left-1/2 -translate-x-1/2 w-2 h-1 bg-[var(--color-ref-8b5a2b)] z-0"></div>
 
         <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg relative z-10">
           <!-- Outer Rim -->
-          <circle cx="50" cy="50" r="48" fill="#fcf8ed" stroke="#8b5a2b" stroke-width="3" />
-          <circle cx="50" cy="50" r="45" fill="none" stroke="#d4b483" stroke-width="1" />
+          <circle cx="50" cy="50" r="48" fill="var(--color-ref-fcf8ed)" stroke="var(--color-ref-8b5a2b)" stroke-width="3" />
+          <circle cx="50" cy="50" r="45" fill="none" stroke="var(--color-ref-d4b483)" stroke-width="1" />
 
           <!-- Roman Numerals (Simplified) -->
           <text
@@ -233,32 +233,32 @@ const hourDeg = computed(() => hours.value * 30);
             x="50"
             y="16"
             text-anchor="middle"
-            class="text-xs font-serif font-bold fill-[#5c3a1e]"
+            class="text-xs font-serif font-bold fill-[var(--color-ref-5c3a1e)]"
             :transform="`rotate(${i * 30} 50 50)`"
           >
             {{ n }}
           </text>
 
           <!-- Decorative inner circle -->
-          <circle cx="50" cy="50" r="25" fill="none" stroke="#e8dcc4" stroke-width="0.5" />
+          <circle cx="50" cy="50" r="25" fill="none" stroke="var(--color-ref-e8dcc4)" stroke-width="0.5" />
 
           <!-- Hands (Ornate) -->
           <!-- Hour -->
-          <path d="M48,50 L50,28 L52,50 Z" fill="#2c1810" :transform="`rotate(${hourDeg} 50 50)`" />
+          <path d="M48,50 L50,28 L52,50 Z" fill="var(--color-ref-2c1810)" :transform="`rotate(${hourDeg} 50 50)`" />
           <!-- Minute -->
-          <path d="M49,50 L50,18 L51,50 Z" fill="#2c1810" :transform="`rotate(${minDeg} 50 50)`" />
+          <path d="M49,50 L50,18 L51,50 Z" fill="var(--color-ref-2c1810)" :transform="`rotate(${minDeg} 50 50)`" />
           <!-- Second -->
           <line
             x1="50"
             y1="50"
             x2="50"
             y2="12"
-            stroke="#8b5a2b"
+            stroke="var(--color-ref-8b5a2b)"
             stroke-width="0.5"
             :transform="`rotate(${secDeg} 50 50)`"
           />
 
-          <circle cx="50" cy="50" r="1.5" fill="#8b5a2b" />
+          <circle cx="50" cy="50" r="1.5" fill="var(--color-ref-8b5a2b)" />
         </svg>
       </div>
     </div>

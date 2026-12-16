@@ -121,13 +121,13 @@ const bgClass = computed(() => {
     case "clear-night":
       return "bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900";
     case "cloudy":
-      return "bg-gradient-to-br from-slate-400 via-slate-300 to-gray-200";
+      return "bg-gradient-to-br from-slate-400 via-slate-300 to-preview-200";
     case "rain":
       return "bg-gradient-to-br from-slate-700 via-blue-900 to-slate-800";
     case "snow":
-      return "bg-gradient-to-br from-blue-100 via-white to-blue-50";
+      return "bg-gradient-to-br from-blue-100 via-media to-blue-50";
     case "fog":
-      return "bg-gradient-to-br from-gray-500 via-slate-400 to-zinc-400";
+      return "bg-gradient-to-br from-preview-500 via-slate-400 to-zinc-400";
     default:
       return "bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500";
   }
@@ -189,7 +189,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="h-full w-full relative overflow-hidden text-white group select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 rounded-2xl"
+    class="h-full w-full relative overflow-hidden text-media group select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 rounded-2xl"
   >
     <!-- 动态背景层 -->
     <div
@@ -200,7 +200,7 @@ onUnmounted(() => {
       <!-- 晴天动画 -->
       <div
         v-if="weatherType === 'sunny'"
-        class="absolute -top-10 -right-10 w-48 h-48 opacity-30 animate-spin-slow"
+        class="absolute -top-10 -right-10 w-48 h-48 opacity-30"
       >
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <circle cx="50" cy="50" r="20" fill="yellow" />
@@ -223,20 +223,20 @@ onUnmounted(() => {
           </svg>
         </div>
         <div
-          class="star absolute top-1/4 left-1/4 w-1 h-1 bg-surface rounded-full animate-twinkle"
+          class="star absolute top-1/4 left-1/4 w-1 h-1 bg-surface rounded-full"
         ></div>
         <div
-          class="star absolute top-3/4 right-1/3 w-1 h-1 bg-surface rounded-full animate-twinkle delay-75"
+          class="star absolute top-3/4 right-1/3 w-1 h-1 bg-surface rounded-full"
         ></div>
         <div
-          class="star absolute bottom-1/4 left-1/3 w-1 h-1 bg-surface rounded-full animate-twinkle delay-150"
+          class="star absolute bottom-1/4 left-1/3 w-1 h-1 bg-surface rounded-full"
         ></div>
       </div>
 
       <!-- 多云动画 -->
       <div v-if="weatherType === 'cloudy'" class="absolute inset-0 overflow-hidden">
-        <div class="absolute top-4 right-[-20%] w-32 h-20 opacity-40 animate-float-slow">
-          <svg viewBox="0 0 24 24" fill="currentColor" class="text-white">
+        <div class="absolute top-4 right-0 w-32 h-20 opacity-40">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="text-media">
             <path
               d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
             />
@@ -252,8 +252,8 @@ onUnmounted(() => {
         <div
           v-for="d in rainDrops"
           :key="d.id"
-          class="w-0.5 h-16 bg-gradient-to-b from-transparent to-white animate-rain"
-          :style="{ animationDelay: d.animationDelay, opacity: d.opacity }"
+          class="w-0.5 h-16 bg-gradient-to-b from-transparent to-media"
+          :style="{ opacity: d.opacity }"
         ></div>
       </div>
 
@@ -262,12 +262,10 @@ onUnmounted(() => {
         <div
           v-for="s in snowFlakes"
           :key="s.id"
-          class="absolute w-1.5 h-1.5 bg-surface rounded-full animate-snow opacity-80"
+          class="absolute w-1.5 h-1.5 bg-surface rounded-full opacity-80"
           :style="{
             left: s.left,
             top: s.top,
-            animationDelay: s.animationDelay,
-            animationDuration: s.animationDuration,
           }"
         ></div>
       </div>
@@ -275,10 +273,10 @@ onUnmounted(() => {
       <!-- 雾天动画 -->
       <div v-if="weatherType === 'fog'" class="absolute inset-0 overflow-hidden">
         <div
-          class="absolute bottom-0 left-[-50%] w-[200%] h-[60%] bg-surface/20 blur-[2.5rem] animate-fog-flow"
+          class="weather-fog pointer-events-none absolute bottom-0 left-0 h-[60%] w-full"
         ></div>
         <div
-          class="absolute bottom-[-20%] left-[-20%] w-[150%] h-[50%] bg-surface/10 blur-[1.875rem] animate-fog-flow-reverse"
+          class="weather-fog-soft pointer-events-none absolute bottom-0 left-0 h-[50%] w-full"
         ></div>
       </div>
     </div>
@@ -286,7 +284,7 @@ onUnmounted(() => {
     <!-- 玻璃质感遮罩 -->
     <div
       class="absolute inset-0 group-hover: transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500"
-      :class="isBrightWeather ? 'bg-black/30' : 'bg-black/5'"
+      :class="isBrightWeather ? 'bg-overlay-30' : 'bg-overlay-5'"
       :style="{ opacity: widget?.opacity ?? 1 }"
     ></div>
 
@@ -296,13 +294,13 @@ onUnmounted(() => {
       :class="showForecast ? 'justify-between' : 'justify-center'"
     >
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-xs text-white/60 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 text-xs text-media-60 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }} · {{ networkStatusText }}
       </div>
       <div class="flex flex-col items-center justify-center" :class="{ 'flex-1': showForecast }">
         <div
           class="text-4xl sm:text-5xl font-bold tracking-tighter mb-2"
-          :class="isBrightWeather ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : 'drop-shadow-lg'"
+          :class="isBrightWeather ? 'drop-shadow-[0_2px_4px_var(--color-overlay-80)]' : 'drop-shadow-lg'"
         >
           {{ weather.temp }}°
         </div>
@@ -320,7 +318,7 @@ onUnmounted(() => {
       </div>
 
       <!-- 更多预报 (仅在高德地图且高度>1时显示) -->
-      <div v-if="showForecast" class="w-full mt-2 pt-2 border-t border-white/10 space-y-2">
+      <div v-if="showForecast" class="w-full mt-2 pt-2 border-t border-media-10 space-y-2">
         <div
           v-for="(day, index) in weather.forecast.slice(0, 3)"
           :key="index"
@@ -341,7 +339,7 @@ onUnmounted(() => {
     >
       <button
         @click.stop="showCityInput = true"
-        class="p-1.5 bg-black/10 text-white/70 hover:text-white rounded-lg hover:bg-black/30 transition-colors"
+        class="p-1.5 bg-overlay-10 text-media-70 hover:text-media rounded-lg hover:bg-overlay-30 transition-colors"
         title="设置城市"
       >
         <svg
@@ -365,18 +363,18 @@ onUnmounted(() => {
     <OverlayMotion
       :show="showCityInput"
       :z-index="9999"
-      overlay-class="bg-black/60 p-4"
+      overlay-class="bg-overlay-60 p-4"
       panel-class="max-w-sm"
     >
         <div
-          class="bg-gray-900/90 p-6 rounded-2xl border border-white/10 shadow-2xl w-full"
+          class="bg-preview-900/90 p-6 rounded-2xl border border-media-10 shadow-2xl w-full"
         >
-          <div class="text-lg font-medium mb-4 text-white">设置城市</div>
+          <div class="text-lg font-medium mb-4 text-media">设置城市</div>
           <input aria-label="输入城市 (为空自动)"
             v-model="customCityInput"
             @keyup.enter="saveCity"
             placeholder="输入城市 (为空自动)"
-            class="w-full bg-surface/10 border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 text-left outline-none focus:bg-surface/20 focus:border-white/40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="w-full bg-surface/10 border border-media-20 rounded-lg px-3 py-2 text-media placeholder-media-40 text-left outline-none focus:bg-surface/20 focus:border-media-40 mb-4 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             autofocus
           />
 
@@ -386,13 +384,13 @@ onUnmounted(() => {
             <div class="flex items-center gap-2 mb-2 text-sm">
               <button
                 @click="selectedProvince = ''"
-                class="text-white/50 hover:text-white transition-colors"
-                :class="{ 'font-bold text-white': !selectedProvince }"
+                class="text-media-50 hover:text-media transition-colors"
+                :class="{ 'font-bold text-media': !selectedProvince }"
               >
                 省份/地区
               </button>
-              <span v-if="selectedProvince" class="text-white/60">/</span>
-              <span v-if="selectedProvince" class="text-white font-bold">{{
+              <span v-if="selectedProvince" class="text-media-60">/</span>
+              <span v-if="selectedProvince" class="text-media font-bold">{{
                 selectedProvince
               }}</span>
             </div>
@@ -406,8 +404,8 @@ onUnmounted(() => {
                 class="px-2 py-1.5 text-xs rounded transition-colors text-center truncate border"
                 :class="
                   selectedProvince === province
-                    ? 'bg-blue-500 border-blue-500 text-white shadow-md'
-                    : 'bg-surface/5 border-white/10 text-white/70 hover:bg-surface/10 hover:border-white/20'
+                    ? 'bg-blue-500 border-blue-500 text-media shadow-md'
+                    : 'bg-surface/5 border-media-10 text-media-70 hover:bg-surface/10 hover:border-media-20'
                 "
               >
                 {{ province }}
@@ -426,13 +424,13 @@ onUnmounted(() => {
                   customCityInput = c;
                   saveCity();
                 "
-                class="px-2 py-1.5 bg-surface/5 hover:bg-surface/20 text-white/70 hover:text-white rounded text-xs transition-colors truncate border border-white/5 hover:border-white/20"
-                :class="{ 'bg-blue-500 text-white': customCityInput === c }"
+                class="px-2 py-1.5 bg-surface/5 hover:bg-surface/20 text-media-70 hover:text-media rounded text-xs transition-colors truncate border border-media-5 hover:border-media-20"
+                :class="{ 'bg-blue-500 text-media': customCityInput === c }"
               >
                 {{ c }}
               </button>
             </div>
-            <div v-else class="h-[12.5rem] flex items-center justify-center text-white/60 text-xs">
+            <div v-else class="h-[12.5rem] flex items-center justify-center text-media-60 text-xs">
               加载中...
             </div>
           </div>
@@ -440,13 +438,13 @@ onUnmounted(() => {
           <div class="flex gap-3 justify-end">
             <button
               @click="showCityInput = false"
-              class="px-4 py-2 bg-surface/5 hover:bg-surface/10 text-white/80 rounded-lg text-sm transition-colors"
+              class="px-4 py-2 bg-surface/5 hover:bg-surface/10 text-media-80 rounded-lg text-sm transition-colors"
             >
               取消
             </button>
             <button
               @click="saveCity"
-              class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm transition-colors font-medium shadow-lg shadow-blue-900/20"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-media rounded-lg text-sm transition-colors font-medium shadow-lg shadow-blue-900/20"
             >
               确定
             </button>

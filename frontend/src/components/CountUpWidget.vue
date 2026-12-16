@@ -303,10 +303,10 @@ const isSmall = computed(
     class="w-full h-full relative group overflow-hidden rounded-2xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] select-none"
     :class="[
       widget.data?.style === 'neon'
-        ? 'bg-gray-900 text-white border border-green-500/30'
+        ? 'bg-preview-900 text-media border border-green-500/30'
         : widget.data?.style === 'simple'
-          ? 'bg-surface/90 text-ink border border-white/40'
-          : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg border border-white/10',
+          ? 'bg-surface/90 text-ink border border-media-40'
+          : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-media shadow-lg border border-media-10',
     ]"
   >
     <!-- Config Modal -->
@@ -314,7 +314,7 @@ const isSmall = computed(
       :show="showConfig"
       :z-index="50"
       close-on-overlay
-      overlay-class="bg-black/60 p-4"
+      overlay-class="bg-overlay-60 p-4"
       panel-class="max-w-sm"
       @close="saveConfig"
     >
@@ -399,7 +399,7 @@ const isSmall = computed(
             <button
               @click="saveConfig"
               :disabled="store.isSaving"
-              class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold transition-colors shadow-sm"
+              class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-media rounded-lg text-sm font-bold transition-colors shadow-sm"
               :class="{ 'opacity-60 cursor-not-allowed': store.isSaving }"
             >
               {{ store.isSaving ? '保存中...' : '保存设置' }}
@@ -413,7 +413,7 @@ const isSmall = computed(
       <!-- Settings Button -->
       <button
         @click.stop="openConfig"
-        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95 z-20"
+        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-overlay-10 active:scale-95 z-20"
         title="设置"
       >
         <svg
@@ -443,10 +443,10 @@ const isSmall = computed(
           :class="[
             isSmall ? 'text-lg' : 'text-2xl',
             widget.data?.style === 'neon'
-              ? 'text-emerald-300 drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]'
+              ? 'text-emerald-300 drop-shadow-[0_0_5px_var(--color-ref-34d399-50)]'
               : widget.data?.style === 'simple'
                 ? 'text-emerald-600'
-                : 'text-white',
+                : 'text-media',
           ]"
         >
           <template
@@ -474,7 +474,7 @@ const isSmall = computed(
       <div class="flex items-center gap-2 mt-2" v-if="!isSmall">
         <button
           @click.stop="toggleTimer"
-          class="p-1.5 rounded-lg hover:bg-black/20 transition-colors active:scale-95"
+          class="p-1.5 rounded-lg hover:bg-overlay-20 transition-colors active:scale-95"
           :title="widget.data?.isRunning ? '暂停' : '开始'"
         >
           <svg
@@ -506,7 +506,7 @@ const isSmall = computed(
         </button>
         <button
           @click.stop="resetTimer"
-          class="p-1.5 rounded-lg hover:bg-black/20 transition-colors active:scale-95"
+          class="p-1.5 rounded-lg hover:bg-overlay-20 transition-colors active:scale-95"
           title="重置"
         >
           <svg

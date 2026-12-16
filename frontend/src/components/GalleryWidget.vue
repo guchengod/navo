@@ -58,7 +58,7 @@ const visibleCount = computed(() => cols.value * rows.value);
 const tiles = computed(() => items.value.slice(0, visibleCount.value));
 const photoItems = computed(() => items.value.filter((item) => item.kind === "photo"));
 const background = computed(
-  () => `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, props.widget.opacity ?? 0.35))})`,
+  () => `color-mix(in srgb, var(--color-overlay) calc(${Math.min(0.85, Math.max(0.15, props.widget.opacity ?? 0.35))} * 100%), transparent)`,
 );
 
 function ext(item: GalleryItem): string {
@@ -130,21 +130,21 @@ watch(
 
 <template>
   <div
-    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 text-white transition-shadow"
+    class="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-media-10 text-media transition-shadow"
     :style="{ backgroundColor: background }"
   >
     <div class="flex items-center gap-2 px-3 pb-1 pt-2.5">
       <span class="truncate text-sm font-semibold">图库</span>
       <span
         v-if="total"
-        class="rounded-full border border-white/10 bg-surface/10 px-1.5 text-xs tabular-nums text-white/70"
+        class="rounded-full border border-media-10 bg-surface/10 px-1.5 text-xs tabular-nums text-media-70"
       >
         {{ total }}
       </span>
       <div class="ml-auto flex items-center gap-0.5">
         <button
           type="button"
-          class="flex h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-media-60 transition-colors hover:bg-surface/10 hover:text-media"
           aria-label="进入轮播"
           title="轮播"
           @click.stop="openCarousel"
@@ -169,15 +169,15 @@ watch(
     </div>
 
     <div v-else-if="needLogin" class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
-      <span class="text-sm font-semibold text-white/85">登录后查看图库</span>
-      <span class="text-xs text-white/50">图库读取需要账号权限</span>
+      <span class="text-sm font-semibold text-media-85">登录后查看图库</span>
+      <span class="text-xs text-media-50">图库读取需要账号权限</span>
     </div>
 
     <div v-else-if="error" class="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
-      <span class="text-xs text-white/60">{{ error }}</span>
+      <span class="text-xs text-media-60">{{ error }}</span>
       <button
         type="button"
-        class="rounded-md border border-white/15 px-2.5 py-1 text-xs text-white/80 hover:bg-surface/10"
+        class="rounded-md border border-media-15 px-2.5 py-1 text-xs text-media-80 hover:bg-surface/10"
         @click="load"
       >
         重试
@@ -185,8 +185,8 @@ watch(
     </div>
 
     <div v-else-if="!sources.length" class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
-      <span class="text-sm font-semibold text-white/85">还没有数据源</span>
-      <span class="text-xs leading-relaxed text-white/50">在 设置 → 组件 → 图库 里添加本地目录或 S3</span>
+      <span class="text-sm font-semibold text-media-85">还没有数据源</span>
+      <span class="text-xs leading-relaxed text-media-50">在 设置 → 组件 → 图库 里添加本地目录或 S3</span>
     </div>
 
     <div
@@ -210,13 +210,13 @@ watch(
           loading="lazy"
           decoding="async"
         />
-        <span v-else class="flex h-full w-full items-center justify-center text-xs text-white/50">
+        <span v-else class="flex h-full w-full items-center justify-center text-xs text-media-50">
           {{ item.kind === "video" ? "视频" : ext(item) }}
         </span>
-        <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 transition-colors group-hover:ring-white/35"></span>
+        <span class="pointer-events-none absolute inset-0 ring-1 ring-inset ring-media-10 transition-colors group-hover:ring-media-35"></span>
         <span
           v-if="item.kind === 'video'"
-          class="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-xs tabular-nums"
+          class="absolute bottom-1 right-1 rounded bg-overlay-70 px-1 text-xs tabular-nums"
         >
           视频
         </span>
@@ -224,15 +224,15 @@ watch(
     </div>
 
     <div v-else class="flex flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
-      <span class="text-sm font-semibold text-white/85">这个目录还没有照片</span>
-      <span class="text-xs text-white/50">支持 jpg、png、webp、gif、mp4</span>
+      <span class="text-sm font-semibold text-media-85">这个目录还没有照片</span>
+      <span class="text-xs text-media-50">支持 jpg、png、webp、gif、mp4</span>
     </div>
 
-    <div class="flex items-center gap-2 px-3 pb-2 pt-1 text-xs text-white/55">
+    <div class="flex items-center gap-2 px-3 pb-2 pt-1 text-xs text-media-55">
       <span class="truncate">{{ source?.name || "未选择数据源" }}</span>
       <button
         type="button"
-        class="ml-auto shrink-0 font-medium text-white/70 transition-colors hover:text-white"
+        class="ml-auto shrink-0 font-medium text-media-70 transition-colors hover:text-media"
         @click="panelOpen = true"
       >
         全部 {{ total }} →

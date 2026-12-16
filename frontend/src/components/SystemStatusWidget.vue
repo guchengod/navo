@@ -636,15 +636,15 @@ onUnmounted(() => {
 
 <style scoped>
 .sys {
-  --sys-line: rgba(255, 255, 255, 0.14);
-  --sys-track: rgba(255, 255, 255, 0.1);
-  --sys-text: #f7fafc;
-  --sys-text-2: rgba(247, 250, 252, 0.66);
-  --sys-tone: #8ec0ff;
-  --sys-ok: #74e0a4;
-  --sys-warn: #fbcb62;
-  --sys-bad: #ff9d9d;
-  --sys-focus: #8ec0ff;
+  --sys-line: var(--color-ref-ffffff-14);
+  --sys-track: var(--color-media-10);
+  --sys-text: var(--color-ref-f7fafc);
+  --sys-text-2: var(--color-ref-f7fafc-66);
+  --sys-tone: var(--color-ref-8ec0ff);
+  --sys-ok: var(--color-ref-74e0a4);
+  --sys-warn: var(--color-ref-fbcb62);
+  --sys-bad: var(--color-ref-ff9d9d);
+  --sys-focus: var(--color-ref-8ec0ff);
 
   display: flex;
   flex-direction: column;
@@ -655,7 +655,7 @@ onUnmounted(() => {
   overflow: hidden;
   border: 1px solid var(--sys-line);
   border-radius: 16px;
-  background: rgba(0, 0, 0, var(--sys-alpha, 0.35));
+  background: color-mix(in srgb, var(--color-overlay) calc(var(--sys-alpha, 0.35) * 100%), transparent);
   color: var(--sys-text);
   font-family: inherit;
   line-height: 1.3;
@@ -883,8 +883,8 @@ onUnmounted(() => {
   transition:
     width 320ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms linear;
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
-  mask-image: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, var(--color-overlay) 0 5px, transparent 5px 7px);
+  mask-image: repeating-linear-gradient(90deg, var(--color-overlay) 0 5px, transparent 5px 7px);
 }
 
 .row.warn .meter i,

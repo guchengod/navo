@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div
       data-gallery-viewer
-      class="fixed inset-0 z-[120] flex flex-col bg-[#0b0f14] text-[#e8edf3] md:flex-row"
+      class="fixed inset-0 z-[120] flex flex-col bg-[var(--color-ref-0b0f14)] text-[var(--color-ref-e8edf3)] md:flex-row"
       role="dialog"
       aria-modal="true"
       aria-label="照片查看器"
@@ -175,22 +175,22 @@ onBeforeUnmount(() => {
           <button
             ref="closeRef"
             type="button"
-            class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 hover:bg-surface/10 hover:text-media focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             aria-label="关闭查看器"
             @click="close"
           >
             ✕
           </button>
           <div class="min-w-0">
-            <p class="truncate font-mono text-xs text-white/90">{{ current?.name }}</p>
-            <p class="font-mono text-xs text-white/60">
+            <p class="truncate font-mono text-xs text-media-90">{{ current?.name }}</p>
+            <p class="font-mono text-xs text-media-60">
               {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
             </p>
           </div>
           <div class="ml-auto flex items-center gap-1">
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-surface/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 disabled:opacity-30 hover:bg-surface/10 hover:text-media"
               aria-label="上一张"
               :disabled="!hasPrev"
               @click="go(-1)"
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 disabled:opacity-30 hover:bg-surface/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 disabled:opacity-30 hover:bg-surface/10 hover:text-media"
               aria-label="下一张"
               :disabled="!hasNext"
               @click="go(1)"
@@ -209,7 +209,7 @@ onBeforeUnmount(() => {
             <button
               v-if="current?.kind === 'photo'"
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 hover:bg-surface/10 hover:text-media"
               aria-label="放大"
               @click="zoom = 2.5"
             >
@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
             <button
               v-if="current?.kind === 'photo'"
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 hover:bg-surface/10 hover:text-media"
               aria-label="缩小"
               @click="resetZoom"
             >
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-black/40 text-white/80 hover:bg-surface/10 hover:text-white md:hidden"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-media-10 bg-overlay-40 text-media-80 hover:bg-surface/10 hover:text-media md:hidden"
               aria-label="显示信息"
               :aria-pressed="infoOpen"
               @click="infoOpen = !infoOpen"
@@ -261,12 +261,12 @@ onBeforeUnmount(() => {
             ></video>
           </template>
           <template v-else-if="current">
-            <div class="flex max-w-md flex-col items-center gap-3 rounded-xl border border-white/10 bg-surface/5 p-6 text-center">
-              <span class="rounded border border-white/15 px-2 py-1 font-mono text-xs text-white/60">
+            <div class="flex max-w-md flex-col items-center gap-3 rounded-xl border border-media-10 bg-surface/5 p-6 text-center">
+              <span class="rounded border border-media-15 px-2 py-1 font-mono text-xs text-media-60">
                 {{ (current.name.split(".").pop() || "IMG").toUpperCase() }}
               </span>
               <h3 class="text-sm font-semibold">这个格式不能在浏览器里直接预览</h3>
-              <p class="text-xs leading-relaxed text-white/55">HEIC 与 RAW 需要服务端转码。原文件仍可下载。</p>
+              <p class="text-xs leading-relaxed text-media-55">HEIC 与 RAW 需要服务端转码。原文件仍可下载。</p>
               <a
                 :href="current.file"
                 :download="current.name"
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
           <button
             v-if="hasPrev"
             type="button"
-            class="absolute left-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:left-4"
+            class="absolute left-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-media-10 bg-overlay-50 text-media-80 hover:bg-surface/10 md:left-4"
             aria-label="上一张"
             @click="go(-1)"
           >
@@ -289,42 +289,42 @@ onBeforeUnmount(() => {
           <button
             v-if="hasNext"
             type="button"
-            class="absolute right-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-black/50 text-white/80 hover:bg-surface/10 md:right-4"
+            class="absolute right-2 top-1/2 flex h-14 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-media-10 bg-overlay-50 text-media-80 hover:bg-surface/10 md:right-4"
             aria-label="下一张"
             @click="go(1)"
           >
             ›
           </button>
-          <div class="absolute bottom-2 left-4 font-mono text-xs text-white/60">
+          <div class="absolute bottom-2 left-4 font-mono text-xs text-media-60">
             {{ index + 1 }} / {{ items.length }} · {{ Math.round(zoom * 100) }}%
           </div>
         </div>
       </div>
 
       <aside
-        class="flex min-h-0 flex-col gap-0 overflow-y-auto border-white/10 bg-[#121820] p-4 md:w-[18.75rem] md:border-l"
+        class="flex min-h-0 flex-col gap-0 overflow-y-auto border-media-10 bg-[var(--color-ref-121820)] p-4 md:w-[18.75rem] md:border-l"
         :class="infoOpen ? 'max-h-[45vh] border-t' : 'hidden md:flex'"
       >
-        <p class="break-all font-mono text-sm text-white/90">{{ current?.name }}</p>
-        <p class="mb-4 font-mono text-xs text-white/60">
+        <p class="break-all font-mono text-sm text-media-90">{{ current?.name }}</p>
+        <p class="mb-4 font-mono text-xs text-media-60">
           {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
         </p>
-        <div class="border-t border-white/10 py-3">
-          <h3 class="mb-1.5 text-xs font-semibold text-white/60">文件</h3>
+        <div class="border-t border-media-10 py-3">
+          <h3 class="mb-1.5 text-xs font-semibold text-media-60">文件</h3>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-            <dt class="text-white/60">路径</dt>
-            <dd class="break-all text-right font-mono text-xs text-white/85">{{ current?.key }}</dd>
-            <dt class="text-white/60">大小</dt>
-            <dd class="text-right font-mono text-xs text-white/85">{{ current ? formatBytes(current.size) : "" }}</dd>
-            <dt class="text-white/60">类型</dt>
-            <dd class="text-right font-mono text-xs text-white/85">{{ current?.kind }}</dd>
-            <dt v-if="current?.w" class="text-white/60">尺寸</dt>
-            <dd v-if="current?.w" class="text-right font-mono text-xs text-white/85">
+            <dt class="text-media-60">路径</dt>
+            <dd class="break-all text-right font-mono text-xs text-media-85">{{ current?.key }}</dd>
+            <dt class="text-media-60">大小</dt>
+            <dd class="text-right font-mono text-xs text-media-85">{{ current ? formatBytes(current.size) : "" }}</dd>
+            <dt class="text-media-60">类型</dt>
+            <dd class="text-right font-mono text-xs text-media-85">{{ current?.kind }}</dd>
+            <dt v-if="current?.w" class="text-media-60">尺寸</dt>
+            <dd v-if="current?.w" class="text-right font-mono text-xs text-media-85">
               {{ current.w }} × {{ current.h }}
             </dd>
           </dl>
         </div>
-        <div class="mt-auto flex flex-col gap-1.5 border-t border-white/10 pt-3">
+        <div class="mt-auto flex flex-col gap-1.5 border-t border-media-10 pt-3">
           <a
             v-if="current"
             :href="current.file"
@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
           </a>
           <button
             type="button"
-            class="flex h-8 items-center justify-center rounded-lg border border-white/10 text-xs text-white/80 hover:bg-surface/10"
+            class="flex h-8 items-center justify-center rounded-lg border border-media-10 text-xs text-media-80 hover:bg-surface/10"
             @click="copyPath"
           >
             复制路径

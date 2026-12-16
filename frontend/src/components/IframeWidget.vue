@@ -113,11 +113,11 @@ watch(
 <template>
   <div
     ref="containerRef"
-    class="w-full h-full rounded-2xl bg-surface dark:bg-gray-800 border border-white/10 overflow-hidden relative group"
+    class="w-full h-full rounded-2xl bg-surface border border-media-10 overflow-hidden relative group"
   >
     <div
       v-if="isLoading && currentUrl"
-      class="absolute inset-0 flex items-center justify-center bg-surface-muted/50 dark:bg-gray-900/50 z-10"
+      class="absolute inset-0 flex items-center justify-center bg-surface-muted/50 z-10"
     >
       <div
         class="animate-spin rounded-full h-6 w-6 border-2 border-blue-500 border-t-transparent"
@@ -143,7 +143,7 @@ watch(
 
     <div
       v-else-if="isBlocked"
-      class="absolute inset-0 flex items-center justify-center text-red-400 text-xs flex-col gap-2 bg-red-50 dark:bg-red-900/20"
+      class="absolute inset-0 flex items-center justify-center text-red-400 text-xs flex-col gap-2 bg-danger-soft"
     >
       <span class="font-bold">禁止访问此链接</span>
       <span class="text-xs opacity-70">Gitee 仓库页不支持嵌入</span>
@@ -151,7 +151,7 @@ watch(
 
     <div
       v-else
-      class="absolute inset-0 flex items-center justify-center text-ink-muted dark:text-ink-muted text-xs flex-col gap-2"
+      class="absolute inset-0 flex items-center justify-center text-ink-muted text-xs flex-col gap-2"
     >
       <span>未设置 URL</span>
       <span class="text-xs opacity-50">请在编辑模式下配置</span>
@@ -163,7 +163,7 @@ watch(
     >
       <button
         @click="refresh"
-        class="p-1.5 bg-black/40 dark:bg-gray-700/60 text-white rounded-lg hover:bg-blue-500/80 dark:hover:bg-blue-600/80 transition-colors shadow-sm border border-white/20"
+        class="p-1.5 bg-overlay-40 text-media rounded-lg hover:bg-action/80 transition-colors shadow-sm border border-media-20"
         title="刷新"
       >
         <svg
@@ -184,7 +184,7 @@ watch(
 
       <button
         @click="toggleScale"
-        class="p-1.5 bg-black/40 dark:bg-gray-700/60 text-white rounded-lg hover:bg-blue-500/80 dark:hover:bg-blue-600/80 transition-colors shadow-sm border border-white/20"
+        class="p-1.5 bg-overlay-40 text-media rounded-lg hover:bg-action/80 transition-colors shadow-sm border border-media-20"
         :title="isScaled ? '恢复默认视图' : '缩放适应窗口'"
       >
         <svg
@@ -224,7 +224,7 @@ watch(
         :href="currentUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="p-1.5 bg-black/40 dark:bg-gray-700/60 text-white rounded-full hover:bg-blue-500/80 dark:hover:bg-blue-600/80 transition-colors shadow-sm flex items-center justify-center border border-white/20"
+        class="p-1.5 bg-overlay-40 text-media rounded-full hover:bg-action/80 transition-colors shadow-sm flex items-center justify-center border border-media-20"
         title="在新窗口打开 (解决显示异常)"
       >
         <svg
@@ -246,7 +246,7 @@ watch(
 
     <!-- Helper Tip (Only visible if Mixed Content might happen) -->
     <div
-      class="absolute bottom-0 left-0 right-0 bg-red-500/90 text-white text-xs p-1.5 text-center transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 flex items-center justify-center gap-2"
+      class="absolute bottom-0 left-0 right-0 bg-red-500/90 text-media text-xs p-1.5 text-center transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 flex items-center justify-center gap-2"
       v-if="currentUrl && currentUrl.startsWith('http://') && currentProtocol === 'https:'"
     >
       <span>检测到混合内容 (HTTPS引用HTTP)</span>

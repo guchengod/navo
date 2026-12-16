@@ -476,17 +476,17 @@ const listIcon = computed(() => {
 
 <template>
   <div
-    class="todo-widget w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white p-3"
+    class="todo-widget w-full h-full rounded-2xl border border-media-10 overflow-hidden flex flex-col text-media p-3"
     :style="{
-      backgroundColor: `rgba(0,0,0,${widgetOpacity})`,
-      color: widget.textColor || '#fff',
+      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${widgetOpacity} * 100%), transparent)`,
+      color: widget.textColor || 'var(--color-media)',
     }"
   >
     <div class="relative flex items-center gap-1.5 pb-2">
       <svg
         v-if="listIcon === 'sun'"
         class="h-4 w-4 flex-none"
-        style="color: #f59e0b"
+        style="color: var(--color-ref-f59e0b)"
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -501,7 +501,7 @@ const listIcon = computed(() => {
       <svg
         v-else-if="listIcon === 'star'"
         class="h-4 w-4 flex-none"
-        style="color: #f59e0b"
+        style="color: var(--color-ref-f59e0b)"
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -525,11 +525,11 @@ const listIcon = computed(() => {
         <path d="M7.9 17V12h4.2v5" />
       </svg>
       <span class="truncate text-xs font-bold">{{ activeListName }}</span>
-      <span v-if="openTasks.length" class="flex-none text-xs text-white/55">{{ openTasks.length }} 项</span>
+      <span v-if="openTasks.length" class="flex-none text-xs text-media-55">{{ openTasks.length }} 项</span>
       <span class="flex-1"></span>
       <button
         type="button"
-        class="grid h-6 w-6 place-items-center rounded-lg text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
+        class="grid h-6 w-6 place-items-center rounded-lg text-media-60 transition-colors hover:bg-surface/10 hover:text-media"
         aria-label="切换列表"
         @click.stop="toggleListPop"
         ref="listBtnRef"
@@ -546,22 +546,22 @@ const listIcon = computed(() => {
         <div
           v-if="listOpen"
           ref="listPopRef"
-          class="fixed z-[90] min-w-[11.25rem] rounded-lg border border-white/15 bg-[rgba(22,26,33,0.96)] p-1.5 shadow-xl"
+          class="fixed z-[90] min-w-[11.25rem] rounded-lg border border-media-15 bg-[var(--color-ref-161a21-96)] p-1.5 shadow-xl"
           :style="listPopStyle"
           @click.stop
         >
-          <div class="px-2 py-1 text-xs font-semibold tracking-wide text-white/60">智能列表</div>
+          <div class="px-2 py-1 text-xs font-semibold tracking-wide text-media-60">智能列表</div>
           <button
             v-for="list in TODO_SMART_LISTS"
             :key="list.id"
             type="button"
             class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-surface/10"
-            :class="list.id === activeList ? 'bg-surface/10 text-white' : 'text-white/70'"
+            :class="list.id === activeList ? 'bg-surface/10 text-media' : 'text-media-70'"
             :aria-current="list.id === activeList"
             @click="selectList(list.id)"
           >
             <span class="flex-1 truncate">{{ list.name }}</span>
-            <span class="text-xs text-white/60">{{ listCounts[list.id] || "" }}</span>
+            <span class="text-xs text-media-60">{{ listCounts[list.id] || "" }}</span>
           </button>
         </div>
       </Teleport>
@@ -597,21 +597,21 @@ const listIcon = computed(() => {
 
       <div
         v-if="!openTasks.length && !doneTasks.length"
-        class="flex flex-col items-center gap-1.5 px-3 py-6 text-center text-xs leading-relaxed text-white/55"
+        class="flex flex-col items-center gap-1.5 px-3 py-6 text-center text-xs leading-relaxed text-media-55"
       >
-        <svg class="h-10 w-10 text-white/60" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+        <svg class="h-10 w-10 text-media-60" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
           <circle cx="24" cy="24" r="17" />
           <path d="M17 24.6l4.6 4.6 9.4-9.8" />
         </svg>
         <span>{{ activeList === 'myday' ? '我的一天是空的。' : '这个列表是空的。' }}</span>
-        <span class="text-white/60">在下方添加第一条任务。</span>
+        <span class="text-media-60">在下方添加第一条任务。</span>
       </div>
     </div>
 
-    <div v-if="doneTasks.length" class="mt-1 flex-none border-t border-white/10 pt-1">
+    <div v-if="doneTasks.length" class="mt-1 flex-none border-t border-media-10 pt-1">
       <button
         type="button"
-        class="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-white/55 transition-colors hover:bg-surface/10"
+        class="flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-semibold text-media-55 transition-colors hover:bg-surface/10"
         :aria-expanded="completedOpen"
         @click="completedOpen = !completedOpen"
       >
@@ -640,18 +640,18 @@ const listIcon = computed(() => {
       </div>
     </div>
 
-    <div class="mt-2 flex items-center gap-2 border-t border-white/10 pt-2">
-      <svg class="h-[1.125rem] w-[1.125rem] flex-none text-white/70" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+    <div class="mt-2 flex items-center gap-2 border-t border-media-10 pt-2">
+      <svg class="h-[1.125rem] w-[1.125rem] flex-none text-media-70" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M10 4.2v11.6M4.2 10h11.6" />
       </svg>
       <input
         v-model="newItem"
-        class="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/50"
+        class="min-w-0 flex-1 bg-transparent text-sm text-media outline-none placeholder:text-media-50"
         placeholder="添加任务"
         aria-label="添加任务"
         @keyup.enter="add"
       />
-      <span v-if="saveStatus !== 'saved'" class="flex-none text-xs text-white/60">
+      <span v-if="saveStatus !== 'saved'" class="flex-none text-xs text-media-60">
         {{ saveStatus === "saving" ? "保存中…" : "待保存" }}
       </span>
     </div>
@@ -690,7 +690,7 @@ const listIcon = computed(() => {
   top: -1px;
   height: 2px;
   border-radius: 2px;
-  background: var(--todo-accent, #3b82f6);
+  background: var(--todo-accent, var(--color-ref-3b82f6));
 }
 
 .scrollbar-hide::-webkit-scrollbar {

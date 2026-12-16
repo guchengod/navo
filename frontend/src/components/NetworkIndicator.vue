@@ -89,7 +89,7 @@ const statusTooltip = computed(() => {
 }
 
 .indicator-badge {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--color-media-20);
   border-radius: 10px;
   padding: 1px 6px;
   font-size: 10px;
@@ -99,57 +99,57 @@ const statusTooltip = computed(() => {
 
 /* Online - Green */
 .mode--online {
-  background: rgba(34, 197, 94, 0.15);
-  color: #16a34a;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: var(--color-ref-22c55e-15);
+  color: var(--color-ref-16a34a);
+  border: 1px solid var(--color-ref-22c55e-30);
 }
 .mode--online .indicator-dot {
-  background: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+  background: var(--color-ref-22c55e);
+  box-shadow: 0 0 6px var(--color-ref-22c55e-50);
 }
 
 /* Degraded - Yellow/Orange */
 .mode--degraded {
-  background: rgba(245, 158, 11, 0.15);
-  color: #d97706;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--color-ref-f59e0b-15);
+  color: var(--color-ref-d97706);
+  border: 1px solid var(--color-ref-f59e0b-30);
 }
 .mode--degraded .indicator-dot {
-  background: #f59e0b;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+  background: var(--color-ref-f59e0b);
+  box-shadow: 0 0 6px var(--color-ref-f59e0b-50);
 
 }
 
 /* HTTP Sync - Blue (working but non-optimal) */
 .mode--http-sync {
-  background: rgba(59, 130, 246, 0.15);
-  color: #2563eb;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--color-ref-3b82f6-15);
+  color: var(--color-ref-2563eb);
+  border: 1px solid var(--color-ref-3b82f6-30);
 }
 .mode--http-sync .indicator-dot {
-  background: #3b82f6;
-  box-shadow: 0 0 6px rgba(59, 130, 246, 0.5);
+  background: var(--color-ref-3b82f6);
+  box-shadow: 0 0 6px var(--color-ref-3b82f6-50);
 }
 
 /* Guest - Gray/Neutral */
 .mode--guest {
-  background: rgba(156, 163, 175, 0.15);
-  color: #6b7280;
-  border: 1px solid rgba(156, 163, 175, 0.3);
+  background: var(--color-ref-9ca3af-15);
+  color: var(--color-preview-500);
+  border: 1px solid var(--color-ref-9ca3af-30);
 }
 .mode--guest .indicator-dot {
-  background: #9ca3af;
+  background: var(--color-preview-400);
 }
 
 /* Offline - Red */
 .mode--offline {
-  background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--color-ref-ef4444-15);
+  color: var(--color-ref-dc2626);
+  border: 1px solid var(--color-ref-ef4444-30);
 }
 .mode--offline .indicator-dot {
-  background: #ef4444;
-  box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+  background: var(--color-ref-ef4444);
+  box-shadow: 0 0 6px var(--color-ref-ef4444-50);
 
 }
 

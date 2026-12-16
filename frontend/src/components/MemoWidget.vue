@@ -3,6 +3,7 @@ import { enterFade, leaveFade, enterSlideUp, leaveSlideUp } from "@/utils/motion
 import { ref, computed, watch, onMounted, onUnmounted, nextTick, toRef } from "vue";
 import type { WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
+import { TOKEN_COLORS } from "@/utils/designTokens";
 import { useDevice } from "@/composables/useDevice";
 import MemoEditor from "./Memo/MemoEditor.vue";
 import MemoToolbar from "./Memo/MemoToolbar.vue";
@@ -104,8 +105,8 @@ const selectedVersionLabel = computed(() => {
 
 // Computed Styles
 const containerStyle = computed(() => ({
-  backgroundColor: `rgba(254, 249, 195, ${props.widget.opacity ?? 0.9})`,
-  color: props.widget.textColor || "#374151",
+  backgroundColor: `color-mix(in srgb, var(--color-ref-fef9c3) calc(${props.widget.opacity ?? 0.9} * 100%), transparent)`,
+  color: props.widget.textColor || TOKEN_COLORS.inkSecondary,
 }));
 
 // Methods
@@ -1012,7 +1013,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl border border-white/10 relative group flex flex-col transition-colors duration-300 overflow-hidden"
+    class="w-full h-full rounded-2xl border border-media-10 relative group flex flex-col transition-colors duration-300 overflow-hidden"
     :class="mode === 'simple' ? 'p-0' : 'p-4'"
     :style="containerStyle"
   >
@@ -1023,9 +1024,9 @@ onUnmounted(() => {
       title="切换模式"
     >
       <!-- The shadow of the curl -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-white/0 border-r-black/20 transform translate-x-0.5 translate-y-0.5 blur-[0.0625rem] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-media-0 border-r-overlay-20 transform translate-x-0.5 translate-y-0.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:scale-105"></div>
       <!-- The curled part -->
-      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-white/90 border-r-transparent shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:border-t-white group-hover/curl:scale-105"></div>
+      <div class="absolute top-0 left-0 w-0 h-0 border-t-[0.75rem] border-r-[0.75rem] border-t-media-90 border-r-transparent shadow-sm transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 group-hover/curl:border-t-media group-hover/curl:scale-105"></div>
     </div>
 
     <!-- Header / Controls -->
@@ -1038,7 +1039,7 @@ onUnmounted(() => {
       >
         <button
           type="button"
-          class="flex items-center justify-between gap-2 px-2 h-7 w-[7.5rem] rounded-md text-xs font-medium text-ink-secondary bg-surface/40 border border-white/20 hover:bg-surface/60 transition-colors"
+          class="flex items-center justify-between gap-2 px-2 h-7 w-[7.5rem] rounded-md text-xs font-medium text-ink-secondary bg-surface/40 border border-media-20 hover:bg-surface/60 transition-colors"
           :aria-expanded="versionMenuOpen"
           @click="toggleVersionMenu"
         >
@@ -1059,7 +1060,7 @@ onUnmounted(() => {
 
         <div
           v-if="versionMenuOpen && !isMobile"
-          class="absolute right-0 top-full mt-1 z-40 w-[8rem] max-h-[12.5rem] overflow-y-auto no-scrollbar rounded-lg border border-white/20 bg-surface/80 shadow-lg p-1"
+          class="absolute right-0 top-full mt-1 z-40 w-[8rem] max-h-[12.5rem] overflow-y-auto no-scrollbar rounded-lg border border-media-20 bg-surface/80 shadow-lg p-1"
           @wheel="handleInnerWheel"
         >
           <div
@@ -1067,8 +1068,8 @@ onUnmounted(() => {
             :key="option.id"
             class="flex items-center gap-1 rounded-md transition-colors"
             :class="[
-              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-ink-secondary hover:bg-surface/60',
-              selectedVersionId === option.id ? 'bg-[#0052D9]/20 text-[#0052D9]' : ''
+              activeVersionIndex === index ? 'bg-signal/10 text-signal' : 'text-ink-secondary hover:bg-surface/60',
+              selectedVersionId === option.id ? 'bg-signal/20 text-signal' : ''
             ]"
           >
             <button
@@ -1103,11 +1104,11 @@ onUnmounted(() => {
         v-if="mode === 'rich'"
         @click="triggerSave"
         class="
-          flex items-center justify-center gap-1 px-2 h-7 w-[4.5rem] rounded-md text-xs font-medium text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300
-          focus:outline-none border border-white/10 border-t-0 border-r-0
+          flex items-center justify-center gap-1 px-2 h-7 w-[4.5rem] rounded-md text-xs font-medium text-media transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300
+          focus:outline-none border border-media-10 border-t-0 border-r-0
         "
         :class="[
-          status === 'success' ? 'bg-green-500 animate-pulse' : 'bg-[#0052D9] hover:brightness-110',
+          status === 'success' ? 'bg-green-500 animate-pulse' : 'bg-signal hover:brightness-110',
           status === 'saving' ? 'opacity-70 cursor-wait' : ''
         ]"
         :disabled="status === 'saving'"
@@ -1177,7 +1178,7 @@ onUnmounted(() => {
         </button>
         <button
           @click="resolveConflict('remote')"
-          class="flex-1 px-3 py-2 min-h-[2.75rem] bg-red-600 text-white text-xs font-medium rounded hover:bg-red-700 transition-colors"
+          class="flex-1 px-3 py-2 min-h-[2.75rem] bg-red-600 text-media text-xs font-medium rounded hover:bg-red-700 transition-colors"
         >
           使用云端 (Discard Local)
         </button>
@@ -1189,7 +1190,7 @@ onUnmounted(() => {
 
     <div
       v-if="versionMenuOpen && isMobile"
-      class="fixed inset-0 z-50 bg-black/40"
+      class="fixed inset-0 z-50 bg-overlay-40"
       @click="closeVersionMenu"
     >
       <div
@@ -1212,8 +1213,8 @@ onUnmounted(() => {
             :key="option.id"
             class="flex items-center gap-2 rounded-md transition-colors"
             :class="[
-              activeVersionIndex === index ? 'bg-[#0052D9]/10 text-[#0052D9]' : 'text-ink-secondary hover:bg-surface-raised',
-              selectedVersionId === option.id ? 'bg-[#0052D9]/20 text-[#0052D9]' : ''
+              activeVersionIndex === index ? 'bg-signal/10 text-signal' : 'text-ink-secondary hover:bg-surface-raised',
+              selectedVersionId === option.id ? 'bg-signal/20 text-signal' : ''
             ]"
           >
             <button
@@ -1247,7 +1248,7 @@ onUnmounted(() => {
     <Transition :css="false" @enter="enterSlideUp" @leave="leaveSlideUp">
       <div 
         v-if="showToast"
-        class="absolute top-12 right-4 z-30 bg-gray-800 text-white text-xs px-3 py-1.5 rounded shadow-lg flex items-center gap-2"
+        class="absolute top-12 right-4 z-30 bg-preview-800 text-media text-xs px-3 py-1.5 rounded shadow-lg flex items-center gap-2"
       >
         <svg class="w-3 h-3 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1266,7 +1267,7 @@ div::-webkit-scrollbar {
 }
 textarea::-webkit-scrollbar-thumb,
 div::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--color-overlay-10);
   border-radius: 3px;
 }
 .no-scrollbar::-webkit-scrollbar {

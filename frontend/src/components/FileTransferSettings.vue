@@ -143,7 +143,7 @@ async function regenerateThumbs() {
       </p>
       <button
         type="button"
-        class="mt-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
+        class="mt-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-media transition-colors hover:bg-blue-500 disabled:opacity-50"
         :disabled="regenerating"
         @click="regenerateThumbs"
       >

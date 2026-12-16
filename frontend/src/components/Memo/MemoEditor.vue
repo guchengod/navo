@@ -84,7 +84,7 @@ defineExpose({
   font-size: 1.25em;
   font-weight: 700;
   margin: 0.5em 0;
-  border-bottom: 1px dashed rgba(0, 0, 0, 0.2);
+  border-bottom: 1px dashed var(--color-overlay-20);
 }
 :deep(ul) {
   list-style-type: disc;
@@ -92,8 +92,8 @@ defineExpose({
   margin: 0.5em 0;
 }
 :deep(pre) {
-  background-color: #1e293b;
-  color: #e2e8f0;
+  background-color: var(--color-ref-1e293b);
+  color: var(--color-ref-e2e8f0);
   padding: 0.5em;
   border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
@@ -103,10 +103,10 @@ defineExpose({
   white-space: pre-wrap;
 }
 :deep(blockquote) {
-  border-left: 4px solid #cbd5e1;
+  border-left: 4px solid var(--color-ref-cbd5e1);
   padding-left: 1em;
   margin: 0.5em 0;
-  color: #64748b;
+  color: var(--color-ref-64748b);
   font-style: italic;
 }
 </style>

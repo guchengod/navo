@@ -47,14 +47,14 @@ watch(
         r="24"
         fill="none"
         stroke-width="3"
-        class="stroke-[rgba(127,140,160,.35)] dark:stroke-[rgba(255,255,255,.18)]"
+        class="stroke-disc-ring"
       />
       <circle
         cx="26"
         cy="26"
         r="24"
         fill="none"
-        stroke="#3b82f6"
+        stroke="var(--color-ref-3b82f6)"
         stroke-width="3"
         stroke-linecap="round"
         :stroke-dasharray="CIRCUMFERENCE"
@@ -78,7 +78,7 @@ watch(
       />
       <span
         v-if="!coverUrl || coverFailed"
-        class="disc-label grid place-items-center rounded-full border border-white/35 font-bold text-white"
+        class="disc-label grid place-items-center rounded-full border border-media-35 font-bold text-media"
         :class="[artClass, labelClass]"
         >{{ initial }}</span
       >
@@ -88,10 +88,10 @@ watch(
 
 <style scoped>
 .disc {
-  background: repeating-radial-gradient(circle at center, #20262f 0 2px, #39434f 2px 4px);
+  background: repeating-radial-gradient(circle at center, var(--color-ref-20262f) 0 2px, var(--color-ref-39434f) 2px 4px);
 }
 :global(.dark) .disc {
-  background: repeating-radial-gradient(circle at center, #141a21 0 2px, #232d38 2px 4px);
+  background: repeating-radial-gradient(circle at center, var(--color-ref-141a21) 0 2px, var(--color-ref-232d38) 2px 4px);
 }
 .disc::after {
   content: "";
@@ -99,28 +99,28 @@ watch(
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--color-media-85);
 }
 .disc-label.art--clay {
-  background: #8a4a3a;
+  background: var(--color-ref-8a4a3a);
 }
 .disc-label.art--slate {
-  background: #37475d;
+  background: var(--color-ref-37475d);
 }
 .disc-label.art--teal {
-  background: #2d4f4f;
+  background: var(--color-ref-2d4f4f);
 }
 .disc-label.art--moss {
-  background: #46543f;
+  background: var(--color-ref-46543f);
 }
 .disc-label.art--plum {
-  background: #4a3a52;
+  background: var(--color-ref-4a3a52);
 }
 .disc-label.art--rust {
-  background: #7c3b2e;
+  background: var(--color-ref-7c3b2e);
 }
 .disc-label.art--idle {
-  background: #6b7280;
+  background: var(--color-preview-500);
 }
 @media (prefers-reduced-motion: reduce) {
 

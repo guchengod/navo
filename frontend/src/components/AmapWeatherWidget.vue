@@ -177,12 +177,12 @@ const weatherType = computed(() => {
 const weatherBgClass = computed(() => {
   const map: Record<string, string> = {
     sunny: "bg-gradient-to-br from-blue-400 via-blue-200 to-orange-100",
-    cloudy: "bg-gradient-to-br from-blue-300 via-blue-100 to-gray-100",
-    overcast: "bg-gradient-to-br from-gray-400 via-gray-300 to-gray-200",
-    rain: "bg-gradient-to-br from-blue-300 via-gray-300 to-gray-400",
-    thunder: "bg-gradient-to-br from-indigo-300 via-purple-300 to-gray-300",
-    snow: "bg-gradient-to-br from-blue-100 via-white to-blue-50",
-    fog: "bg-gradient-to-br from-gray-300 via-gray-200 to-gray-100",
+    cloudy: "bg-gradient-to-br from-blue-300 via-blue-100 to-preview-100",
+    overcast: "bg-gradient-to-br from-preview-400 via-preview-300 to-preview-200",
+    rain: "bg-gradient-to-br from-blue-300 via-preview-300 to-preview-400",
+    thunder: "bg-gradient-to-br from-indigo-300 via-purple-300 to-preview-300",
+    snow: "bg-gradient-to-br from-blue-100 via-media to-blue-50",
+    fog: "bg-gradient-to-br from-preview-300 via-preview-200 to-preview-100",
     sand: "bg-gradient-to-br from-orange-200 via-yellow-100 to-yellow-50",
     wind: "bg-gradient-to-br from-teal-300 via-teal-100 to-blue-100",
     default: "bg-surface/50",
@@ -382,7 +382,7 @@ watch(
 
 <template>
   <div
-    class="group w-full h-full relative overflow-hidden flex flex-col rounded-2xl p-3 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/20"
+    class="group w-full h-full relative overflow-hidden flex flex-col rounded-2xl p-3 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-20"
   >
     <!-- Dynamic Background Layer -->
     <div
@@ -462,7 +462,7 @@ watch(
       </div>
       <!-- API Key input removed as requested, using global setting -->
       <div class="flex gap-2 mt-2">
-        <button @click="saveConfig" class="bg-blue-500 text-white px-3 py-1 rounded text-sm flex-1">
+        <button @click="saveConfig" class="bg-blue-500 text-media px-3 py-1 rounded text-sm flex-1">
           保存
         </button>
         <button
@@ -618,10 +618,10 @@ watch(
 /* Snow Animation */
 .weather-snow {
   background-image:
-    radial-gradient(3px 3px at 20% 30%, rgba(255, 255, 255, 0.9) 50%, transparent),
-    radial-gradient(2px 2px at 40% 70%, rgba(255, 255, 255, 0.9) 50%, transparent),
-    radial-gradient(4px 4px at 60% 20%, rgba(255, 255, 255, 0.9) 50%, transparent),
-    radial-gradient(3px 3px at 80% 50%, rgba(255, 255, 255, 0.9) 50%, transparent);
+    radial-gradient(3px 3px at 20% 30%, var(--color-media-90) 50%, transparent),
+    radial-gradient(2px 2px at 40% 70%, var(--color-media-90) 50%, transparent),
+    radial-gradient(4px 4px at 60% 20%, var(--color-media-90) 50%, transparent),
+    radial-gradient(3px 3px at 80% 50%, var(--color-media-90) 50%, transparent);
   background-size: 200px 200px;
 
 }
@@ -631,8 +631,8 @@ watch(
 .weather-sun {
   background: radial-gradient(
     circle at 90% 10%,
-    rgba(255, 255, 200, 0.6) 0%,
-    rgba(255, 255, 255, 0) 50%
+    var(--color-ref-ffffc8-60) 0%,
+    var(--color-ref-ffffff-0) 50%
   );
 
 }
@@ -642,8 +642,8 @@ watch(
 .weather-clouds {
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0) 70%
+    var(--color-media-40) 0%,
+    var(--color-ref-ffffff-0) 70%
   );
   background-size: 150% 150%;
 

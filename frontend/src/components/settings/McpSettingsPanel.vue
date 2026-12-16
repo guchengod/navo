@@ -385,7 +385,7 @@ const submitDelete = async () => {
             {{ configCopied ? "已复制" : "复制 JSON" }}
           </button>
         </div>
-        <pre class="bg-gray-900 text-gray-100 rounded-lg p-3 text-[0.65625rem] leading-relaxed overflow-x-auto"><code>{{ configExample }}</code></pre>
+        <pre class="bg-preview-900 text-preview-100 rounded-lg p-3 text-[0.65625rem] leading-relaxed overflow-x-auto"><code>{{ configExample }}</code></pre>
       </div>
       <div v-if="hasAdminAccess" class="space-y-3">
         <div class="bg-surface-muted border border-line rounded-xl p-4">
@@ -518,7 +518,7 @@ const submitDelete = async () => {
           <button
             v-if="tokenMode && mcpConfig.enabled && !runtime.forcedDisabled"
             type="button"
-            class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 shrink-0"
+            class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-media hover:bg-blue-500 shrink-0"
             @click="openCreate"
           >
             ＋ 创建令牌
@@ -589,7 +589,7 @@ const submitDelete = async () => {
         <span v-if="saveError" class="text-xs text-red-500">{{ saveError }}</span>
         <button
           type="button"
-          class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="px-4 py-2 rounded-lg text-xs font-bold bg-preview-900 text-media hover:bg-preview-700 disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="saving || runtime.forcedDisabled"
           @click="saveConfig"
         >
@@ -601,7 +601,7 @@ const submitDelete = async () => {
     <OverlayMotion
       :show="createOpen"
       :z-index="80"
-      overlay-class="bg-black/40 p-4"
+      overlay-class="bg-overlay-40 p-4"
       panel-class="w-full max-w-md"
     >
       <div class="bg-surface rounded-xl shadow-xl border border-line overflow-hidden">
@@ -652,7 +652,7 @@ const submitDelete = async () => {
         </div>
         <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-ink-secondary hover:bg-line" @click="createOpen = false">取消</button>
-          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50" :disabled="creating" @click="submitCreate">
+          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-media hover:bg-blue-500 disabled:opacity-50" :disabled="creating" @click="submitCreate">
             {{ creating ? "创建中..." : "验证并创建" }}
           </button>
         </div>
@@ -662,7 +662,7 @@ const submitDelete = async () => {
     <OverlayMotion
       :show="Boolean(oneTimeToken)"
       :z-index="90"
-      overlay-class="bg-black/50 p-4"
+      overlay-class="bg-overlay-50 p-4"
       panel-class="w-full max-w-md"
     >
       <div class="bg-surface rounded-xl shadow-xl border border-line overflow-hidden">
@@ -672,18 +672,18 @@ const submitDelete = async () => {
         </div>
         <div class="p-5 space-y-3">
           <p class="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg p-2.5">关闭后不再显示，服务端无法恢复。</p>
-          <div class="flex items-start gap-2 bg-gray-900 text-gray-100 rounded-lg px-3 py-2.5">
+          <div class="flex items-start gap-2 bg-preview-900 text-preview-100 rounded-lg px-3 py-2.5">
             <code class="text-xs break-all whitespace-pre-wrap flex-1 select-all">{{ oneTimeToken }}</code>
             <button type="button" class="text-xs font-bold text-blue-300 shrink-0" @click="copyOneTimeToken">{{ revealCopied ? "已复制" : "复制" }}</button>
           </div>
           <p v-if="revealCopyFailed" class="text-xs text-red-500">复制失败，请长按或手动选择上方完整令牌。</p>
           <label class="flex items-center gap-2 text-xs text-ink-secondary">
-            <input aria-label="我已保存到 Vaultwarden / 环境变量" v-model="revealSaved" type="checkbox" class="w-4 h-4 accent-blue-600" />
+            <input aria-label="已保存到外部密钥" v-model="revealSaved" type="checkbox" class="w-4 h-4 accent-blue-600" />
             我已保存到 Vaultwarden / 环境变量
           </label>
         </div>
         <div class="px-5 py-3 border-t border-line flex justify-end">
-          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50" :disabled="!revealSaved" @click="closeReveal">完成</button>
+          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-blue-600 text-media hover:bg-blue-500 disabled:opacity-50" :disabled="!revealSaved" @click="closeReveal">完成</button>
         </div>
       </div>
     </OverlayMotion>
@@ -691,7 +691,7 @@ const submitDelete = async () => {
     <OverlayMotion
       :show="Boolean(revokeTarget)"
       :z-index="80"
-      overlay-class="bg-black/40 p-4"
+      overlay-class="bg-overlay-40 p-4"
       panel-class="w-full max-w-sm"
     >
       <div class="bg-surface rounded-xl shadow-xl border border-line overflow-hidden">
@@ -708,7 +708,7 @@ const submitDelete = async () => {
         </div>
         <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-ink-secondary hover:bg-line" @click="revokeTarget = null">取消</button>
-          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-500 disabled:opacity-50" :disabled="revoking" @click="submitRevoke">
+          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 text-media hover:bg-red-500 disabled:opacity-50" :disabled="revoking" @click="submitRevoke">
             {{ revoking ? "撤销中..." : "确认撤销" }}
           </button>
         </div>
@@ -718,7 +718,7 @@ const submitDelete = async () => {
     <OverlayMotion
       :show="Boolean(deleteTarget)"
       :z-index="80"
-      overlay-class="bg-black/40 p-4"
+      overlay-class="bg-overlay-40 p-4"
       panel-class="w-full max-w-sm"
     >
       <div class="bg-surface rounded-xl shadow-xl border border-line overflow-hidden">
@@ -735,7 +735,7 @@ const submitDelete = async () => {
         </div>
         <div class="px-5 py-3 border-t border-line flex justify-end gap-2">
           <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-surface-raised text-ink-secondary hover:bg-line" @click="deleteTarget = null">取消</button>
-          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 text-white hover:bg-red-500 disabled:opacity-50" :disabled="deleting" @click="submitDelete">
+          <button type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-600 text-media hover:bg-red-500 disabled:opacity-50" :disabled="deleting" @click="submitDelete">
             {{ deleting ? "删除中..." : "确认删除" }}
           </button>
         </div>

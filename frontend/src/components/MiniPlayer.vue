@@ -77,11 +77,13 @@ const discInitial = computed(() => {
   return s ? [...s][0] || "♪" : "♪";
 });
 const currentCoverUrl = computed(() => {
-  const u = musicMeta.value[currentSongName.value]?.coverUrl || "";
-  if (u) return u;
-  if (!currentSongName.value || currentSongName.value === "加载中..." || currentSongName.value === "无音乐") return "";
+  const name = currentSongName.value;
+  if (!name || name === "加载中..." || name === "无音乐") return "";
+  const meta = musicMeta.value[name];
+  if (meta?.coverUrl) return meta.coverUrl;
+  if (!meta?.embeddedCover) return "";
   const token = localStorage.getItem("flat-nas-token") || "";
-  return `/api/music/cover?file=${encodeURIComponent(currentSongName.value)}${token ? `&token=${encodeURIComponent(token)}` : ""}`;
+  return `/api/music/cover?file=${encodeURIComponent(name)}${token ? `&token=${encodeURIComponent(token)}` : ""}`;
 });
 async function fetchMusicMeta() {
   try {
@@ -492,7 +494,7 @@ watch(
     ></audio>
 
     <div
-      class="flex items-center gap-2 px-1 py-1 text-white 2xl:gap-2.5"
+      class="flex items-center gap-2 px-1 py-1 text-media 2xl:gap-2.5"
       role="group"
       aria-label="音乐迷你播放器"
     >
@@ -514,12 +516,12 @@ watch(
       </button>
 
       <div class="hidden w-[6.5rem] min-w-0 flex-col 2xl:flex">
-        <span class="truncate text-[0.8125rem] font-bold leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]" :title="displayTitle">{{
+        <span class="truncate text-[0.8125rem] font-bold leading-tight [text-shadow:0_1px_8px_var(--color-overlay-45)]" :title="displayTitle">{{
           displayTitle
         }}</span>
         <span
           v-if="fileExt"
-          class="truncate text-xs leading-tight text-white/70 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
+          class="truncate text-xs leading-tight text-media-70 [text-shadow:0_1px_8px_var(--color-overlay-45)]"
           >{{ fileExt }}</span
         >
       </div>
@@ -541,7 +543,7 @@ watch(
         </button>
         <button
           type="button"
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/30 bg-transparent text-white transition hover:bg-surface/20 active:scale-95 disabled:opacity-40"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-media-30 bg-transparent text-media transition hover:bg-surface/20 active:scale-95 disabled:opacity-40"
           aria-label="播放或暂停"
           title="播放 / 暂停"
           :disabled="!hasTrack"

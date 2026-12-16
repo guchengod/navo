@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
       aria-modal="true"
       aria-label="书库"
     >
-      <div class="absolute inset-0 bg-black/60" @click="close"></div>
+      <div class="absolute inset-0 bg-overlay-60" @click="close"></div>
       <div
         class="relative flex h-full w-full max-w-[73.75rem] flex-col overflow-hidden bg-surface text-ink shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-2xl sm:border sm:border-line"
       >
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
           />
           <button
             type="button"
-            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-600 disabled:bg-line disabled:text-ink-muted"
+            class="h-8 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-media transition-colors hover:bg-blue-600 disabled:bg-line disabled:text-ink-muted"
             :disabled="scan?.running"
             @click="startScan"
           >
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
             <button
               v-if="!total"
               type="button"
-              class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600"
+              class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-media hover:bg-blue-600"
               @click="startScan"
             >
               扫描数据源
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
                 </span>
                 <span
                   v-if="entry.progress"
-                  class="absolute inset-x-0 bottom-0 h-0.5 bg-black/10"
+                  class="absolute inset-x-0 bottom-0 h-0.5 bg-overlay-10"
                   :title="`${Math.round(entry.progress.percent)}%`"
                 >
                   <span class="block h-full bg-blue-500" :style="{ width: `${entry.progress.percent}%` }"></span>
@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
           </div>
 
           <table v-else class="w-full border-collapse text-xs">
-            <thead class="sticky top-0 bg-[#f8fafc] text-left text-xs uppercase tracking-wide text-ink-muted">
+            <thead class="sticky top-0 bg-[var(--color-ref-f8fafc)] text-left text-xs uppercase tracking-wide text-ink-muted">
               <tr>
                 <th class="px-4 py-2 font-bold">书名</th>
                 <th class="px-2 py-2 font-bold">作者</th>

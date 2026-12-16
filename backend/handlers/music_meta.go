@@ -819,7 +819,7 @@ func GetMusicLyrics(c *gin.Context) {
 	raw := c.Query("file")
 	normalized, resolved, rel, ok := resolveMusicMountFile(c.Request.Context(), raw)
 	if !ok {
-		c.JSON(http.StatusNotFound, gin.H{"success": false, "error": "no_lyrics"})
+		c.JSON(http.StatusOK, gin.H{"success": true, "found": false, "text": ""})
 		return
 	}
 	username := c.GetString("username")

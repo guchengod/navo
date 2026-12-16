@@ -253,19 +253,19 @@ const toggleDay = (key: string) => {
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
     :class="[
-      widget.textColor ? '' : 'text-white',
-      'rounded-2xl border border-white/10',
+      widget.textColor ? '' : 'text-media',
+      'rounded-2xl border border-media-10',
     ]"
     :style="{
-      backgroundColor: `rgba(0, 0, 0, ${widget.opacity ?? 0.35})`,
+      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${widget.opacity ?? 0.35} * 100%), transparent)`,
       color: widget.textColor || undefined,
     }"
   >
     <button
       @click.stop="toggleStyle"
-      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95"
+      class="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-overlay-10 active:scale-95"
       title="切换视图"
-      :class="widget.data?.style !== 'day' ? 'text-white/70' : 'text-white'"
+      :class="widget.data?.style !== 'day' ? 'text-media-70' : 'text-media'"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -294,7 +294,7 @@ const toggleDay = (key: string) => {
         {{ dayNum }}
       </div>
       <div
-        class="w-1/3 h-full flex flex-col items-start justify-center border-r border-white/10 bg-black/5 flex-shrink-0 pl-4"
+        class="w-1/3 h-full flex flex-col items-start justify-center border-r border-media-10 bg-overlay-5 flex-shrink-0 pl-4"
       >
         <div class="text-sm md:text-base font-bold shadow-text opacity-90 mb-1">
           {{ now.getMonth() + 1 }}月
@@ -325,7 +325,7 @@ const toggleDay = (key: string) => {
           </span>
           <span class="text-xs md:text-xs truncate">{{ lunarYear }}</span>
         </div>
-        <div class="mt-1 truncate text-xs md:text-xs text-white/70">
+        <div class="mt-1 truncate text-xs md:text-xs text-media-70">
           {{ todaySummary }}
         </div>
       </div>
@@ -335,7 +335,7 @@ const toggleDay = (key: string) => {
       <div class="flex items-center justify-center gap-1 mb-1 leading-none">
         <button aria-label="上个月"
           @click.stop="prevMonth"
-          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-white/70 transition-colors"
+          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-media-70 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -351,14 +351,14 @@ const toggleDay = (key: string) => {
           </svg>
         </button>
         <span v-pressable
-          class="text-xs md:text-sm font-bold cursor-pointer select-none text-white"
+          class="text-xs md:text-sm font-bold cursor-pointer select-none text-media"
           @click="goToday"
         >
           {{ currentMonth.getFullYear() }}.{{ currentMonth.getMonth() + 1 }}
         </span>
         <button aria-label="下个月"
           @click.stop="nextMonth"
-          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-white/70 transition-colors"
+          class="p-0.5 md:p-1 hover:bg-surface/10 rounded text-media-70 transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -376,7 +376,7 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-xs md:text-[0.75rem] leading-none text-white/60"
+        class="grid grid-cols-7 gap-0.5 md:gap-1 text-center text-xs md:text-[0.75rem] leading-none text-media-60"
       >
         <div v-for="d in ['日', '一', '二', '三', '四', '五', '六']" :key="d" class="font-medium">
           {{ d }}
@@ -384,7 +384,7 @@ const toggleDay = (key: string) => {
       </div>
 
       <div
-        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-xs md:text-[0.75rem] content-start text-white/90"
+        class="calendar-days-grid grid grid-cols-7 gap-0 md:gap-0.5 text-center flex-1 min-h-0 overflow-y-auto text-xs md:text-[0.75rem] content-start text-media-90"
       >
         <div v-pressable
           v-for="(d, i) in calendarDays"
@@ -438,21 +438,21 @@ const toggleDay = (key: string) => {
 
       <div
         v-if="selectedDate"
-        class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-white/15 bg-[rgba(22,26,33,0.94)] p-1.5 shadow-lg"
+        class="absolute inset-x-1 bottom-1 z-30 max-h-[70%] overflow-y-auto rounded-lg border border-media-15 bg-[var(--color-ref-161a21-94)] p-1.5 shadow-lg"
         @click.stop
       >
-        <div class="px-1.5 pb-1 text-xs text-white/50">{{ selectedLabel }}</div>
+        <div class="px-1.5 pb-1 text-xs text-media-50">{{ selectedLabel }}</div>
         <button
           v-for="task in selectedTasks"
           :key="task.id"
           type="button"
           class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-surface/10"
-          :class="task.done ? 'text-white/60 line-through' : 'text-white/85'"
+          :class="task.done ? 'text-media-60 line-through' : 'text-media-85'"
           @click="requestTodoEdit(task.id)"
         >
           <span class="flex-1 truncate">{{ task.text }}</span>
         </button>
-        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-xs text-white/60">
+        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-xs text-media-60">
           这天没有任务。
         </div>
       </div>
@@ -473,7 +473,7 @@ const toggleDay = (key: string) => {
 
 .group:hover .calendar-days-grid {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+  scrollbar-color: var(--color-overlay-25) transparent;
 }
 
 .group:hover .calendar-days-grid::-webkit-scrollbar {
@@ -481,7 +481,7 @@ const toggleDay = (key: string) => {
 }
 
 .group:hover .calendar-days-grid::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.25);
+  background-color: var(--color-overlay-25);
   border-radius: 9999px;
 }
 </style>

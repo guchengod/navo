@@ -26,25 +26,25 @@ const tabs = ref<TabConfig[]>([
     id: "weibo",
     label: "微博",
     icon: "",
-    activeClass: "text-white bg-surface/15",
+    activeClass: "text-media bg-surface/15",
     barClass: "bg-surface/60",
-    indexClass: "text-white bg-surface/15",
+    indexClass: "text-media bg-surface/15",
   },
   {
     id: "news",
     label: "中新网",
     icon: "",
-    activeClass: "text-white bg-surface/15",
+    activeClass: "text-media bg-surface/15",
     barClass: "bg-surface/60",
-    indexClass: "text-white bg-surface/15",
+    indexClass: "text-media bg-surface/15",
   },
   {
     id: "bilibili",
     label: "B站",
     icon: "",
-    activeClass: "text-white bg-surface/15",
+    activeClass: "text-media bg-surface/15",
     barClass: "bg-surface/60",
-    indexClass: "text-white bg-surface/15",
+    indexClass: "text-media bg-surface/15",
   },
 ]);
 
@@ -176,15 +176,15 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow"
+    class="w-full h-full rounded-2xl border border-media-10 overflow-hidden flex flex-col text-media relative transition-shadow"
     :style="{
-      backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
-      color: '#fff',
+      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))} * 100%), transparent)`,
+      color: 'var(--color-media)',
     }"
   >
     <VueDraggable
       v-model="tabs"
-      class="flex border-b border-white/10 bg-surface/10 select-none"
+      class="flex border-b border-media-10 bg-surface/10 select-none"
       :animation="150"
       :disabled="isEditMode"
     >
@@ -196,7 +196,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
         :class="
           activeTab === tab.id
             ? tab.activeClass
-            : 'text-white/60 hover:bg-surface/10 hover:text-white'
+            : 'text-media-60 hover:bg-surface/10 hover:text-media'
         "
       >
         <span>{{ tab.label }}</span>
@@ -212,7 +212,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
       <div class="h-full overflow-y-auto custom-scrollbar p-0" @wheel="handleScrollIsolation">
         <div
           v-if="loading && list.length === 0"
-          class="p-8 text-center text-white/60 text-xs animate-pulse"
+          class="p-8 text-center text-media-60 text-xs animate-pulse"
         >
           加载中...
         </div>
@@ -229,18 +229,18 @@ const handleScrollIsolation = (e: WheelEvent) => {
               :class="
                 index < 3
                   ? tabs.find((t) => t.id === activeTab)?.indexClass
-                  : 'text-white/60 bg-surface/10'
+                  : 'text-media-60 bg-surface/10'
               "
             >
               {{ index + 1 }}
             </span>
             <div class="flex-1 min-w-0">
               <div
-                class="text-sm text-white/80 group-hover/item:text-white transition-colors line-clamp-2 leading-relaxed"
+                class="text-sm text-media-80 group-hover/item:text-media transition-colors line-clamp-2 leading-relaxed"
               >
                 {{ item.title }}
               </div>
-              <div v-if="item.hot" class="text-xs text-white/50 mt-0.5">{{ item.hot }}</div>
+              <div v-if="item.hot" class="text-xs text-media-50 mt-0.5">{{ item.hot }}</div>
             </div>
           </a>
         </div>
@@ -257,10 +257,10 @@ const handleScrollIsolation = (e: WheelEvent) => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-overlay-5);
   border-radius: 4px;
 }
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--color-overlay-10);
 }
 </style>

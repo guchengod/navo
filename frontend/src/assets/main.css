@@ -17,6 +17,69 @@
   --color-success: #16a34a;
   --color-warning: #b45309;
   --color-danger: #dc2626;
+  /* Media & overlay tokens: fixed across themes for content on images, artwork and scrims */
+  --color-media: #ffffff;
+  --color-media-5: rgb(255 255 255 / 0.05);
+  --color-media-10: rgb(255 255 255 / 0.10);
+  --color-media-15: rgb(255 255 255 / 0.15);
+  --color-media-20: rgb(255 255 255 / 0.20);
+  --color-media-25: rgb(255 255 255 / 0.25);
+  --color-media-30: rgb(255 255 255 / 0.30);
+  --color-media-35: rgb(255 255 255 / 0.35);
+  --color-media-40: rgb(255 255 255 / 0.40);
+  --color-media-50: rgb(255 255 255 / 0.50);
+  --color-media-55: rgb(255 255 255 / 0.55);
+  --color-media-60: rgb(255 255 255 / 0.60);
+  --color-media-70: rgb(255 255 255 / 0.70);
+  --color-media-75: rgb(255 255 255 / 0.75);
+  --color-media-80: rgb(255 255 255 / 0.80);
+  --color-media-85: rgb(255 255 255 / 0.85);
+  --color-media-90: rgb(255 255 255 / 0.90);
+  --color-overlay: #000000;
+  --color-overlay-0: rgb(0 0 0 / 0.00);
+  --color-overlay-5: rgb(0 0 0 / 0.05);
+  --color-overlay-10: rgb(0 0 0 / 0.10);
+  --color-overlay-20: rgb(0 0 0 / 0.20);
+  --color-overlay-25: rgb(0 0 0 / 0.25);
+  --color-overlay-30: rgb(0 0 0 / 0.30);
+  --color-overlay-40: rgb(0 0 0 / 0.40);
+  --color-overlay-45: rgb(0 0 0 / 0.45);
+  --color-overlay-50: rgb(0 0 0 / 0.50);
+  --color-overlay-55: rgb(0 0 0 / 0.55);
+  --color-overlay-60: rgb(0 0 0 / 0.60);
+  --color-overlay-70: rgb(0 0 0 / 0.70);
+  --color-overlay-80: rgb(0 0 0 / 0.80);
+  /* Theme-aware hairline, tint and hover tokens */
+  --color-line-soft: rgb(0 0 0 / 0.10);
+  --color-line-medium: rgb(0 0 0 / 0.15);
+  --color-line-faint: rgb(0 0 0 / 0.05);
+  --color-tint: rgb(0 0 0 / 0.05);
+  --color-tint-strong: rgb(0 0 0 / 0.10);
+  --color-hover-tint: rgb(127 140 160 / 0.16);
+  --color-hover-tint-strong: rgb(127 140 160 / 0.20);
+  --color-hover-tint-mid: rgb(127 140 160 / 0.18);
+  --color-hover-tint-soft: rgb(127 140 160 / 0.12);
+  --color-hover-tint-softer: rgb(127 140 160 / 0.10);
+  --color-glass-soft: rgb(247 250 252 / 0.66);
+  --color-glass-soft-faint: rgb(247 250 252 / 0.42);
+  --color-scrim: rgb(15 23 42 / 0.55);
+  --color-disc-ring: rgb(127 140 160 / 0.35);
+  /* Soft semantic surfaces */
+  --color-action-soft: rgb(59 130 246 / 0.12);
+  --color-warning-soft: rgb(245 158 11 / 0.12);
+  --color-danger-soft: rgb(239 68 68 / 0.10);
+  --color-success-soft: rgb(22 163 74 / 0.12);
+  /* Fixed preview / studio neutral scale (does not flip with theme) */
+  --color-preview-50: #f9fafb;
+  --color-preview-100: #f3f4f6;
+  --color-preview-200: #e5e7eb;
+  --color-preview-300: #d1d5db;
+  --color-preview-400: #9ca3af;
+  --color-preview-500: #6b7280;
+  --color-preview-600: #4b5563;
+  --color-preview-700: #374151;
+  --color-preview-800: #1f2937;
+  --color-preview-900: #111827;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
@@ -37,14 +100,214 @@
     --color-success: #86efac;
     --color-warning: #fcd34d;
     --color-danger: #fca5a5;
+    --color-line-soft: rgb(255 255 255 / 0.10);
+    --color-line-medium: rgb(255 255 255 / 0.15);
+    --color-line-faint: rgb(255 255 255 / 0.05);
+    --color-tint: rgb(255 255 255 / 0.05);
+    --color-tint-strong: rgb(255 255 255 / 0.10);
+    --color-disc-ring: rgb(255 255 255 / 0.18);
+    --color-action-soft: rgb(96 165 250 / 0.15);
+    --color-warning-soft: rgb(252 211 77 / 0.15);
+    --color-danger-soft: rgb(248 113 113 / 0.15);
+    --color-success-soft: rgb(134 239 172 / 0.15);
 }
 
+/* Reference palette tokens for widget artwork, previews and media surfaces */
+:root {
+  --color-ref-0f172a: #0f172a;
+  --color-ref-fef9c3: #fef9c3;
+  --color-ref-000000-12: rgb(0 0 0 / 0.12);
+  --color-ref-000000-15: rgb(0 0 0 / 0.15);
+  --color-ref-000000-16: rgb(0 0 0 / 0.16);
+  --color-ref-000000-18: rgb(0 0 0 / 0.18);
+  --color-ref-000000-24: rgb(0 0 0 / 0.24);
+  --color-ref-000000-26: rgb(0 0 0 / 0.26);
+  --color-ref-000000-28: rgb(0 0 0 / 0.28);
+  --color-ref-000000-35: rgb(0 0 0 / 0.35);
+  --color-ref-000000-42: rgb(0 0 0 / 0.42);
+  --color-ref-0052d9: #0052d9;
+  --color-ref-0052d9-18: rgb(0 82 217 / 0.18);
+  --color-ref-020610-22: rgb(2 6 16 / 0.22);
+  --color-ref-020610-70: rgb(2 6 16 / 0.70);
+  --color-ref-020617-70: rgb(2 6 23 / 0.70);
+  --color-ref-020617-75: rgb(2 6 23 / 0.75);
+  --color-ref-020617-85: rgb(2 6 23 / 0.85);
+  --color-ref-020617-90: rgb(2 6 23 / 0.90);
+  --color-ref-090f1b-22: rgb(9 15 27 / 0.22);
+  --color-ref-090f1b-34: rgb(9 15 27 / 0.34);
+  --color-ref-0a101c-90: rgb(10 16 28 / 0.90);
+  --color-ref-0b0f14: #0b0f14;
+  --color-ref-0c111b-46: rgb(12 17 27 / 0.46);
+  --color-ref-0c1322-94: rgb(12 19 34 / 0.94);
+  --color-ref-0f1319: #0f1319;
+  --color-ref-0f172a-12: rgb(15 23 42 / 0.12);
+  --color-ref-0f172a-55: rgb(15 23 42 / 0.55);
+  --color-ref-0f172a-72: rgb(15 23 42 / 0.72);
+  --color-ref-111111: #111111;
+  --color-ref-111827-10: rgb(17 24 39 / 0.10);
+  --color-ref-111827-12: rgb(17 24 39 / 0.12);
+  --color-ref-111827-5: rgb(17 24 39 / 0.05);
+  --color-ref-121820: #121820;
+  --color-ref-14161b: #14161b;
+  --color-ref-141a21: #141a21;
+  --color-ref-161a21-94: rgb(22 26 33 / 0.94);
+  --color-ref-161a21-96: rgb(22 26 33 / 0.96);
+  --color-ref-166534: #166534;
+  --color-ref-16a34a: #16a34a;
+  --color-ref-172235: #172235;
+  --color-ref-1e293b: #1e293b;
+  --color-ref-1e293b-80: rgb(30 41 59 / 0.80);
+  --color-ref-20262f: #20262f;
+  --color-ref-222222: #222222;
+  --color-ref-22c55e: #22c55e;
+  --color-ref-22c55e-15: rgb(34 197 94 / 0.15);
+  --color-ref-22c55e-30: rgb(34 197 94 / 0.30);
+  --color-ref-22c55e-50: rgb(34 197 94 / 0.50);
+  --color-ref-232d38: #232d38;
+  --color-ref-2563eb: #2563eb;
+  --color-ref-2a2a2a: #2a2a2a;
+  --color-ref-2c1810: #2c1810;
+  --color-ref-2d4f4f: #2d4f4f;
+  --color-ref-334155: #334155;
+  --color-ref-34d399-50: rgb(52 211 153 / 0.50);
+  --color-ref-37475d: #37475d;
+  --color-ref-39434f: #39434f;
+  --color-ref-3b82f6: #3b82f6;
+  --color-ref-3b82f6-12: rgb(59 130 246 / 0.12);
+  --color-ref-3b82f6-15: rgb(59 130 246 / 0.15);
+  --color-ref-3b82f6-30: rgb(59 130 246 / 0.30);
+  --color-ref-3b82f6-50: rgb(59 130 246 / 0.50);
+  --color-ref-444444: #444444;
+  --color-ref-46543f: #46543f;
+  --color-ref-465975: #465975;
+  --color-ref-4a3a52: #4a3a52;
+  --color-ref-4ade80-60: rgb(74 222 128 / 0.60);
+  --color-ref-5c3a1e: #5c3a1e;
+  --color-ref-60a5fa: #60a5fa;
+  --color-ref-60a5fa-55: rgb(96 165 250 / 0.55);
+  --color-ref-6366f1: #6366f1;
+  --color-ref-64748b: #64748b;
+  --color-ref-666666: #666666;
+  --color-ref-6b7280: #6b7280;
+  --color-ref-6ea8fe: #6ea8fe;
+  --color-ref-6ea8fe-28: rgb(110 168 254 / 0.28);
+  --color-ref-74e0a4: #74e0a4;
+  --color-ref-788caa-35: rgb(120 140 170 / 0.35);
+  --color-ref-7c2d12-55: rgb(124 45 18 / 0.55);
+  --color-ref-7c3b2e: #7c3b2e;
+  --color-ref-7f8ca0-35: rgb(127 140 160 / 0.35);
+  --color-ref-86efac: #86efac;
+  --color-ref-8a4a3a: #8a4a3a;
+  --color-ref-8b5a2b: #8b5a2b;
+  --color-ref-8ec0ff: #8ec0ff;
+  --color-ref-8ec0ff-12: rgb(142 192 255 / 0.12);
+  --color-ref-8ec0ff-45: rgb(142 192 255 / 0.45);
+  --color-ref-92400e: #92400e;
+  --color-ref-93c5fd: #93c5fd;
+  --color-ref-94a3b8: #94a3b8;
+  --color-ref-999999: #999999;
+  --color-ref-9a3412: #9a3412;
+  --color-ref-9ca3af-15: rgb(156 163 175 / 0.15);
+  --color-ref-9ca3af-30: rgb(156 163 175 / 0.30);
+  --color-ref-9ca3af-50: rgb(156 163 175 / 0.50);
+  --color-ref-9ec5ff: #9ec5ff;
+  --color-ref-a18cd1: #a18cd1;
+  --color-ref-a855f7-50: rgb(168 85 247 / 0.50);
+  --color-ref-b4d2ff-40: rgb(180 210 255 / 0.40);
+  --color-ref-b91c1c: #b91c1c;
+  --color-ref-bfdbfe: #bfdbfe;
+  --color-ref-c2410c: #c2410c;
+  --color-ref-c8dcff-35: rgb(200 220 255 / 0.35);
+  --color-ref-cbd5e1: #cbd5e1;
+  --color-ref-d4b483: #d4b483;
+  --color-ref-d97706: #d97706;
+  --color-ref-dc2626: #dc2626;
+  --color-ref-e2e8f0: #e2e8f0;
+  --color-ref-e2e8f0-18: rgb(226 232 240 / 0.18);
+  --color-ref-e2e8f0-24: rgb(226 232 240 / 0.24);
+  --color-ref-e2e8f0-70: rgb(226 232 240 / 0.70);
+  --color-ref-e2e8f0-72: rgb(226 232 240 / 0.72);
+  --color-ref-e8dcc4: #e8dcc4;
+  --color-ref-e8edf3: #e8edf3;
+  --color-ref-ec4899-50: rgb(236 72 153 / 0.50);
+  --color-ref-ef4444: #ef4444;
+  --color-ref-ef4444-15: rgb(239 68 68 / 0.15);
+  --color-ref-ef4444-30: rgb(239 68 68 / 0.30);
+  --color-ref-ef4444-50: rgb(239 68 68 / 0.50);
+  --color-ref-ef4444-80: rgb(239 68 68 / 0.80);
+  --color-ref-f2c15c: #f2c15c;
+  --color-ref-f59e0b: #f59e0b;
+  --color-ref-f59e0b-15: rgb(245 158 11 / 0.15);
+  --color-ref-f59e0b-30: rgb(245 158 11 / 0.30);
+  --color-ref-f59e0b-50: rgb(245 158 11 / 0.50);
+  --color-ref-f7fafc: #f7fafc;
+  --color-ref-f7fafc-34: rgb(247 250 252 / 0.34);
+  --color-ref-f7fafc-42: rgb(247 250 252 / 0.42);
+  --color-ref-f7fafc-66: rgb(247 250 252 / 0.66);
+  --color-ref-f7fafc-90: rgb(247 250 252 / 0.90);
+  --color-ref-f8fafc: #f8fafc;
+  --color-ref-f8fafc-60: rgb(248 250 252 / 0.60);
+  --color-ref-f97316: #f97316;
+  --color-ref-f97316-35: rgb(249 115 22 / 0.35);
+  --color-ref-fb923c: #fb923c;
+  --color-ref-fb923c-45: rgb(251 146 60 / 0.45);
+  --color-ref-fbc2eb: #fbc2eb;
+  --color-ref-fbcb62: #fbcb62;
+  --color-ref-fca5a5: #fca5a5;
+  --color-ref-fcd34d: #fcd34d;
+  --color-ref-fcf8ed: #fcf8ed;
+  --color-ref-fdba74: #fdba74;
+  --color-ref-ff4500: #ff4500;
+  --color-ref-ff4500-50: rgb(255 69 0 / 0.50);
+  --color-ref-ff9d9d: #ff9d9d;
+  --color-ref-ffb08a: #ffb08a;
+  --color-ref-ffb4a8: #ffb4a8;
+  --color-ref-ffd700: #ffd700;
+  --color-ref-ffd700-10: rgb(255 215 0 / 0.10);
+  --color-ref-ffd700-20: rgb(255 215 0 / 0.20);
+  --color-ref-ffd700-30: rgb(255 215 0 / 0.30);
+  --color-ref-ffd700-60: rgb(255 215 0 / 0.60);
+  --color-ref-ffedd5: #ffedd5;
+  --color-ref-fff7ed: #fff7ed;
+  --color-ref-ffffc8-60: rgb(255 255 200 / 0.60);
+  --color-ref-ffffff: #ffffff;
+  --color-ref-ffffff-0: rgb(255 255 255 / 0.00);
+  --color-ref-ffffff-12: rgb(255 255 255 / 0.12);
+  --color-ref-ffffff-13: rgb(255 255 255 / 0.13);
+  --color-ref-ffffff-14: rgb(255 255 255 / 0.14);
+  --color-ref-ffffff-16: rgb(255 255 255 / 0.16);
+  --color-ref-ffffff-18: rgb(255 255 255 / 0.18);
+  --color-ref-ffffff-2: rgb(255 255 255 / 0.02);
+  --color-ref-ffffff-22: rgb(255 255 255 / 0.22);
+  --color-ref-ffffff-26: rgb(255 255 255 / 0.26);
+  --color-ref-ffffff-28: rgb(255 255 255 / 0.28);
+  --color-ref-ffffff-32: rgb(255 255 255 / 0.32);
+  --color-ref-ffffff-34: rgb(255 255 255 / 0.34);
+  --color-ref-ffffff-38: rgb(255 255 255 / 0.38);
+  --color-ref-ffffff-4: rgb(255 255 255 / 0.04);
+  --color-ref-ffffff-45: rgb(255 255 255 / 0.45);
+  --color-ref-ffffff-58: rgb(255 255 255 / 0.58);
+  --color-ref-ffffff-6: rgb(255 255 255 / 0.06);
+  --color-ref-ffffff-62: rgb(255 255 255 / 0.62);
+  --color-ref-ffffff-65: rgb(255 255 255 / 0.65);
+  --color-ref-ffffff-7: rgb(255 255 255 / 0.07);
+  --color-ref-ffffff-72: rgb(255 255 255 / 0.72);
+  --color-ref-ffffff-78: rgb(255 255 255 / 0.78);
+  --color-ref-ffffff-8: rgb(255 255 255 / 0.08);
+  --color-ref-ffffff-82: rgb(255 255 255 / 0.82);
+  --color-ref-ffffff-9: rgb(255 255 255 / 0.09);
+  --color-ref-ffffff-92: rgb(255 255 255 / 0.92);
+  --color-ref-ffffff-95: rgb(255 255 255 / 0.95);
+  --color-ref-ffffff-98: rgb(255 255 255 / 0.98);
+}
+
+
 .flatnas-default-bg {
-  background-image: linear-gradient(to top, #a18cd1 0%, #fbc2eb 100%);
+  background-image: linear-gradient(to top, var(--color-ref-a18cd1) 0%, var(--color-ref-fbc2eb) 100%);
 }
 
 :root[data-theme="dark"] .flatnas-default-bg {
-  background-image: linear-gradient(to top, #1f2937 0%, #111827 100%);
+  background-image: linear-gradient(to top, var(--color-preview-800) 0%, var(--color-preview-900) 100%);
 }
 
 :root {
@@ -102,6 +365,26 @@
 
 
 
+
+/* Touch targets: keep interactive controls at least 44px on coarse pointers */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  select,
+  a[aria-label] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Soft static fog layers (radial gradient instead of large blur filters) */
+.weather-fog {
+  background: radial-gradient(ellipse at bottom, var(--color-media-20), transparent 70%);
+}
+.weather-fog-soft {
+  background: radial-gradient(ellipse at bottom, var(--color-media-10), transparent 70%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -115,7 +398,7 @@
 
 .scrollbar-glass {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.32) rgba(255, 255, 255, 0.06);
+  scrollbar-color: var(--color-ref-ffffff-32) var(--color-ref-ffffff-6);
 }
 
 .scrollbar-glass::-webkit-scrollbar {
@@ -124,21 +407,21 @@
 }
 
 .scrollbar-glass::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--color-media-5);
   border-radius: 9999px;
 }
 
 .scrollbar-glass::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.18);
+  background-color: var(--color-ref-ffffff-18);
   border-radius: 9999px;
-  border: 2px solid rgba(0, 0, 0, 0);
+  border: 2px solid var(--color-overlay-0);
   background-clip: padding-box;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px var(--color-ref-ffffff-18);
 }
 
 .scrollbar-glass:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  background-color: var(--color-ref-ffffff-28);
+  box-shadow: inset 0 0 0 1px var(--color-media-25);
 }
 
 .scrollbar-glass::-webkit-scrollbar-corner {
@@ -146,23 +429,23 @@
 }
 
 .rss-form-panel {
-  --rss-form-bg: #fff7ed;
-  --rss-form-border: #ffedd5;
-  --rss-form-text: #1f2937;
-  --rss-form-title: #9a3412;
-  --rss-form-label: #4b5563;
-  --rss-form-placeholder: #9ca3af;
-  --rss-form-hint: #94a3b8;
-  --rss-form-input-bg: #ffffff;
-  --rss-form-input-border: #e5e7eb;
-  --rss-form-input-text: #111827;
-  --rss-form-input-focus: #f97316;
-  --rss-form-tag-bg: #f3f4f6;
-  --rss-form-tag-text: #6b7280;
-  --rss-form-tag-hover-bg: #ffedd5;
-  --rss-form-tag-hover-text: #c2410c;
-  --rss-form-hover-border: rgba(255, 255, 255, 0.6);
-  --rss-form-focus-ring: rgba(249, 115, 22, 0.35);
+  --rss-form-bg: var(--color-ref-fff7ed);
+  --rss-form-border: var(--color-ref-ffedd5);
+  --rss-form-text: var(--color-preview-800);
+  --rss-form-title: var(--color-ref-9a3412);
+  --rss-form-label: var(--color-preview-600);
+  --rss-form-placeholder: var(--color-preview-400);
+  --rss-form-hint: var(--color-ref-94a3b8);
+  --rss-form-input-bg: var(--color-media);
+  --rss-form-input-border: var(--color-preview-200);
+  --rss-form-input-text: var(--color-preview-900);
+  --rss-form-input-focus: var(--color-ref-f97316);
+  --rss-form-tag-bg: var(--color-preview-100);
+  --rss-form-tag-text: var(--color-preview-500);
+  --rss-form-tag-hover-bg: var(--color-ref-ffedd5);
+  --rss-form-tag-hover-text: var(--color-ref-c2410c);
+  --rss-form-hover-border: var(--color-media-60);
+  --rss-form-focus-ring: var(--color-ref-f97316-35);
   background-color: var(--rss-form-bg);
   border-color: var(--rss-form-border);
   border-width: 1px;
@@ -171,23 +454,23 @@
 }
 
 .night-settings .rss-form-panel {
-  --rss-form-bg: rgba(15, 23, 42, 0.72);
-  --rss-form-border: rgba(226, 232, 240, 0.18);
-  --rss-form-text: #f8fafc;
-  --rss-form-title: #fdba74;
-  --rss-form-label: #e2e8f0;
-  --rss-form-placeholder: rgba(226, 232, 240, 0.72);
-  --rss-form-hint: rgba(226, 232, 240, 0.7);
-  --rss-form-input-bg: rgba(2, 6, 23, 0.7);
-  --rss-form-input-border: rgba(226, 232, 240, 0.24);
-  --rss-form-input-text: #f8fafc;
-  --rss-form-input-focus: #fb923c;
-  --rss-form-tag-bg: rgba(30, 41, 59, 0.8);
-  --rss-form-tag-text: #e2e8f0;
-  --rss-form-tag-hover-bg: rgba(124, 45, 18, 0.55);
-  --rss-form-tag-hover-text: #ffedd5;
-  --rss-form-hover-border: rgba(255, 255, 255, 0.6);
-  --rss-form-focus-ring: rgba(251, 146, 60, 0.45);
+  --rss-form-bg: var(--color-ref-0f172a-72);
+  --rss-form-border: var(--color-ref-e2e8f0-18);
+  --rss-form-text: var(--color-ref-f8fafc);
+  --rss-form-title: var(--color-ref-fdba74);
+  --rss-form-label: var(--color-ref-e2e8f0);
+  --rss-form-placeholder: var(--color-ref-e2e8f0-72);
+  --rss-form-hint: var(--color-ref-e2e8f0-70);
+  --rss-form-input-bg: var(--color-ref-020617-70);
+  --rss-form-input-border: var(--color-ref-e2e8f0-24);
+  --rss-form-input-text: var(--color-ref-f8fafc);
+  --rss-form-input-focus: var(--color-ref-fb923c);
+  --rss-form-tag-bg: var(--color-ref-1e293b-80);
+  --rss-form-tag-text: var(--color-ref-e2e8f0);
+  --rss-form-tag-hover-bg: var(--color-ref-7c2d12-55);
+  --rss-form-tag-hover-text: var(--color-ref-ffedd5);
+  --rss-form-hover-border: var(--color-media-60);
+  --rss-form-focus-ring: var(--color-ref-fb923c-45);
 }
 
 .rss-form-panel:hover {
@@ -252,13 +535,13 @@
      signal and a 3px halo sits flush against the edge, so clicking an
      input or select no longer draws a second box around it. */
 :root {
-  --focus-signal: #0052d9;
-  --focus-halo: rgba(0, 82, 217, 0.18);
+  --focus-signal: var(--color-ref-0052d9);
+  --focus-halo: var(--color-ref-0052d9-18);
 }
 
 .night-settings {
-  --focus-signal: #6ea8fe;
-  --focus-halo: rgba(110, 168, 254, 0.28);
+  --focus-signal: var(--color-ref-6ea8fe);
+  --focus-halo: var(--color-ref-6ea8fe-28);
 }
 
 :focus-visible {
@@ -291,19 +574,19 @@ html[data-input-modality="pointer"] :where(input, select, textarea):focus {
   padding: 1px;
   background: linear-gradient(
     163deg,
-    rgba(255, 255, 255, 0.58) 0%,
-    rgba(255, 255, 255, 0.26) 20%,
-    rgba(255, 255, 255, 0.08) 44%,
-    rgba(255, 255, 255, 0.02) 58%,
-    rgba(0, 0, 0, 0.26) 100%
+    var(--color-ref-ffffff-58) 0%,
+    var(--color-ref-ffffff-26) 20%,
+    var(--color-ref-ffffff-8) 44%,
+    var(--color-ref-ffffff-2) 58%,
+    var(--color-ref-000000-26) 100%
   );
   -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
+    linear-gradient(var(--color-overlay) 0 0) content-box,
+    linear-gradient(var(--color-overlay) 0 0);
   -webkit-mask-composite: xor;
   mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
+    linear-gradient(var(--color-overlay) 0 0) content-box,
+    linear-gradient(var(--color-overlay) 0 0);
   mask-composite: exclude;
   pointer-events: none;
 }
@@ -312,47 +595,47 @@ html[data-input-modality="pointer"] :where(input, select, textarea):focus {
 .rim-light::before {
   background: linear-gradient(
     163deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.62) 26%,
-    rgba(255, 255, 255, 0.22) 60%,
-    rgba(17, 24, 39, 0.12) 100%
+    var(--color-ref-ffffff-98) 0%,
+    var(--color-ref-ffffff-62) 26%,
+    var(--color-ref-ffffff-22) 60%,
+    var(--color-ref-111827-12) 100%
   );
 }
 
 /* 需要「厚度」而又没有其它阴影的表面：四向内阴影 */
 .rim-inset {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-    inset 1px 0 0 rgba(255, 255, 255, 0.1),
-    inset -1px 0 0 rgba(0, 0, 0, 0.16);
+    inset 0 1px 0 var(--color-ref-ffffff-26),
+    inset 0 -1px 0 var(--color-ref-000000-42),
+    inset 1px 0 0 var(--color-media-10),
+    inset -1px 0 0 var(--color-ref-000000-16);
 }
 .rim-light.rim-inset {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(17, 24, 39, 0.1),
-    inset 1px 0 0 rgba(255, 255, 255, 0.55),
-    inset -1px 0 0 rgba(17, 24, 39, 0.05);
+    inset 0 1px 0 var(--color-ref-ffffff-92),
+    inset 0 -1px 0 var(--color-ref-111827-10),
+    inset 1px 0 0 var(--color-media-55),
+    inset -1px 0 0 var(--color-ref-111827-5);
 }
 
 /* 悬停只提亮顶边，不移动、不缩放 */
 .rim:hover::before {
   background-image: linear-gradient(
     163deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.34) 20%,
-    rgba(255, 255, 255, 0.12) 44%,
-    rgba(255, 255, 255, 0.04) 58%,
-    rgba(0, 0, 0, 0.24) 100%
+    var(--color-ref-ffffff-72) 0%,
+    var(--color-ref-ffffff-34) 20%,
+    var(--color-ref-ffffff-12) 44%,
+    var(--color-ref-ffffff-4) 58%,
+    var(--color-ref-000000-24) 100%
   );
 }
 .rim-light:hover::before {
   background-image: linear-gradient(
     163deg,
-    rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.78) 26%,
-    rgba(255, 255, 255, 0.34) 60%,
-    rgba(17, 24, 39, 0.12) 100%
+    var(--color-ref-ffffff) 0%,
+    var(--color-ref-ffffff-78) 26%,
+    var(--color-ref-ffffff-34) 60%,
+    var(--color-ref-111827-12) 100%
   );
 }
 
@@ -369,5 +652,5 @@ html[data-input-modality="pointer"] :where(input, select, textarea):focus {
 /* 夜色表面下的次级文字保持可读对比（unlayered，覆盖工具类） */
 .night-settings .text-ink-faint,
 .night-settings .text-ink-muted {
-  color: #94a3b8;
+  color: var(--color-ref-94a3b8);
 }

@@ -770,7 +770,7 @@ watch(rssCollapsed, (value) => {
             导入 OPML
           </button>
           <button
-            class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+            class="rounded-lg bg-preview-900 px-4 py-2 text-sm font-bold text-media hover:bg-overlay disabled:cursor-not-allowed disabled:opacity-60"
             :disabled="!rssFeeds.length"
             @click="exportOpml"
           >
@@ -795,7 +795,7 @@ watch(rssCollapsed, (value) => {
               class="w-full rounded-lg border border-orange-200 bg-surface px-3 py-2 text-sm outline-none focus:border-orange-400"
               placeholder="标题（可选）"
             />
-            <input aria-label="RSS 地址，例如 https://example.com/feed"
+            <input aria-label="RSS 地址"
               v-model="quickFeed.url"
               class="w-full rounded-lg border border-orange-200 bg-surface px-3 py-2 text-sm outline-none focus:border-orange-400 md:col-span-2"
               placeholder="RSS 地址，例如 https://example.com/feed"
@@ -819,7 +819,7 @@ watch(rssCollapsed, (value) => {
               公开
             </label>
             <button
-              class="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600"
+              class="rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-media hover:bg-orange-600"
               @click="addSingleFeed"
             >
               新增
@@ -886,7 +886,7 @@ watch(rssCollapsed, (value) => {
                 清空
               </button>
               <button
-                class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-bold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                class="rounded-lg bg-preview-900 px-4 py-2 text-sm font-bold text-media hover:bg-overlay disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="importFetchingTitles"
                 @click="importFeeds"
               >
@@ -969,7 +969,7 @@ watch(rssCollapsed, (value) => {
               {{ healthLoading ? "读取中…" : "刷新状态" }}
             </button>
             <button
-              class="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-black disabled:opacity-60"
+              class="rounded-lg bg-preview-900 px-3 py-1.5 text-xs font-bold text-media hover:bg-overlay disabled:opacity-60"
               :disabled="probingAll || !rssFeeds.length"
               @click="probeAll"
             >

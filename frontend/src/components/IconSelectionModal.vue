@@ -97,17 +97,17 @@ watch(
     :show="show"
     :z-index="200"
     close-on-overlay
-    overlay-class="bg-black/50 p-4 pointer-events-auto"
+    overlay-class="bg-overlay-50 p-4 pointer-events-auto"
     panel-class="max-w-2xl"
     @close="$emit('update:show', false)"
   >
     <div class="bg-surface rounded-xl shadow-2xl p-6 w-full max-h-[80vh] flex flex-col">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-ink flex items-center gap-2">
+        <h2 class="text-lg font-bold text-ink flex items-center gap-2">
           <span v-if="source === 'local'">本地图标</span>
           <span v-else>网络图标</span>
           <span class="text-sm font-normal text-ink-muted">({{ candidates.length }}个匹配)</span>
-        </h3>
+        </h2>
         <div
           class="text-sm text-orange-500 font-medium bg-orange-50 px-2 py-1 rounded-full flex items-center gap-1"
         >

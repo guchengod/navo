@@ -475,18 +475,18 @@ const submit = async () => {
     :show="show"
     :z-index="50"
     close-on-overlay
-    overlay-class="bg-black/20 p-4"
+    overlay-class="bg-overlay-20 p-4"
     panel-class="max-w-md"
     @close="close"
   >
     <div
       class="rounded-2xl shadow-2xl w-full overflow-hidden"
-      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 border border-white/10' : 'bg-surface'"
+      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 border border-media-10' : 'bg-surface'"
     >
       <div
         class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface select-none"
       >
-        <h3 class="text-lg font-bold text-ink">{{ data ? "修改项目" : "添加新项目" }}</h3>
+        <h2 class="text-lg font-bold text-ink">{{ data ? "修改项目" : "添加新项目" }}</h2>
 
         <div class="flex items-center gap-2 ml-auto mr-4">
           <GroupSelector v-model="localGroupId" />
@@ -495,7 +495,7 @@ const submit = async () => {
           <label class="relative inline-flex items-center cursor-pointer">
             <input aria-label="公开显示" type="checkbox" v-model="form.isPublic" class="sr-only peer" />
             <div
-              class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-gray-900"
+              class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-preview-900"
             ></div>
           </label>
         </div>
@@ -671,7 +671,7 @@ const submit = async () => {
               + 备用地址
             </button>
           </label>
-          <input aria-label="内网链接 (选填，内网访问时优先跳转) + 备用地址"
+          <input aria-label="内网与备用链接"
             v-model="form.lanUrl"
             type="text"
             placeholder="http://192.168.1.x:8080"
@@ -790,8 +790,8 @@ const submit = async () => {
                   class="text-xs px-3 py-1.5 rounded-lg font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border"
                   :class="
                     saveIconToLocal
-                      ? 'bg-gray-900 text-white border-ink'
-                      : 'bg-surface text-ink-muted border-line-strong hover:border-gray-400'
+                      ? 'bg-preview-900 text-media border-ink'
+                      : 'bg-surface text-ink-muted border-line-strong hover:border-preview-400'
                   "
                 >
                   {{ saveIconToLocal ? "已缓存" : "缓存到本地" }}
@@ -944,7 +944,7 @@ const submit = async () => {
                 transform: 'scale(1.1)',
               }"
               :overlayStyle="{
-                backgroundColor: `rgba(0,0,0,${form.backgroundMask ?? 0.3})`,
+                backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${form.backgroundMask ?? 0.3} * 100%), transparent)`,
               }"
             />
 
@@ -1007,7 +1007,7 @@ const submit = async () => {
         <button
           @click="submit"
           :disabled="isSaving"
-          class="px-6 py-2 rounded-lg bg-gray-900 text-white hover:bg-black transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 text-sm font-medium"
+          class="px-6 py-2 rounded-lg bg-preview-900 text-media hover:bg-overlay transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] active:scale-95 text-sm font-medium"
         >
           {{ isSaving ? "保存中..." : data ? "保存修改" : "确认添加" }}
         </button>
@@ -1028,7 +1028,7 @@ const submit = async () => {
       :show="showIconCropper"
       :z-index="999"
       close-on-overlay
-      overlay-class="bg-black/60 p-4"
+      overlay-class="bg-overlay-60 p-4"
       panel-class="max-w-lg"
       @close="showIconCropper = false"
     >
@@ -1043,7 +1043,7 @@ const submit = async () => {
             &times;
           </button>
         </div>
-        <div class="flex-1 bg-gray-900 relative">
+        <div class="flex-1 bg-preview-900 relative">
           <VueCropper
             ref="iconCropperRef"
             :img="iconUploadImgUrl"
@@ -1056,7 +1056,7 @@ const submit = async () => {
             outputType="png"
           ></VueCropper>
         </div>
-        <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
+        <div class="px-4 py-2 bg-preview-800 flex items-center gap-3 border-t border-preview-700">
           <input aria-label="图标缩放"
             type="range"
             min="0.1"
@@ -1064,7 +1064,7 @@ const submit = async () => {
             step="0.1"
             :value="iconZoom"
             @input="onIconZoomChange"
-            class="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
+            class="flex-1 h-1 bg-preview-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
           />
           <span class="text-ink-muted text-xs font-mono w-10 text-right"
             >{{ Math.round(iconZoom * 100) }}%</span
@@ -1079,7 +1079,7 @@ const submit = async () => {
           </button>
           <button
             @click="confirmIconCrop"
-            class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="px-6 py-2 rounded-lg bg-blue-600 text-media hover:bg-blue-700 shadow-lg shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           >
             确认使用
           </button>
@@ -1091,7 +1091,7 @@ const submit = async () => {
 
 <style scoped>
 .night-settings {
-  color: #f8fafc;
+  color: var(--color-ref-f8fafc);
 }
 .night-settings :deep(.bg-surface\/90),
 .night-settings :deep(.bg-surface\/80),
@@ -1107,12 +1107,12 @@ const submit = async () => {
 .night-settings :deep(.bg-surface):hover,
 .night-settings :deep(.bg-surface-muted):hover,
 .night-settings :deep(.bg-surface-raised):hover {
-  background-color: rgba(15, 23, 42, 0.55) !important;
+  background-color: var(--color-ref-0f172a-55);
   }
 /* 夜间模式：侧栏等使用 hover:bg-surface-muted 的按钮悬停时用深色背景，避免与浅色文字同色 */
 .night-settings :deep(.hover\:bg-surface-muted):hover,
 .night-settings :deep(.hover\:bg-surface-raised):hover {
-  background-color: rgba(15, 23, 42, 0.55) !important;
+  background-color: var(--color-ref-0f172a-55);
   }
 .night-settings :deep(.text-ink),
 .night-settings :deep(.text-ink),
@@ -1120,17 +1120,17 @@ const submit = async () => {
 .night-settings :deep(.text-ink-secondary),
 .night-settings :deep(.text-ink-muted),
 .night-settings :deep(.text-ink-muted) {
-  color: #f8fafc !important;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
+  color: var(--color-ref-f8fafc);
+  text-shadow: 0 0 2px var(--color-media-60);
 }
 .night-settings :deep(.border-line),
 .night-settings :deep(.border-line),
 .night-settings :deep(.border-line-strong),
-.night-settings :deep(.border-gray-400) {
-  border-color: rgba(255, 255, 255, 0.12) !important;
+.night-settings :deep(.border-preview-400) {
+  border-color: var(--color-ref-ffffff-12);
 }
 .night-settings :deep(input::placeholder),
 .night-settings :deep(textarea::placeholder) {
-  color: rgba(248, 250, 252, 0.6);
+  color: var(--color-ref-f8fafc-60);
 }
 </style>

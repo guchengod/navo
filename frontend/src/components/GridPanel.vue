@@ -23,6 +23,7 @@ import { generateLayout, type GridLayoutItem } from "../utils/gridLayout";
 import type { NavItem, WidgetConfig, NavGroup } from "@/types";
 import OverlayMotion from "@/components/base/OverlayMotion.vue";
 import { isInternalNetwork, getNetworkConfig, computeEffectiveNetworkMode } from "@/utils/network";
+import { TOKEN_COLORS, formatRgbaChannels } from "@/utils/designTokens";
 import DOMPurify from "dompurify";
 const CHUNK_RELOAD_KEY = "flatnas:chunk-reload-at";
 const loadAsync = <T extends Component>(loader: AsyncComponentLoader<T>) =>
@@ -551,7 +552,7 @@ const rgbaFromHex = (hex: string, alpha: number) => {
   const rgb = hexToRgb(hex);
   if (!rgb) return null;
   const a = Math.max(0, Math.min(1, alpha));
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a})`;
+  return formatRgbaChannels(rgb.r, rgb.g, rgb.b, a);
 };
 
 const searchWidget = computed(() => {
@@ -560,14 +561,14 @@ const searchWidget = computed(() => {
   const any = store.widgets.find((w) => w.type === "search");
   return any as WidgetConfig | undefined;
 });
-const searchTextColor = computed(() => searchWidget.value?.textColor || "#111827");
+const searchTextColor = computed(() => searchWidget.value?.textColor || TOKEN_COLORS.ink);
 const searchBgAlpha = computed(() => {
   const raw = searchWidget.value?.opacity;
   if (typeof raw !== "number") return 0.9;
   return Math.max(0.1, Math.min(1, raw));
 });
 const searchPlaceholderColor = computed(
-  () => rgbaFromHex(searchTextColor.value, 0.55) || "rgba(107, 114, 128, 1)",
+  () => rgbaFromHex(searchTextColor.value, 0.55) || TOKEN_COLORS.inkFaint,
 );
 
 watch(
@@ -594,7 +595,7 @@ const processIcon = (iconStr: string) => {
   if (badColorRegex.test(fixed)) {
     fixed = fixed.replace(
       /class="([^"]*)\bfill-[a-z]+-(50|100|200)\b([^"]*)"/g,
-      'class="$1 $3" style="fill: #ffffff;"',
+      'class="$1 $3" style="fill: var(--color-media);"',
     );
   }
   return fixed;
@@ -1483,7 +1484,7 @@ const toggleDevTools = () => {
       .vue-devtools__anchor,
       .vue-devtools__trigger,
       [data-v-inspector-toggle] {
-        display: none !important;
+        display: none;
       }
     `;
     document.head.appendChild(newStyle);
@@ -3148,7 +3149,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flatnas-handshake-signal" style="display: none !important"></div>
+  <div class="flatnas-handshake-signal hidden"></div>
   <div
     class="min-h-dvh relative overflow-hidden flex flex-col pt-[env(safe-area-inset-top)]"
     :class="{ 'empire-theme': store.appConfig.empireMode }"
@@ -3157,7 +3158,7 @@ onUnmounted(() => {
     <Transition :css="false" @enter="enterFade" @leave="leaveFade">
       <div
         v-if="apiUpdateError"
-        class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500/90 text-white px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-[90vw]"
+        class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-red-500/90 text-media px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium max-w-[90vw]"
       >
         <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -3189,7 +3190,7 @@ onUnmounted(() => {
       <div
         v-if="store.appConfig.empireMode"
         class="absolute inset-0 z-20"
-        style="background: radial-gradient(circle at 50% 50%, #2a2a2a, #000000)"
+        style="background: radial-gradient(circle at 50% 50%, var(--color-ref-2a2a2a), var(--color-overlay))"
       >
         <div
           class="absolute inset-0 opacity-30"
@@ -3232,7 +3233,7 @@ onUnmounted(() => {
       <!-- 深度雾层 -->
       <div
         v-if="showFogEffect"
-        class="absolute inset-0 bg-gradient-to-b from-black/30 to-black/60 pointer-events-none"
+        class="absolute inset-0 bg-gradient-to-b from-overlay-30 to-overlay-60 pointer-events-none"
       ></div>
 
       <canvas
@@ -3246,7 +3247,7 @@ onUnmounted(() => {
         class="absolute inset-0 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
         :class="(store.appConfig.enableMobileWallpaper ?? true) ? (isMobile ? 'hidden' : 'block') : 'block'"
         :style="{
-          backgroundColor: `rgba(0,0,0,${effectiveBackgroundMask})`,
+          backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${effectiveBackgroundMask} * 100%), transparent)`,
         }"
       ></div>
 
@@ -3255,7 +3256,7 @@ onUnmounted(() => {
         class="absolute inset-0 transition-colors duration-300" :class="isMobile ? 'block' : 'hidden'"
         v-if="store.appConfig.enableMobileWallpaper ?? true"
         :style="{
-          backgroundColor: `rgba(0,0,0,${effectiveMobileBackgroundMask})`,
+          backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${effectiveMobileBackgroundMask} * 100%), transparent)`,
         }"
       ></div>
     </div>
@@ -3277,15 +3278,15 @@ onUnmounted(() => {
           store.appConfig.background || store.appConfig.solidBackgroundColor
             ? 'transparent'
             : 'var(--color-surface-muted)',
-        '--group-title-color': store.appConfig.groupTitleColor || '#ffffff',
+        '--group-title-color': store.appConfig.groupTitleColor || 'var(--color-media)',
         '--card-bg-color': store.appConfig.cardBgColor || 'transparent',
         '--card-border-color': store.appConfig.cardBorderColor || 'transparent',
         '--card-border-hover-color':
           store.appConfig.cardBorderColor && store.appConfig.cardBorderColor !== 'transparent'
             ? store.appConfig.cardBorderColor
             : store.appConfig.background || store.appConfig.solidBackgroundColor
-              ? 'rgba(255, 255, 255, 0.35)'
-              : 'rgba(15, 23, 42, 0.12)',
+              ? 'var(--color-media-35)'
+              : 'var(--color-ref-0f172a-12)',
         paddingLeft:
           isSidebarEnabled && !isMobile ? (sidebarCollapsed ? '100px' : '288px') : undefined,
       }"
@@ -3296,7 +3297,7 @@ onUnmounted(() => {
           :class="isWebPaginationMode ? 'mb-4' : 'mb-4'"
         >
           <div
-            class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 flex-shrink-0 relative z-[60] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 pointer-events-none"
+            class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 sm:gap-4 max-w-full min-w-0 flex-shrink-0 relative z-[60] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 pointer-events-none"
             :style="{ order: isHeaderRowLayout && store.appConfig.titleAlign === 'right' ? 2 : 0 }"
           >
             <h1
@@ -3304,13 +3305,13 @@ onUnmounted(() => {
               :style="{
                 fontSize: store.appConfig.titleSize + 'px',
                 color: store.appConfig.titleColor,
-                textShadow: store.appConfig.background ? '0 2px 8px rgba(0,0,0,0.5)' : 'none',
+                textShadow: store.appConfig.background ? '0 2px 8px var(--color-overlay-50)' : 'none',
               }"
             >
               {{ store.appConfig.customTitle }}
             </h1>
             <div
-              class="items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 pointer-events-auto"
+              class="flex-wrap justify-center items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 max-w-full min-w-0 pointer-events-auto"
               :class="store.appConfig.hideHeaderOnMobile ? 'hidden xl:flex' : 'flex'"
             >
               <button aria-label="打开设置"
@@ -3336,7 +3337,7 @@ onUnmounted(() => {
                 class="xl:hidden px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="
                   isEditMode
-                    ? 'bg-red-500 text-white'
+                    ? 'bg-red-500 text-media'
                     : 'bg-surface-raised text-ink-muted hover:bg-line'
                 "
               >
@@ -3387,8 +3388,8 @@ onUnmounted(() => {
                 class="px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="[
                   store.isLogged
-                    ? 'bg-red-500 text-white hover:bg-red-600'
-                    : 'bg-surface-raised text-ink-muted hover:bg-blue-500 hover:text-white',
+                    ? 'bg-red-500 text-media hover:bg-red-600'
+                    : 'bg-surface-raised text-ink-muted hover:bg-blue-500 hover:text-media',
                 ]"
               >
                 {{ store.isLogged ? "退出" : "登录" }}
@@ -3402,11 +3403,11 @@ onUnmounted(() => {
             :class="isWideLayout ? 'xl:w-[32rem]' : 'xl:w-64'"
           >
             <form
-              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-white/40 flex items-center p-1 flatnas-search-form"
+              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-media-40 flex items-center p-1 flatnas-search-form"
               :style="{
                 width: '100%',
                 height: '44px',
-                backgroundColor: `rgba(255, 255, 255, ${searchBgAlpha})`,
+                backgroundColor: `color-mix(in srgb, var(--color-media) calc(${searchBgAlpha} * 100%), transparent)`,
                 '--flatnas-search-text-color': searchTextColor,
                 '--flatnas-search-placeholder-color': searchPlaceholderColor,
               }"
@@ -3456,7 +3457,7 @@ onUnmounted(() => {
             />
             <button aria-label="打开设置"
               @click="openSettings"
-              class="hidden xl:flex pointer-events-auto rounded-xl text-white items-center justify-center transition-colors w-11 h-11 bg-transparent xl:bg-surface/20 xl:hover:bg-surface/40 border-0 xl:border xl:border-white/20 shadow-none xl:shadow-sm"
+              class="hidden xl:flex pointer-events-auto rounded-xl text-media items-center justify-center transition-colors w-11 h-11 bg-transparent xl:bg-surface/20 xl:hover:bg-surface/40 border-0 xl:border xl:border-media-20 shadow-none xl:shadow-sm"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -3477,8 +3478,8 @@ onUnmounted(() => {
               class="hidden xl:block pointer-events-auto rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               :class="
                 isEditMode
-                  ? 'bg-red-500 text-white px-4 py-2 shadow-sm'
-                  : 'bg-transparent text-white/70 hover:text-white xl:bg-surface xl:text-ink-secondary xl:hover:bg-surface-muted px-2 py-1 xl:px-4 xl:py-2 xl:shadow-sm shadow-none'
+                  ? 'bg-red-500 text-media px-4 py-2 shadow-sm'
+                  : 'bg-transparent text-media-70 hover:text-media xl:bg-surface xl:text-ink-secondary xl:hover:bg-surface-muted px-2 py-1 xl:px-4 xl:py-2 xl:shadow-sm shadow-none'
               "
             >
               {{ isEditMode ? "完成" : "编辑" }}
@@ -3490,18 +3491,18 @@ onUnmounted(() => {
               class="hidden xl:flex pointer-events-auto rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] items-center gap-1.5 px-4 py-2"
               :class="
                 store.hasUnsavedChanges
-                  ? 'bg-amber-500 text-white shadow-sm hover:bg-amber-600'
-                  : 'bg-surface/20 text-white/70 hover:bg-surface/30'
+                  ? 'bg-amber-500 text-media shadow-sm hover:bg-amber-600'
+                  : 'bg-surface/20 text-media-70 hover:bg-surface/30'
               "
               title="保存配置到服务端"
             >
-              <span v-if="store.isSaving" class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span v-if="store.isSaving" class="w-3 h-3 border-2 border-media border-t-transparent rounded-full animate-spin" />
               {{ store.isSaving ? "保存中…" : "保存" }}
             </button>
             <button
               v-if="store.isLogged && isEditMode"
               @click="addDivCardWidget"
-              class="hidden xl:flex pointer-events-auto rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-blue-500 text-white px-4 py-2 shadow-sm hover:bg-blue-600"
+              class="hidden xl:flex pointer-events-auto rounded-lg text-sm font-medium transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-blue-500 text-media px-4 py-2 shadow-sm hover:bg-blue-600"
             >
               新建卡片
             </button>
@@ -3526,7 +3527,7 @@ onUnmounted(() => {
             :margin="gridMargin"
             @layout-updated="handleScaledLayoutUpdated"
             :class="[
-              'text-white select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300',
+              'text-media select-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300',
               activeResizeWidgetId ? 'smooth-size' : '',
             ]"
           >
@@ -3561,7 +3562,7 @@ onUnmounted(() => {
             <button
               v-if="isEditMode && widget.type === 'div-card'"
               @click.stop="deleteDivCardWidget(widget.id)"
-              class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-red-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+              class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-media rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-red-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             >
               ✕
             </button>
@@ -3572,7 +3573,7 @@ onUnmounted(() => {
               @pointermove="onWidgetHandlePointerMove"
               @pointerup="onWidgetHandlePointerUp"
               @pointercancel="onWidgetHandlePointerUp"
-              class="widget-drag-handle absolute bottom-2 right-2 w-8 h-8 bg-blue-500 text-white rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-blue-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] touch-none"
+              class="widget-drag-handle absolute bottom-2 right-2 w-8 h-8 bg-blue-500 text-media rounded-lg flex items-center justify-center shadow-lg z-50 hover:bg-blue-600 hover:scale-110 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] touch-none"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -3603,15 +3604,15 @@ onUnmounted(() => {
               @click.stop="handleDivCardClick(widget)"
               @mousedown.right.prevent.stop="handleDivCardContextMenuPointerDown($event, widget)"
               @contextmenu.prevent.stop="handleDivCardContextMenu($event, widget)"
-              class="div-card-click-target w-full h-full p-3 rounded-2xl border text-white flex flex-col justify-center items-center text-center relative overflow-hidden group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
+              class="div-card-click-target w-full h-full p-3 rounded-2xl border text-media flex flex-col justify-center items-center text-center relative overflow-hidden group transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
               :class="[
                 widget.data?.backgroundImage
-                  ? 'border-white/20 bg-surface/10'
+                  ? 'border-media-20 bg-surface/10'
                   : 'border-transparent bg-transparent',
                 store.appConfig.mouseHoverEffect === 'lift'
                   ? 'hover:-translate-y-1 hover:shadow-lg'
                   : store.appConfig.mouseHoverEffect === 'glow'
-                    ? 'hover:shadow-[0_0_15px_rgba(168,85,247,0.5)]'
+                    ? 'hover:shadow-[0_0_15px_var(--color-ref-a855f7-50)]'
                     : ''
               ]"
             >
@@ -3631,7 +3632,7 @@ onUnmounted(() => {
                 <div
                   class="absolute inset-0"
                   :style="{
-                    backgroundColor: `rgba(0,0,0,${widget.data.backgroundMask ?? 0.3})`,
+                    backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${widget.data.backgroundMask ?? 0.3} * 100%), transparent)`,
                   }"
                 ></div>
               </div>
@@ -3652,8 +3653,8 @@ onUnmounted(() => {
                   :bgClass="
                     widget.data.color &&
                     !widget.data.color.includes('sky') &&
-                    widget.data.color !== '#000000' &&
-                    widget.data.color !== 'bg-black'
+                    widget.data.color !== TOKEN_COLORS.black &&
+                    widget.data.color !== 'bg-overlay'
                       ? widget.data.color
                       : 'bg-surface'
                   "
@@ -3666,8 +3667,8 @@ onUnmounted(() => {
               <div
                 class="text-sm font-semibold tracking-wide relative z-10 truncate w-full px-2"
                 :style="{
-                  color: widget.data?.titleColor || '#ffffff',
-                  textShadow: widget.data?.backgroundImage ? '0 2px 4px rgba(0,0,0,0.8)' : 'none',
+                  color: widget.data?.titleColor || 'var(--color-media)',
+                  textShadow: widget.data?.backgroundImage ? '0 2px 4px var(--color-overlay-80)' : 'none',
                 }"
               >
                 {{ widget.data?.title || "div 卡片" }}
@@ -3682,10 +3683,10 @@ onUnmounted(() => {
             </div>
             <div
               v-else-if="widget.type === 'ip'"
-              class="w-full h-full p-3 rounded-2xl border border-white/10 flex flex-col items-center transition-colors text-center text-white"
+              class="w-full h-full p-3 rounded-2xl border border-media-10 flex flex-col items-center transition-colors text-center text-media"
               :style="{
-                backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
-                color: '#fff',
+                backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))} * 100%), transparent)`,
+                color: 'var(--color-media)',
               }"
             >
               <div
@@ -3724,13 +3725,13 @@ onUnmounted(() => {
               <div class="flex items-center justify-center gap-2 w-full flex-1">
                 <span class="text-[0.75rem] opacity-70 uppercase">PING测试</span>
                 <div
-                  class="text-base font-mono font-medium text-white/90 bg-surface/20 border border-white/20 px-2 py-0.5 rounded"
+                  class="text-base font-mono font-medium text-media-90 bg-surface/20 border border-media-20 px-2 py-0.5 rounded"
                 >
                   {{ ipInfo.baiduLatency }}
                 </div>
                 <button
                   @click="fetchIp(true)"
-                  class="text-[0.75rem] text-white/80 bg-surface/20 px-2.5 py-0.5 rounded hover:bg-surface/30 transition-colors"
+                  class="text-[0.75rem] text-media-80 bg-surface/20 px-2.5 py-0.5 rounded hover:bg-surface/30 transition-colors"
                 >
                   刷新
                 </button>
@@ -3786,11 +3787,11 @@ onUnmounted(() => {
               v-for="group in displayGroups"
               :key="group.id"
               type="button"
-              class="shrink-0 h-9 px-3 rounded-lg text-sm font-medium transition-colors border border-transparent text-white/75 hover:bg-surface/12 hover:text-white/90 active:bg-surface/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35"
+              class="shrink-0 h-9 px-3 rounded-lg text-sm font-medium transition-colors border border-transparent text-media-75 hover:bg-surface/12 hover:text-media-90 active:bg-surface/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-media-35"
               :class="[
-                activePaginationGroupId === group.id ? 'bg-surface/20 border-white/35 text-white' : '',
+                activePaginationGroupId === group.id ? 'bg-surface/20 border-media-35 text-media' : '',
                 paginationPreviewId === group.id
-                  ? 'border-dashed border-white/40 bg-surface/10 text-white/90'
+                  ? 'border-dashed border-media-40 bg-surface/10 text-media-90'
                   : '',
               ]"
               @click="selectPaginationGroup(group.id)"
@@ -3799,7 +3800,7 @@ onUnmounted(() => {
             </button>
           </VueDraggable>
 
-          <span class="shrink-0 px-1 font-mono text-xs font-semibold text-white/55">
+          <span class="shrink-0 px-1 font-mono text-xs font-semibold text-media-55">
             {{ paginationPosition }} / {{ displayGroups.length }}
           </span>
           <button
@@ -3830,7 +3831,7 @@ onUnmounted(() => {
             <button
               data-testid="add-group-btn"
               @click="store.addGroup"
-              class="bg-surface/10 hover:bg-surface/20 text-white border border-white/20 px-6 py-2 rounded-lg font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2 shadow-lg"
+              class="bg-surface/10 hover:bg-surface/20 text-media border border-media-20 px-6 py-2 rounded-lg font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-2 shadow-lg"
             >
               新建分组
             </button>
@@ -3873,7 +3874,7 @@ onUnmounted(() => {
             >
               <div
                 v-if="isEditMode"
-                class="group-handle cursor-move text-white/50 hover:text-white p-1 select-none text-xl"
+                class="group-handle cursor-move text-media-50 hover:text-media p-1 select-none text-xl"
               >
                 ⋮⋮
               </div>
@@ -3893,7 +3894,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged"
                   @click="openAddModal(group.id)"
-                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-media flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-10"
                   title="添加卡片"
                 >
                   <svg
@@ -3915,7 +3916,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged"
                   @click.stop="toggleGroupSettings(group.id)"
-                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-white flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-surface/30 text-media flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-10"
                   title="分组设置"
                 >
                   <svg
@@ -3943,7 +3944,7 @@ onUnmounted(() => {
                 <button
                   v-if="store.isLogged && isEditMode"
                   @click="openGroupDeleteConfirm(group.id)"
-                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-red-500 hover:text-white text-white/50 flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/10"
+                  class="w-7 h-7 rounded-lg bg-surface/10 hover:bg-red-500 hover:text-media text-media-50 flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-10"
                   title="删除分组"
                 >
                   <svg
@@ -3979,7 +3980,7 @@ onUnmounted(() => {
               :disabled="!isEditMode || !!searchText"
               class="grid transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 min-h-[6.25rem] rounded-xl"
               :class="
-                isEditMode ? 'bg-surface/5 border-2 border-dashed border-white/20 p-2 md:p-4' : ''
+                isEditMode ? 'bg-surface/5 border-2 border-dashed border-media-20 p-2 md:p-4' : ''
               "
               :style="{
                 gap: getLayoutConfig(group).gap + 'px',
@@ -4024,7 +4025,7 @@ onUnmounted(() => {
                   store.appConfig.mouseHoverEffect === 'lift'
                     ? 'hover:-translate-y-1 hover:shadow-lg'
                     : store.appConfig.mouseHoverEffect === 'glow'
-                      ? 'hover:shadow-[0_0_15px_rgba(168,85,247,0.5)]'
+                      ? 'hover:shadow-[0_0_15px_var(--color-ref-a855f7-50)]'
                       : store.appConfig.mouseHoverEffect === 'none'
                         ? ''
                         : 'hover:scale-105 active:scale-95',
@@ -4057,7 +4058,7 @@ onUnmounted(() => {
                   <div
                     class="absolute inset-0"
                     :style="{
-                      backgroundColor: `rgba(0,0,0,${item.backgroundImage ? (item.backgroundMask ?? 0.3) : (group.backgroundMask ?? 0.3)})`,
+                      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${item.backgroundImage ? (item.backgroundMask ?? 0.3) : (group.backgroundMask ?? 0.3)} * 100%), transparent)`,
                     }"
                   ></div>
                 </div>
@@ -4073,14 +4074,14 @@ onUnmounted(() => {
                       getContainerStatus(item)?.hasUpdate &&
                       (!item.containerId || !isUpdating.has(item.containerId))
                     "
-                    class="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-red-500 z-50 shadow-[0_0_4px_rgba(239,68,68,0.8)] border border-white/40 animate-pulse"
+                    class="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-red-500 z-50 shadow-[0_0_4px_var(--color-ref-ef4444-80)] border border-media-40 animate-pulse"
                     title="Container Image Update Available"
                   ></div>
 
                   <!-- Updating Indicator -->
                   <div
                     v-if="item.containerId && isUpdating.has(item.containerId)"
-                    class="absolute inset-0 z-[60] flex items-center justify-center bg-black/10"
+                    class="absolute inset-0 z-[60] flex items-center justify-center bg-overlay-10"
                   >
                     <div
                       class="animate-spin w-8 h-8 border-4 border-yellow-400 border-t-transparent rounded-full"
@@ -4111,7 +4112,7 @@ onUnmounted(() => {
                     >
                       <path
                         d="M719.768116 237.449275H304.231884a59.362319 59.362319 0 0 0-59.362319 59.362319v415.536232a59.362319 59.362319 0 0 0 59.362319 59.362319h415.536232a59.362319 59.362319 0 0 0 59.362319-59.362319V296.811594a59.362319 59.362319 0 0 0-59.362319-59.362319z m0 474.898551H304.231884V296.811594h415.536232v415.536232z m267.130435-237.449275a29.681159 29.681159 0 0 0 0-59.362319h-103.884058v-89.043478h103.884058a29.681159 29.681159 0 0 0 0-59.362319h-103.884058v-50.265044A78.313739 78.313739 0 0 0 801.391304 133.565217H764.289855V29.681159a29.681159 29.681159 0 0 0-59.362319 0v103.884058h-89.043478V29.681159a29.681159 29.681159 0 0 0-59.362319 0v103.884058h-89.043478V29.681159a29.681159 29.681159 0 0 0-59.362319 0v103.884058h-37.101449C173.516058 133.565217 126.144928 167.698551 126.144928 216.865391V267.130435H37.101449a29.681159 29.681159 0 0 0 0 59.362319h89.043479v89.043478H37.101449a29.681159 29.681159 0 0 0 0 59.362319h89.043479v89.043478H37.101449a29.681159 29.681159 0 0 0 0 59.362319h89.043479v89.043478H37.101449a29.681159 29.681159 0 0 0 0 59.362319h89.043479v23.937855A100.826899 100.826899 0 0 0 222.608696 890.434783H259.710145v103.884058a29.681159 29.681159 0 0 0 59.362319 0v-103.884058h89.043478v103.884058a29.681159 29.681159 0 0 0 59.362319 0v-103.884058h89.043478v103.884058a29.681159 29.681159 0 0 0 59.362319 0v-103.884058h37.101449c49.092638 0 81.623188-45.694145 81.623189-94.786783V771.710145h103.884058a29.681159 29.681159 0 0 0 0-59.362319h-103.884058v-89.043478h103.884058a29.681159 29.681159 0 0 0 0-59.362319h-103.884058v-89.043478h103.884058zM823.652174 801.391304a29.681159 29.681159 0 0 1-29.68116 29.68116H215.188406a29.681159 29.681159 0 0 1-29.68116-29.68116V222.608696a29.681159 29.681159 0 0 1 29.68116-29.68116h578.782608a29.681159 29.681159 0 0 1 29.68116 29.68116v578.782608z"
-                        fill="#465975"
+                        fill="var(--color-ref-465975)"
                         p-id="8932"
                       ></path>
                     </svg>
@@ -4143,7 +4144,7 @@ onUnmounted(() => {
                     >
                       <path
                         d="M85.333333 213.333333a42.666667 42.666667 0 0 0-42.666666 42.666667v384a42.666667 42.666667 0 0 0 42.666666 42.666667v85.333333a42.666667 42.666667 0 0 0 42.666667 42.666667h316.330667l42.666666-42.666667h50.005334l42.666666 42.666667H896a42.666667 42.666667 0 0 0 42.666667-42.666667v-85.333333a42.666667 42.666667 0 0 0 42.666666-42.666667V256a42.666667 42.666667 0 0 0-42.666666-42.666667H85.333333z m768 469.333334v42.666666h-238.336l-42.666666-42.666666H853.333333z m-401.664 0l-42.666666 42.666666H170.666667v-42.666666h281.002666zM128 597.333333V298.666667h768v298.666666H128z m85.333333-213.333333h85.333334v128H213.333333V384z m256 0H384v128h85.333333V384z m85.333334 0h85.333333v128h-85.333333V384z m256 0h-85.333334v128h85.333334V384z"
-                        fill="#465975"
+                        fill="var(--color-ref-465975)"
                         p-id="4801"
                       ></path>
                     </svg>
@@ -4175,8 +4176,8 @@ onUnmounted(() => {
                       :bgClass="
                         item.color &&
                         !item.color.includes('sky') &&
-                        item.color !== '#000000' &&
-                        item.color !== 'bg-black'
+                        item.color !== TOKEN_COLORS.black &&
+                        item.color !== 'bg-overlay'
                           ? item.color
                           : 'bg-surface'
                       "
@@ -4189,7 +4190,7 @@ onUnmounted(() => {
                   <!-- Container Status Indicator -->
                   <div
                     v-if="getContainerStatus(item)"
-                    class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-white z-20"
+                    class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-media z-20"
                     :class="
                       getContainerStatus(item)?.state === 'running' ? 'bg-green-500' : 'bg-ink-faint'
                     "
@@ -4206,18 +4207,23 @@ onUnmounted(() => {
                       v-for="(url, idx) in item.backupUrls"
                       :key="'wan-' + idx"
                       @click.stop="openBackupUrl(url)"
-                      class="flex items-center justify-center rounded-full bg-blue-600 text-white font-sans font-bold cursor-pointer hover:scale-110 hover:bg-blue-500 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/50"
+                      class="group flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center"
                       :style="{
-                        width: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
-                        height: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
-                        fontSize: Math.max(10, getLayoutConfig(group).iconSize * 0.14) + 'px',
-                        lineHeight: 1,
+                        margin: `-${(44 - Math.max(16, getLayoutConfig(group).iconSize * 0.22)) / 2}px`,
                       }"
                       :title="
                         typeof url === 'string' ? '外网: ' + url : url.name || '外网: ' + url.url
                       "
                     >
-                      {{ idx + 1 }}
+                      <span
+                        class="flex items-center justify-center rounded-full bg-blue-600 text-media font-sans font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-50 group-hover:scale-110 group-hover:bg-blue-500"
+                        :style="{
+                          width: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
+                          height: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
+                          fontSize: Math.max(10, getLayoutConfig(group).iconSize * 0.14) + 'px',
+                          lineHeight: 1,
+                        }"
+                      >{{ idx + 1 }}</span>
                     </div>
                   </div>
 
@@ -4230,18 +4236,23 @@ onUnmounted(() => {
                       v-for="(url, idx) in item.backupLanUrls"
                       :key="'lan-' + idx"
                       @click.stop="openBackupUrl(url)"
-                      class="flex items-center justify-center rounded-full bg-green-600 text-white font-sans font-bold cursor-pointer hover:scale-110 hover:bg-green-500 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-white/50"
+                      class="group flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center"
                       :style="{
-                        width: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
-                        height: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
-                        fontSize: Math.max(10, getLayoutConfig(group).iconSize * 0.14) + 'px',
-                        lineHeight: 1,
+                        margin: `-${(44 - Math.max(16, getLayoutConfig(group).iconSize * 0.22)) / 2}px`,
                       }"
                       :title="
                         typeof url === 'string' ? '内网: ' + url : url.name || '内网: ' + url.url
                       "
                     >
-                      {{ idx + 1 }}
+                      <span
+                        class="flex items-center justify-center rounded-full bg-green-600 text-media font-sans font-bold transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-sm border border-media-50 group-hover:scale-110 group-hover:bg-green-500"
+                        :style="{
+                          width: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
+                          height: Math.max(16, getLayoutConfig(group).iconSize * 0.22) + 'px',
+                          fontSize: Math.max(10, getLayoutConfig(group).iconSize * 0.14) + 'px',
+                          lineHeight: 1,
+                        }"
+                      >{{ idx + 1 }}</span>
                     </div>
                   </div>
                 </div>
@@ -4263,12 +4274,12 @@ onUnmounted(() => {
                       color:
                         item.titleColor ||
                         (item.backgroundImage || group.backgroundImage
-                          ? '#ffffff'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'),
+                          ? 'var(--color-media)'
+                          : group.cardTitleColor || store.appConfig.cardTitleColor || 'var(--color-preview-900)'),
                       fontSize: group.cardTitleSize ? group.cardTitleSize + 'px' : undefined,
                       textShadow:
                         item.backgroundImage || group.backgroundImage
-                          ? '0 1px 2px rgba(0,0,0,0.8)'
+                          ? '0 1px 2px var(--color-overlay-80)'
                           : 'none',
                       opacity:
                         item.description1 || (!item.description2 && !item.description3) ? 1 : 0.5,
@@ -4285,11 +4296,11 @@ onUnmounted(() => {
                       color:
                         item.titleColor ||
                         (item.backgroundImage || group.backgroundImage
-                          ? '#ffffff'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#374151'),
+                          ? 'var(--color-media)'
+                          : group.cardTitleColor || store.appConfig.cardTitleColor || 'var(--color-preview-700)'),
                       textShadow:
                         item.backgroundImage || group.backgroundImage
-                          ? '0 1px 2px rgba(0,0,0,0.8)'
+                          ? '0 1px 2px var(--color-overlay-80)'
                           : 'none',
                     }"
                   >
@@ -4321,11 +4332,11 @@ onUnmounted(() => {
                     :style="{
                       color:
                         item.backgroundImage || group.backgroundImage
-                          ? '#e5e7eb'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#4b5563',
+                          ? 'var(--color-preview-200)'
+                          : group.cardTitleColor || store.appConfig.cardTitleColor || 'var(--color-preview-600)',
                       textShadow:
                         item.backgroundImage || group.backgroundImage
-                          ? '0 1px 2px rgba(0,0,0,0.8)'
+                          ? '0 1px 2px var(--color-overlay-80)'
                           : 'none',
                     }"
                   >
@@ -4338,11 +4349,11 @@ onUnmounted(() => {
                     :style="{
                       color:
                         item.backgroundImage || group.backgroundImage
-                          ? '#d1d5db'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#6b7280',
+                          ? 'var(--color-preview-300)'
+                          : group.cardTitleColor || store.appConfig.cardTitleColor || 'var(--color-preview-500)',
                       textShadow:
                         item.backgroundImage || group.backgroundImage
-                          ? '0 1px 2px rgba(0,0,0,0.8)'
+                          ? '0 1px 2px var(--color-overlay-80)'
                           : 'none',
                     }"
                   >
@@ -4359,12 +4370,12 @@ onUnmounted(() => {
                     color:
                       item.titleColor ||
                       (item.backgroundImage || group.backgroundImage
-                        ? '#ffffff'
-                        : group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'),
+                        ? 'var(--color-media)'
+                        : group.cardTitleColor || store.appConfig.cardTitleColor || 'var(--color-preview-900)'),
                     fontSize: group.cardTitleSize ? group.cardTitleSize + 'px' : undefined,
                     textShadow:
                       item.backgroundImage || group.backgroundImage
-                        ? '0 2px 4px rgba(0,0,0,0.8)'
+                        ? '0 2px 4px var(--color-overlay-80)'
                         : 'none',
                   }"
                 >
@@ -4404,14 +4415,14 @@ onUnmounted(() => {
       >
         <!-- Left: Visitor Stats -->
         <div
-          class="flex-1 flex items-center justify-start gap-4"
+          class="flex-1 min-w-0 flex flex-wrap items-center justify-start gap-4"
           :class="{ '!justify-center order-last': isMobile }"
         >
 
           <div
             v-if="store.appConfig.showFooterStats"
-            class="flex gap-4 select-none"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
+            class="flex flex-wrap gap-4 select-none"
+            :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
           >
             <div class="flex flex-col gap-1">
               <span>{{ $t('footer.visitorStats') }}</span>
@@ -4431,17 +4442,17 @@ onUnmounted(() => {
         </div>
 
         <!-- Center: Custom HTML -->
-        <div class="flex-1 flex justify-center px-4">
+        <div class="flex-1 min-w-0 flex flex-wrap justify-center px-4">
           <div
             v-if="store.appConfig.footerHtml"
             v-html="sanitizedFooterHtml"
             class="text-center"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
+            :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
           ></div>
         </div>
 
         <!-- Right: Quote -->
-        <div class="flex-1 flex justify-end" :class="{ '!justify-center order-first': isMobile }">
+        <div class="flex-1 min-w-0 flex flex-wrap justify-end" :class="{ '!justify-center order-first': isMobile }">
           <div v-pressable
             v-if="checkVisible(store.widgets.find((w) => w.id === 'w7'))"
             class="text-right max-w-md cursor-pointer hover:opacity-80 transition-opacity select-none"
@@ -4451,14 +4462,14 @@ onUnmounted(() => {
           >
             <p
               class="font-serif italic mb-1 opacity-70"
-              :class="store.appConfig.background ? 'text-white shadow-text' : 'text-ink-secondary'"
+              :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
               style="font-size: 1.25em"
             >
               “ {{ hitokoto.hitokoto }} ”
             </p>
             <p
               class="opacity-70"
-              :class="store.appConfig.background ? 'text-white/80 shadow-text' : 'text-ink-muted'"
+              :class="store.appConfig.background ? 'text-media-80 shadow-text' : 'text-ink-muted'"
             >
               —— {{ hitokoto.from }}
             </p>
@@ -4647,7 +4658,7 @@ onUnmounted(() => {
       :show="showDeleteConfirm"
       :z-index="60"
       close-on-overlay
-      overlay-class="bg-black/50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      overlay-class="bg-overlay-50 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
       panel-class="max-w-sm"
       @close="showDeleteConfirm = false"
     >
@@ -4667,7 +4678,7 @@ onUnmounted(() => {
           </button>
           <button
             @click="confirmDelete"
-            class="px-4 py-2 min-h-[2.75rem] rounded-lg bg-red-500 text-white hover:bg-red-600 font-medium shadow-sm transition-colors flex items-center gap-1"
+            class="px-4 py-2 min-h-[2.75rem] rounded-lg bg-red-500 text-media hover:bg-red-600 font-medium shadow-sm transition-colors flex items-center gap-1"
           >
             删除
           </button>
@@ -4700,9 +4711,9 @@ onUnmounted(() => {
   position: fixed;
   top: 10px;
   z-index: 40;
-  background: rgba(12, 17, 27, 0.46);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 44px -24px rgba(2, 6, 16, 0.7), 0 2px 8px rgba(2, 6, 16, 0.22);
+  background: var(--color-ref-0c111b-46);
+  border-color: var(--color-ref-ffffff-14);
+  box-shadow: 0 20px 44px -24px var(--color-ref-020610-70), 0 2px 8px var(--color-ref-020610-22);
   }
 
 .flatnas-pager-arrow {
@@ -4714,18 +4725,18 @@ onUnmounted(() => {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-media-70);
   cursor: pointer;
   transition: background 220ms ease-out, color 220ms ease-out;
 }
 
 .flatnas-pager-arrow:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.95);
+  background: var(--color-ref-ffffff-12);
+  color: var(--color-ref-ffffff-95);
 }
 
 .flatnas-pager-arrow:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline: 2px solid var(--color-media-60);
   outline-offset: 2px;
 }
 
@@ -4740,18 +4751,18 @@ onUnmounted(() => {
 
 .ghost {
   opacity: 0.4;
-  background: rgba(255, 255, 255, 0.5);
-  border: 2px dashed #9ca3af;
+  background: var(--color-media-50);
+  border: 2px dashed var(--color-preview-400);
 }
 .shadow-text {
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 4px var(--color-overlay-60);
 }
 .flatnas-search-input,
 .flatnas-search-select {
-  color: var(--flatnas-search-text-color, #111827);
+  color: var(--flatnas-search-text-color, var(--color-preview-900));
 }
 .flatnas-search-input::placeholder {
-  color: var(--flatnas-search-placeholder-color, rgba(107, 114, 128, 1));
+  color: var(--flatnas-search-placeholder-color, var(--color-ref-6b7280));
 }
 .card-item {
   border-color: var(--card-border-color);
@@ -4764,7 +4775,7 @@ onUnmounted(() => {
   border-color: var(--card-border-hover-color);
 }
 [contenteditable]:focus {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--color-media-20);
 }
 .fade-enter-active,
 .fade-leave-active {
@@ -4787,9 +4798,9 @@ onUnmounted(() => {
 
 .weather-fog-layer {
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(200, 220, 255, 0.35), transparent 55%),
-    radial-gradient(circle at 70% 60%, rgba(180, 210, 255, 0.4), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(120, 140, 170, 0.35));
+    radial-gradient(circle at 20% 30%, var(--color-ref-c8dcff-35), transparent 55%),
+    radial-gradient(circle at 70% 60%, var(--color-ref-b4d2ff-40), transparent 60%),
+    linear-gradient(180deg, var(--color-media-20), var(--color-ref-788caa-35));
   filter: blur(12px);
 
 }
@@ -4801,19 +4812,19 @@ onUnmounted(() => {
 :deep(path[class*="fill-sky-100"]),
 :deep(path[class*="fill-blue-100"]),
 :deep(path[class*="fill-blue-50"]),
-:deep(path[class*="fill-gray-100"]),
+:deep(path[class*="fill-preview-100"]),
 :deep(path[class*="fill-purple-100"]),
 :deep(path[class*="fill-green-100"]),
 :deep(path[class*="fill-red-100"]),
 :deep(path[class*="fill-yellow-100"]),
 :deep(path[class*="fill-orange-100"]) {
-  fill: #ffffff !important;
+  fill: var(--color-media) !important;
 }
 
 .empire-theme {
-  --group-title-color: #ffd700 !important;
-  --card-title-color: #ffd700 !important;
-  color: #ffd700 !important;
+  --group-title-color: var(--color-ref-ffd700) !important;
+  --card-title-color: var(--color-ref-ffd700) !important;
+  color: var(--color-ref-ffd700) !important;
 }
 
 .empire-theme :deep(.text-ink),
@@ -4822,34 +4833,34 @@ onUnmounted(() => {
 .empire-theme :deep(.text-ink-secondary),
 .empire-theme :deep(.text-ink-muted),
 .empire-theme :deep(.text-ink-muted) {
-  color: #ffd700 !important;
+  color: var(--color-ref-ffd700) !important;
 }
 
 
 .empire-theme :deep(.bg-surface-muted) {
-  background-color: rgba(0, 0, 0, 0.2) !important;
+  background-color: var(--color-overlay-20) !important;
 }
 
 .empire-theme :deep(svg) {
-  color: #ffd700 !important;
+  color: var(--color-ref-ffd700) !important;
   fill: currentColor;
 }
 
 .empire-theme :deep(.border-line),
 .empire-theme :deep(.border-line) {
-  border-color: rgba(255, 215, 0, 0.2) !important;
+  border-color: var(--color-ref-ffd700-20) !important;
 }
 
 /* Force background override for ALL widget root elements */
 .empire-theme .vgl-item > * {
-  background-color: #000000 !important;
+  background-color: var(--color-overlay) !important;
   background-image:
     url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(circle at 50% 50%, #2a2a2a, #000000) !important;
-  border: 1px solid rgba(255, 215, 0, 0.6) !important;
+    radial-gradient(circle at 50% 50%, var(--color-ref-2a2a2a), var(--color-overlay)) !important;
+  border: 1px solid var(--color-ref-ffd700-60) !important;
   box-shadow:
-    inset 0 0 20px rgba(0, 0, 0, 0.8),
-    0 0 10px rgba(255, 215, 0, 0.2) !important;
+    inset 0 0 20px var(--color-overlay-80),
+    0 0 10px var(--color-ref-ffd700-20) !important;
 }
 
 /* Hide original backgrounds of inner elements */
@@ -4887,7 +4898,7 @@ onUnmounted(() => {
 .empire-theme :deep(.text-ink-muted),
 .empire-theme :deep(.text-ink-muted),
 .empire-theme :deep(.text-ink-faint) {
-  color: #ffd700 !important;
+  color: var(--color-ref-ffd700) !important;
 }
 
 /* Fix for Todo Widget input area */
@@ -4895,9 +4906,9 @@ onUnmounted(() => {
 .empire-theme :deep(.focus\:bg-surface:focus),
 .empire-theme :deep(input),
 .empire-theme :deep(textarea) {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  color: #ffd700 !important;
-  border-color: rgba(255, 215, 0, 0.3) !important;
+  background-color: var(--color-media-5) !important;
+  color: var(--color-ref-ffd700) !important;
+  border-color: var(--color-ref-ffd700-30) !important;
 }
 
 /* Fix for buttons and active states */
@@ -4909,9 +4920,9 @@ onUnmounted(() => {
 .empire-theme :deep(.bg-green-100),
 .empire-theme :deep(.hover\:bg-surface-raised:hover),
 .empire-theme :deep(.hover\:bg-line:hover) {
-  background-color: rgba(255, 215, 0, 0.1) !important;
-  color: #ffd700 !important;
-  border-color: rgba(255, 215, 0, 0.2) !important;
+  background-color: var(--color-ref-ffd700-10) !important;
+  color: var(--color-ref-ffd700) !important;
+  border-color: var(--color-ref-ffd700-20) !important;
 }
 
 /* Fix for specific text colors (Blue/Red/Green usually used for links/status) */
@@ -4922,19 +4933,19 @@ onUnmounted(() => {
 .empire-theme :deep(.text-red-500),
 .empire-theme :deep(.text-green-600),
 .empire-theme :deep(.text-orange-600) {
-  color: #ffd700 !important;
-  text-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+  color: var(--color-ref-ffd700) !important;
+  text-shadow: 0 0 5px var(--color-ref-ffd700-30);
 }
 
 /* Calendar Today Highlight */
 .empire-theme :deep(.text-red-600.font-bold) {
-  color: #ff4500 !important;
-  text-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+  color: var(--color-ref-ff4500) !important;
+  text-shadow: 0 0 10px var(--color-ref-ff4500-50);
 }
 
 /* Docker Status Bars */
 .empire-theme :deep(.bg-line) {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: var(--color-media-10) !important;
 }
 /* Weather Animations */
 

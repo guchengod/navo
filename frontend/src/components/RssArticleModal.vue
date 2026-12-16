@@ -78,22 +78,22 @@ onUnmounted(() => {
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-[220] flex items-center justify-center p-3 md:p-6" role="dialog" aria-modal="true">
-      <div class="absolute inset-0 bg-black/60" @click="close"></div>
+      <div class="absolute inset-0 bg-overlay-60" @click="close"></div>
 
       <div
-        class="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14161b]/95 text-white shadow-2xl"
+        class="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-media-10 bg-preview-900/95 text-media shadow-2xl"
       >
-        <header class="flex items-start gap-3 border-b border-white/10 px-4 py-3 md:px-5">
+        <header class="flex items-start gap-3 border-b border-media-10 px-4 py-3 md:px-5">
           <div class="min-w-0 flex-1">
-            <p class="truncate text-xs text-white/50">
+            <p class="truncate text-xs text-media-50">
               {{ article?.site || props.site || feedTitle || "" }}
             </p>
-            <h3 class="mt-1 line-clamp-2 text-base font-semibold leading-snug md:text-lg">
+            <h2 class="mt-1 line-clamp-2 text-base font-semibold leading-snug md:text-lg">
               {{ article?.title || props.title }}
-            </h3>
+            </h2>
           </div>
           <button
-            class="shrink-0 rounded-lg p-1.5 text-white/60 transition-colors hover:bg-surface/10 hover:text-white"
+            class="shrink-0 rounded-lg p-1.5 text-media-60 transition-colors hover:bg-surface/10 hover:text-media"
             aria-label="关闭"
             @click="close"
           >
@@ -113,17 +113,17 @@ onUnmounted(() => {
           </div>
 
           <div v-else-if="error" class="flex flex-col items-center gap-3 py-10 text-center">
-            <p class="text-sm text-white/70">正文抓取失败：{{ error }}</p>
-            <p class="text-xs text-white/60">部分站点禁止抓取，可以直接在浏览器中打开原文。</p>
+            <p class="text-sm text-media-70">正文抓取失败：{{ error }}</p>
+            <p class="text-xs text-media-60">部分站点禁止抓取，可以直接在浏览器中打开原文。</p>
             <div class="flex gap-2">
               <button
-                class="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-surface/10"
+                class="rounded-lg border border-media-15 px-3 py-1.5 text-xs text-media-80 hover:bg-surface/10"
                 @click="loadArticle(true)"
               >
                 重试
               </button>
               <button
-                class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-600"
+                class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-media hover:bg-orange-600"
                 @click="openInBrowser"
               >
                 在浏览器打开
@@ -132,7 +132,7 @@ onUnmounted(() => {
           </div>
 
           <article v-else-if="article" class="rss-reader">
-            <p v-if="article.excerpt" class="mb-4 rounded-lg bg-surface/10 p-3 text-sm leading-relaxed text-white/80">
+            <p v-if="article.excerpt" class="mb-4 rounded-lg bg-surface/10 p-3 text-sm leading-relaxed text-media-80">
               {{ article.excerpt }}
             </p>
             <!-- 正文由后端 /api/rss/article 白名单清洗后返回 -->
@@ -140,10 +140,10 @@ onUnmounted(() => {
           </article>
         </div>
 
-        <footer class="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 text-xs text-white/60 md:px-5">
+        <footer class="flex items-center gap-3 border-t border-media-10 px-4 py-2.5 text-xs text-media-60 md:px-5">
           <span v-if="article" class="tabular-nums">{{ article.chars }} 字 · 约 {{ Math.ceil(readingSeconds / 60) }} 分钟</span>
           <span v-else class="truncate">{{ props.url }}</span>
-          <button class="ml-auto text-white/70 underline-offset-2 hover:text-white hover:underline" @click="openInBrowser">
+          <button class="ml-auto text-media-70 underline-offset-2 hover:text-media hover:underline" @click="openInBrowser">
             在浏览器打开
           </button>
         </footer>
@@ -157,7 +157,7 @@ onUnmounted(() => {
   margin: 0 0 0.85em;
   font-size: 14px;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-ref-ffffff-82);
 }
 .rss-reader :deep(h1),
 .rss-reader :deep(h2),
@@ -166,14 +166,14 @@ onUnmounted(() => {
   margin: 1.2em 0 0.5em;
   font-weight: 600;
   line-height: 1.35;
-  color: #fff;
+  color: var(--color-media);
 }
 .rss-reader :deep(h1) { font-size: 17px; }
 .rss-reader :deep(h2) { font-size: 16px; }
 .rss-reader :deep(h3),
 .rss-reader :deep(h4) { font-size: 14.5px; }
 .rss-reader :deep(a) {
-  color: #ffb08a;
+  color: var(--color-ref-ffb08a);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -190,14 +190,14 @@ onUnmounted(() => {
   padding-left: 1.25em;
   font-size: 14px;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-ref-ffffff-82);
 }
 .rss-reader :deep(li) { margin-bottom: 0.3em; }
 .rss-reader :deep(blockquote) {
   margin: 0 0 0.9em;
   padding: 0.4em 0 0.4em 0.9em;
-  border-left: 2px solid rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.65);
+  border-left: 2px solid var(--color-media-20);
+  color: var(--color-ref-ffffff-65);
   font-size: 14px;
 }
 .rss-reader :deep(pre) {
@@ -205,7 +205,7 @@ onUnmounted(() => {
   margin: 0 0 0.9em;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--color-ref-ffffff-6);
   font-size: 12.5px;
   line-height: 1.6;
 }
@@ -215,7 +215,7 @@ onUnmounted(() => {
 .rss-reader :deep(hr) {
   margin: 1.2em 0;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--color-ref-ffffff-12);
 }
 .rss-reader :deep(table) {
   width: 100%;
@@ -225,13 +225,13 @@ onUnmounted(() => {
 }
 .rss-reader :deep(td),
 .rss-reader :deep(th) {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--color-ref-ffffff-12);
   padding: 6px 8px;
 }
 .rss-reader :deep(figcaption) {
   margin-top: 0.4em;
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--color-ref-ffffff-45);
   text-align: center;
 }
 </style>

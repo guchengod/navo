@@ -133,12 +133,12 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="panelRef"
-    class="fixed z-[100] p-3 rounded-2xl border border-white/10 flex flex-col gap-1 text-white text-xs select-none cursor-move shadow-lg"
+    class="fixed z-[100] p-3 rounded-2xl border border-media-10 flex flex-col gap-1 text-media text-xs select-none cursor-move shadow-lg"
     :style="{
       left: position.x + 'px',
       top: position.y + 'px',
-      backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.65))})`,
-      color: widget.textColor || '#fff',
+      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.65))} * 100%), transparent)`,
+      color: widget.textColor || 'var(--color-media)',
     }"
     @pointerdown="onPointerDown"
   >
@@ -147,15 +147,15 @@ onBeforeUnmount(() => {
         <span>对象URL</span>
         <span>{{ runtimeStats.objectUrlCount }} · {{ formatBytes(runtimeStats.objectUrlBytes) }}</span>
       </div>
-      <div class="flex items-center justify-between gap-3 text-white/80">
+      <div class="flex items-center justify-between gap-3 text-media-80">
         <span>受管</span>
         <span>{{ runtimeStats.managedCount }} · {{ formatBytes(runtimeStats.managedBytes) }}</span>
       </div>
-      <div class="flex items-center justify-between gap-3 text-white/80">
+      <div class="flex items-center justify-between gap-3 text-media-80">
         <span>未托管</span>
         <span>{{ runtimeStats.unmanagedCount }} · {{ formatBytes(runtimeStats.unmanagedBytes) }}</span>
       </div>
-      <div class="flex items-center justify-between gap-3 text-white/70">
+      <div class="flex items-center justify-between gap-3 text-media-70">
         <span>键/闲置</span>
         <span>{{ runtimeStats.keyCount }} · {{ runtimeStats.idleManagedCount }}</span>
       </div>
@@ -167,10 +167,10 @@ onBeforeUnmount(() => {
         >
         <span v-else>不可用</span>
       </div>
-      <div class="mt-1 text-white/70">
+      <div class="mt-1 text-media-70">
         {{ sparkline(runtimeStats.samples.map((s) => s.used)) }}
       </div>
     </template>
-    <div v-else class="text-white/70">加载中</div>
+    <div v-else class="text-media-70">加载中</div>
   </div>
 </template>

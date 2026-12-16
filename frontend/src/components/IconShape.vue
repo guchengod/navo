@@ -87,7 +87,7 @@ const isSvg = computed(() => {
 const textScale = computed(() => ((props.size ?? 48) >= 48 ? 0.52 : 0.56) * scaleVal.value);
 
 const resolvedFillClass = computed(() => {
-  const cls = props.bgClass || "fill-gray-100";
+  const cls = props.bgClass || "fill-preview-100";
   if (cls.startsWith("#") || cls.startsWith("rgb") || cls.startsWith("hsl")) return "";
   if (cls.includes("bg-")) return cls.replace(/\bbg-/g, "fill-");
   return cls;
@@ -180,7 +180,7 @@ const pathD = computed(() => {
           dominant-baseline="middle"
           :font-size="sizePx * 0.4"
           font-family="system-ui"
-          fill="#999"
+          fill="var(--color-ref-999999)"
         >
           {{ fallbackText }}
         </text>
@@ -199,7 +199,7 @@ const pathD = computed(() => {
           dominant-baseline="middle"
           :font-size="sizePx * textScale"
           font-family="system-ui"
-          fill="#111"
+          fill="var(--color-ref-111111)"
         >
           {{ finalIcon }}
         </text>
@@ -209,10 +209,10 @@ const pathD = computed(() => {
 </template>
 
 <style scoped>
-.fill-gray-100 {
-  fill: rgb(243 244 246);
+.fill-preview-100 {
+  fill: var(--color-preview-100);
 }
-.fill-white {
-  fill: #ffffff;
+.fill-media {
+  fill: var(--color-media);
 }
 </style>

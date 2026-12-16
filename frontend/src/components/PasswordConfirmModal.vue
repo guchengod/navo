@@ -50,13 +50,13 @@ const confirm = async () => {
   <OverlayMotion
     :show="show"
     :z-index="60"
-    overlay-class="bg-black/50 p-4"
+    overlay-class="bg-overlay-50 p-4"
     panel-class="max-w-sm"
     @close="close"
   >
     <div class="bg-surface rounded-xl shadow-2xl w-full overflow-hidden border border-line">
       <div class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface-muted">
-        <h3 class="font-bold text-ink">{{ title || "请输入密码确认操作" }}</h3>
+        <h2 class="font-bold text-ink">{{ title || "请输入密码确认操作" }}</h2>
         <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary leading-none text-xl">
           &times;
         </button>
@@ -84,7 +84,7 @@ const confirm = async () => {
           </button>
           <button
             @click="confirm"
-            class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg font-bold hover:bg-blue-700 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-md"
+            class="flex-1 bg-blue-600 text-media py-2.5 rounded-lg font-bold hover:bg-blue-700 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shadow-md"
           >
             确认
           </button>

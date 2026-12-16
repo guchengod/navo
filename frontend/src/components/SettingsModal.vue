@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from "vue";
+import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from "vue";
 import { useStorage } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { useMainStore } from "../stores/main";
@@ -7,28 +7,30 @@ import { useI18nStore, type SupportedLocale } from "@/stores/i18n";
 import type { WidgetConfig, NavGroup, NavItem } from "@/types";
 import type { MusicMetaCandidate } from "@/utils/musicMeta";
 import { musicDisplayName } from "@/utils/musicMeta";
-import IconUploader from "./IconUploader.vue";
-import WallpaperLibrary from "./WallpaperLibrary.vue";
-import PasswordConfirmModal from "./PasswordConfirmModal.vue";
-import DockerWidget from "./DockerWidget.vue";
-import ProxyToggle from "./ProxyToggle.vue";
-import SystemStatusWidget from "./SystemStatusWidget.vue";
-import RssSettings from "./RssSettings.vue";
-import SearchSettings from "./SearchSettings.vue";
-import GallerySettings from "./GallerySettings.vue";
-import BooksSettings from "./BooksSettings.vue";
-import FileTransferSettings from "./FileTransferSettings.vue";
 import { storageApi, type StorageMountView } from "@/utils/storageApi";
-import StorageSettings from "./settings/StorageSettings.vue";
-import MusicMountsSettings from "./settings/MusicMountsSettings.vue";
-import ScriptManager from "./ScriptManager.vue";
-import McpSettingsPanel from "./settings/McpSettingsPanel.vue";
 import OverlayMotion from "@/components/base/OverlayMotion.vue";
 import { DEFAULT_NETWORK_RULES, NETWORK_PRESET_RULES } from "@/utils/network";
 import { createDefaultWidgetList } from "@/utils/widgetUtils";
 import { toApiUrl } from "@/utils/runtimeUrls";
 import { getThemePreference, setThemePreference, type ThemePreference } from "@/utils/theme";
+import { TOKEN_COLORS } from "@/utils/designTokens";
 import daoliyuLogo from "@/assets/daoliyu.svg";
+
+const IconUploader = defineAsyncComponent(() => import("./IconUploader.vue"));
+const WallpaperLibrary = defineAsyncComponent(() => import("./WallpaperLibrary.vue"));
+const PasswordConfirmModal = defineAsyncComponent(() => import("./PasswordConfirmModal.vue"));
+const DockerWidget = defineAsyncComponent(() => import("./DockerWidget.vue"));
+const ProxyToggle = defineAsyncComponent(() => import("./ProxyToggle.vue"));
+const SystemStatusWidget = defineAsyncComponent(() => import("./SystemStatusWidget.vue"));
+const RssSettings = defineAsyncComponent(() => import("./RssSettings.vue"));
+const SearchSettings = defineAsyncComponent(() => import("./SearchSettings.vue"));
+const GallerySettings = defineAsyncComponent(() => import("./GallerySettings.vue"));
+const BooksSettings = defineAsyncComponent(() => import("./BooksSettings.vue"));
+const FileTransferSettings = defineAsyncComponent(() => import("./FileTransferSettings.vue"));
+const StorageSettings = defineAsyncComponent(() => import("./settings/StorageSettings.vue"));
+const MusicMountsSettings = defineAsyncComponent(() => import("./settings/MusicMountsSettings.vue"));
+const ScriptManager = defineAsyncComponent(() => import("./ScriptManager.vue"));
+const McpSettingsPanel = defineAsyncComponent(() => import("./settings/McpSettingsPanel.vue"));
 
 const { t } = useI18n();
 const props = defineProps<{ show: boolean }>();
@@ -273,14 +275,14 @@ const cardBorderHoverPreview = computed(() =>
   store.appConfig.cardBorderColor && store.appConfig.cardBorderColor !== "transparent"
     ? store.appConfig.cardBorderColor
     : store.appConfig.background || store.appConfig.solidBackgroundColor
-      ? "rgba(255, 255, 255, 0.35)"
-      : "rgba(15, 23, 42, 0.12)",
+      ? TOKEN_COLORS.borderHoverOnMedia
+      : TOKEN_COLORS.borderHoverOnLight,
 );
 const styleVariableRows = computed(() => [
   {
     name: "--group-title-color",
     desc: "分组标题文字颜色",
-    value: store.appConfig.groupTitleColor || "#ffffff",
+    value: store.appConfig.groupTitleColor || TOKEN_COLORS.white,
   },
   {
     name: "--card-bg-color",
@@ -300,7 +302,7 @@ const styleVariableRows = computed(() => [
   {
     name: "--card-title-color",
     desc: "卡片标题文字颜色",
-    value: store.appConfig.cardTitleColor || "#111827",
+    value: store.appConfig.cardTitleColor || TOKEN_COLORS.ink,
   },
 ]);
 const styleVariableStatus = {
@@ -308,7 +310,7 @@ const styleVariableStatus = {
   visual: "未配置",
 };
 const solidBackgroundColorProxy = computed({
-  get: () => store.appConfig.solidBackgroundColor || "#f3f4f6",
+  get: () => store.appConfig.solidBackgroundColor || TOKEN_COLORS.surfaceRaised,
   set: (val: string) => {
     store.appConfig.solidBackgroundColor = val;
     store.markDirty();
@@ -316,7 +318,7 @@ const solidBackgroundColorProxy = computed({
 });
 
 const setSolidColorAsWallpaper = () => {
-  const color = store.appConfig.solidBackgroundColor || "#f3f4f6";
+  const color = store.appConfig.solidBackgroundColor || TOKEN_COLORS.surfaceRaised;
   if (!color) return;
 
   const canvas = document.createElement("canvas");
@@ -696,7 +698,7 @@ const detailOpacity = computed(() =>
   detailWidget.value?.opacity ?? (detailWidget.value?.type === "search" ? 0.9 : 1),
 );
 const detailTextColor = computed(
-  () => detailWidget.value?.textColor || (detailWidget.value?.type === "search" ? "#111827" : "#374151"),
+  () => detailWidget.value?.textColor || (detailWidget.value?.type === "search" ? TOKEN_COLORS.ink : TOKEN_COLORS.inkSecondary),
 );
 
 const setDetailOpacity = (event: Event) => {
@@ -1418,7 +1420,7 @@ const addCustomCssWidget = () => {
     data: {
       title: t('settings.messages.customComponentTitle'),
       html: t('settings.messages.customComponentHtml'),
-      css: ".my-custom-component {\n  padding: 10px;\n  background: linear-gradient(to right, #e0eafc, #cfdef3);\n  border-radius: 8px;\n  text-align: center;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n}\n.my-custom-component h3 {\n  margin: 0 0 5px 0;\n  color: #333;\n}",
+      css: `.my-custom-component {\n  padding: 10px;\n  background: linear-gradient(to right, ${TOKEN_COLORS.customCssExampleFrom}, ${TOKEN_COLORS.customCssExampleTo});\n  border-radius: 8px;\n  text-align: center;\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n}\n.my-custom-component h3 {\n  margin: 0 0 5px 0;\n  color: ;\n}${TOKEN_COLORS.customCssExampleText}`,
     },
     colSpan: 1,
     rowSpan: 1,
@@ -2012,13 +2014,13 @@ watch(activeTab, (val) => {
   <OverlayMotion
     :show="show"
     :z-index="50"
-    overlay-class="bg-black/30 p-3"
+    overlay-class="bg-overlay-30 p-3"
     panel-class="w-full max-w-3xl"
     @close="close"
   >
     <div
       v-if="isImporting"
-      class="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center"
+      class="fixed inset-0 z-[60] bg-overlay-50 flex items-center justify-center"
     >
       <div class="bg-surface rounded-xl p-6 shadow-2xl max-w-sm w-full mx-4 text-center space-y-4">
         <div
@@ -2051,7 +2053,7 @@ watch(activeTab, (val) => {
 
     <div
       class="rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col md:flex-row h-[min(600px,90dvh)] md:h-[min(480px,90dvh)] relative"
-      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 text-slate-100 border border-white/10' : 'bg-surface'"
+      :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 text-slate-100 border border-media-10' : 'bg-surface'"
       :style="{ transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)` }"
       @wheel.stop
     >
@@ -2075,7 +2077,7 @@ watch(activeTab, (val) => {
         class="w-full md:w-1/4 bg-transparent border-b md:border-b-0 md:border-r border-line p-3 flex flex-col md:flex-col shrink-0 cursor-move glass-panel"
         @mousedown="onMouseDown"
       >
-        <h3 class="text-xl font-bold text-ink mb-3 md:mb-4 px-2">{{ $t('settings.title') }}</h3>
+        <h2 class="text-xl font-bold text-ink mb-3 md:mb-4 px-2">{{ $t('settings.title') }}</h2>
         <nav
           ref="navRef"
           class="flex flex-row md:flex-col gap-1 md:gap-0 md:space-y-0.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 no-drag cursor-grab active:cursor-grabbing overscroll-contain"
@@ -2242,7 +2244,7 @@ watch(activeTab, (val) => {
                         transform: 'scale(1.1)',
                       }"
                       :overlayStyle="{
-                        backgroundColor: `rgba(0,0,0,${store.appConfig.backgroundMask ?? 0})`,
+                        backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${store.appConfig.backgroundMask ?? 0} * 100%), transparent)`,
                       }"
                     />
                     <div class="mt-2 flex justify-between items-center">
@@ -2303,7 +2305,7 @@ watch(activeTab, (val) => {
                           "
                         />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
                         ></div>
                       </label>
                     </div>
@@ -2328,7 +2330,7 @@ watch(activeTab, (val) => {
                         "
                       />
                       <div
-                        class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                        class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                       ></div>
                     </label>
                   </div>
@@ -2341,11 +2343,11 @@ watch(activeTab, (val) => {
                       v-model="solidBackgroundColorProxy"
                       class="w-10 h-10 rounded cursor-pointer border-0 p-0"
                     />
-                    <input aria-label="#f3f4f6"
+                    <input aria-label="纯色背景色值"
                       v-model="store.appConfig.solidBackgroundColor"
                       @change="store.markDirty()"
                       type="text"
-                      placeholder="#f3f4f6"
+                      :placeholder="TOKEN_COLORS.surfaceRaised"
                       class="flex-1 px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                     />
                     <button
@@ -2434,7 +2436,7 @@ watch(activeTab, (val) => {
                       class="w-10 h-10 rounded cursor-pointer border-0 p-0"
                     />
                     <button
-                      @click="store.appConfig.titleColor = '#ffffff'"
+                      @click="store.appConfig.titleColor = TOKEN_COLORS.white"
                       class="px-3 h-8 rounded-lg bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition-colors text-xs font-medium"
                       :title="$t('settings.extraSections.resetColor')"
                     >
@@ -2467,7 +2469,7 @@ watch(activeTab, (val) => {
                         :class="
                           store.appConfig.webGroupPagination
                             ? 'text-ink-secondary hover:text-ink'
-                            : 'text-white'
+                            : 'text-media'
 "
                         @click="store.appConfig.webGroupPagination = false"
                       >
@@ -2478,7 +2480,7 @@ watch(activeTab, (val) => {
                         class="relative z-10 w-1/2 h-full text-xs font-bold rounded-lg transition-colors focus-visible:outline-none"
                         :class="
                           store.appConfig.webGroupPagination
-                            ? 'text-white'
+                            ? 'text-media'
                             : 'text-ink-secondary hover:text-ink'
 "
                         @click="store.appConfig.webGroupPagination = true"
@@ -2494,7 +2496,7 @@ watch(activeTab, (val) => {
                         !store.appConfig.webGroupPagination
                           ? 'bg-surface-muted text-ink-faint border-line cursor-not-allowed'
                           : store.appConfig.webGroupPaginationDisableFlip
-                            ? 'bg-red-500 text-white border-red-500 hover:bg-red-600'
+                            ? 'bg-red-500 text-media border-red-500 hover:bg-red-600'
                             : 'bg-surface text-ink-secondary border-line hover:bg-surface-muted'
 "
                       @click="
@@ -2579,7 +2581,7 @@ watch(activeTab, (val) => {
                       class="sr-only peer"
                     />
                     <div
-                      class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                      class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                     ></div>
                   </label>
                 </div>
@@ -2685,7 +2687,7 @@ watch(activeTab, (val) => {
                 <button
                   type="button"
                   @click="restoreMissingWidgets"
-                  class="shrink-0 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-amber-700"
+                  class="shrink-0 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-media transition-colors hover:bg-amber-700"
                 >
                   恢复默认组件
                 </button>
@@ -2753,7 +2755,7 @@ watch(activeTab, (val) => {
                               <input aria-label="文字颜色"
                                 type="color"
                                 :value="
-                                  w.textColor || (w.type === 'search' ? '#111827' : '#374151')
+                                  w.textColor || (w.type === 'search' ? TOKEN_COLORS.ink : TOKEN_COLORS.inkSecondary)
                                 "
                                 @input="
                                   (e) => {
@@ -2816,7 +2818,7 @@ watch(activeTab, (val) => {
                         <label class="relative inline-flex items-center cursor-pointer" title="公开"
                           ><input aria-label="公开显示" type="checkbox" v-model="w.isPublic" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                           ></div
                         ></label>
                       </div>
@@ -2825,7 +2827,7 @@ watch(activeTab, (val) => {
                         <label class="relative inline-flex items-center cursor-pointer" title="启用"
                           ><input aria-label="启用" type="checkbox" v-model="w.enable" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                           ></div
                         ></label>
                       </div>
@@ -2843,7 +2845,7 @@ watch(activeTab, (val) => {
                               }
                             " />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                           ></div
                         ></label>
                       </div>
@@ -2957,7 +2959,7 @@ watch(activeTab, (val) => {
                     {{ $t('settings.sections.autoPlay') }}
                     <span class="relative inline-flex items-center cursor-pointer">
                       <input aria-label="自动播放" type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
-                      <div class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
+                      <div class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
                     </span>
                   </label>
                   <label v-if="musicUploadMounts.length" class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
@@ -2989,7 +2991,7 @@ watch(activeTab, (val) => {
                     </button>
                     <button
                       type="button"
-                      class="px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg cursor-pointer hover:bg-blue-700 transition-colors disabled:opacity-40"
+                      class="px-3 py-1.5 bg-blue-600 text-media text-xs rounded-lg cursor-pointer hover:bg-blue-700 transition-colors disabled:opacity-40"
                       :disabled="metaBatchRunning || metaBusyFile !== ''"
                       @click="startMetaBatch"
                     >
@@ -3011,7 +3013,7 @@ watch(activeTab, (val) => {
                       <span class="flex-1 truncate">{{ metaBatchStatusText }}</span>
                       <button v-if="!metaBatchRunning" type="button" class="text-ink-muted hover:text-ink-secondary" @click="metaBatchStatus = null">✕</button>
                     </div>
-                    <div class="h-1.5 overflow-hidden rounded-full bg-line dark:bg-surface/10">
+                    <div class="h-1.5 overflow-hidden rounded-full bg-line">
                       <div class="h-full bg-blue-500 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]" :style="{ width: `${metaBatchProgress}%` }" />
                     </div>
                   </div>
@@ -3051,11 +3053,11 @@ watch(activeTab, (val) => {
                   </div>
                   <div
                     v-if="metaPickerFile"
-                    class="mt-2 rounded-xl border border-blue-100 bg-blue-50/60 p-3 dark:border-blue-900/40 dark:bg-blue-950/30"
+                    class="mt-2 rounded-xl border border-action/20 bg-action-soft p-3"
                   >
-                    <div class="flex items-center gap-2 text-xs font-semibold text-ink-secondary dark:text-gray-200">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
                       <span class="flex-1 truncate" :title="metaPickerFile">补全歌曲信息：{{ musicDisplayName(metaPickerFile) }}</span>
-                      <button type="button" class="rounded-md px-2 py-1 text-ink-muted hover:bg-black/5 dark:text-ink-faint" @click="metaPickerFile = ''">✕</button>
+                      <button type="button" class="rounded-md px-2 py-1 text-ink-muted hover:bg-overlay-5" @click="metaPickerFile = ''">✕</button>
                     </div>
                     <div v-if="metaPickerLoading" class="mt-2 text-xs text-ink-muted">正在搜索 MusicBrainz…</div>
                     <div v-else-if="metaPickerError" class="mt-2 text-xs text-red-500">{{ metaPickerError }}</div>
@@ -3068,14 +3070,14 @@ watch(activeTab, (val) => {
                         :key="cand.mbid"
                         type="button"
                         class="flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors"
-                        :class="metaSelectedMbid === cand.mbid ? 'border-blue-400 bg-surface dark:bg-surface/10' : 'border-transparent hover:bg-surface/70 dark:hover:bg-surface/5'"
+                        :class="metaSelectedMbid === cand.mbid ? 'border-blue-400 bg-surface' : 'border-transparent hover:bg-surface/70'"
                         @click="metaSelectedMbid = cand.mbid"
                       >
                         <span class="min-w-0 flex-1">
-                          <span class="block truncate font-semibold text-ink dark:text-gray-100"
+                          <span class="block truncate font-semibold text-ink"
                             >{{ cand.title }} <span class="font-normal text-ink-muted">· {{ cand.artist }}</span></span
                           >
-                          <span class="block truncate text-ink-muted dark:text-ink-faint"
+                          <span class="block truncate text-ink-muted"
                             >{{ [cand.album, cand.date].filter(Boolean).join(' · ') || '未知专辑' }}
                             <span v-if="cand.durationSec">· {{ Math.floor(cand.durationSec / 60) }}:{{ String(cand.durationSec % 60).padStart(2, '0') }}</span></span
                           >
@@ -3085,7 +3087,7 @@ watch(activeTab, (val) => {
                       <div class="flex items-center gap-2 pt-1">
                         <button
                           type="button"
-                          class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                          class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-media hover:bg-blue-700 disabled:opacity-40"
                           :disabled="!metaSelectedMbid || metaBusyFile === metaPickerFile"
                           @click="applyMusicMeta"
                         >
@@ -3093,7 +3095,7 @@ watch(activeTab, (val) => {
                         </button>
                         <button
                           type="button"
-                          class="rounded-md px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-black/5 dark:text-ink-faint"
+                          class="rounded-md px-3 py-1.5 text-xs font-semibold text-ink-muted hover:bg-overlay-5"
                           @click="metaPickerFile = ''"
                         >
                           取消
@@ -3469,7 +3471,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3487,7 +3489,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3500,7 +3502,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3528,7 +3530,7 @@ watch(activeTab, (val) => {
                       />
                       <button
                         @click="confirmTempInput(w, 'url', `${w.id}-url`)"
-                        class="px-3 py-2 bg-yellow-500 text-white rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
+                        class="px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
                       >
                         {{ $t('settings.extraSections.modalConfirm') }}
                       </button>
@@ -3557,7 +3559,7 @@ watch(activeTab, (val) => {
                       />
                       <button
                         @click="confirmTempInput(w, 'lanUrl', `${w.id}-lanUrl`)"
-                        class="px-3 py-2 bg-yellow-500 text-white rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
+                        class="px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
                       >
                         确定
                       </button>
@@ -3629,7 +3631,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3647,7 +3649,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3660,7 +3662,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3718,7 +3720,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3736,7 +3738,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3749,7 +3751,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3827,7 +3829,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3845,7 +3847,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3858,7 +3860,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3964,7 +3966,7 @@ watch(activeTab, (val) => {
                   class="px-3 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap"
                   :class="
                     latencyThresholdValidation.ok
-                      ? 'bg-blue-600 text-white hover:bg-blue-500'
+                      ? 'bg-blue-600 text-media hover:bg-blue-500'
                       : 'bg-line text-ink-muted cursor-not-allowed'
 "
                 >
@@ -4024,7 +4026,7 @@ watch(activeTab, (val) => {
                     class="sr-only peer"
                   />
                   <div
-                    class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                    class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                   ></div>
                 </label>
               </div>
@@ -4068,7 +4070,7 @@ watch(activeTab, (val) => {
                 <div class="flex items-center gap-2 mt-2">
                   <button
                     @click="testMusicAuth"
-                    class="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs rounded transition-colors flex items-center gap-1"
+                    class="px-3 py-1.5 bg-preview-900 hover:bg-preview-800 text-media text-xs rounded transition-colors flex items-center gap-1"
                     :disabled="isTestingMusicAuth"
                   >
                     <span v-if="isTestingMusicAuth" class="animate-spin text-xs">●</span>
@@ -4185,7 +4187,7 @@ watch(activeTab, (val) => {
                         musicWidget.rowSpan !== selectedMusicSize.rows
                       "
                       @click="setMusicSize(selectedMusicSize.cols, selectedMusicSize.rows)"
- class="px-3 py-1 bg-gray-900 text-white text-xs rounded hover:bg-gray-800 transition-colors" v-fade-in
+ class="px-3 py-1 bg-preview-900 text-media text-xs rounded hover:bg-preview-800 transition-colors" v-fade-in
                     >
                       确定
                     </button>
@@ -4337,7 +4339,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     <div class="flex items-center gap-2">
                       <button
                         @click="testWeatherConnection('uapi')"
-                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded transition-colors flex items-center gap-1"
+                        class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-media text-xs rounded transition-colors flex items-center gap-1"
                         :disabled="isTestingWeather"
                       >
                         <span v-if="isTestingWeather" class="animate-spin text-xs">●</span>
@@ -4415,7 +4417,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   <div class="flex items-center gap-2 mt-2">
                     <button
                       @click="testWeatherConnection('qweather')"
-                      class="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs rounded transition-colors flex items-center gap-1"
+                      class="px-3 py-1.5 bg-preview-900 hover:bg-preview-800 text-media text-xs rounded transition-colors flex items-center gap-1"
                       :disabled="isTestingWeather"
                     >
                       <span v-if="isTestingWeather" class="animate-spin text-xs">●</span>
@@ -4564,7 +4566,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
               />
               <button
                 @click="handleLogin"
-                class="bg-gray-900 text-white px-10 py-3 rounded-xl font-bold hover:bg-gray-800 transition-colors"
+                class="bg-preview-900 text-media px-10 py-3 rounded-xl font-bold hover:bg-preview-800 transition-colors"
               >
                 登 录
               </button>
@@ -4581,14 +4583,14 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </button>
                   <button
                     @click="triggerImport"
-                    class="col-span-2 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+                    class="col-span-2 bg-preview-900 text-media px-4 py-2 rounded-lg text-sm font-bold hover:bg-preview-800 transition-colors"
                   >
                     导入配置
                   </button>
                   <button
                     v-if="hasAdminAccess"
                     @click="handleSaveAsDefault"
-                    class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-900 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+                    class="bg-preview-800 text-media px-4 py-2 rounded-lg text-sm font-bold hover:bg-preview-900 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
                   >
                     {{ saveDefaultBtnText }}
                   </button>
@@ -4621,7 +4623,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   <button
                     v-if="hasAdminAccess"
                     @click="toggleAuthMode"
-                    class="px-4 py-2 rounded-lg text-sm font-bold text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-gray-900 hover:bg-gray-800"
+                    class="px-4 py-2 rounded-lg text-sm font-bold text-media transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-preview-900 hover:bg-preview-800"
                   >
                     {{ $t('settings.extraSections.switchToMode', { mode: store.systemConfig.authMode === 'single' ? $t('settings.extraSections.multiUserMode') : $t('settings.extraSections.singleUserMode') }) }}
                   </button>
@@ -4653,7 +4655,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   />
                   <button
                     @click="saveVersion"
-                    class="px-4 py-2 rounded-lg text-sm font-bold text-white transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-gray-900 hover:bg-gray-800"
+                    class="px-4 py-2 rounded-lg text-sm font-bold text-media transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-preview-900 hover:bg-preview-800"
                   >
                     保存为版本
                   </button>
@@ -4758,7 +4760,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </div>
                   <button
                     @click="handleChangePassword"
-                    class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-800 transition-colors"
+                    class="bg-preview-900 text-media px-4 py-2 rounded-lg text-sm hover:bg-preview-800 transition-colors"
                   >
                     修改
                   </button>
@@ -4788,7 +4790,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   </div>
                   <button
                     @click="handleAddUser"
-                    class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+                    class="bg-preview-900 text-media px-4 py-2 rounded-lg text-sm font-bold hover:bg-preview-800 transition-colors"
                   >
                     添加用户
                   </button>
@@ -4817,7 +4819,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
 
                 <!-- License Management -->
                 <div class="mt-4 pt-4 border-t border-line">
-                  <h5 class="text-xs font-bold text-ink mb-2">授权密钥 (License Key)</h5>
+                  <h4 class="text-xs font-bold text-ink mb-2">授权密钥 (License Key)</h4>
                   <div class="flex gap-2">
                     <input aria-label="授权密钥"
                       v-model="licenseKey"
@@ -4826,7 +4828,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
                     />
                     <button
                       @click="handleUploadLicense"
-                      class="bg-gray-900 text-white px-3 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 whitespace-nowrap transition-colors"
+                      class="bg-preview-900 text-media px-3 py-2 rounded-lg text-sm font-bold hover:bg-preview-800 whitespace-nowrap transition-colors"
                     >
                       导入
                     </button>
@@ -4867,8 +4869,8 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   :class="[
                     'flex items-center justify-between p-3 rounded-lg cursor-pointer transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] border',
                     i18nStore.currentLocale === locale
-                      ? 'bg-gray-900 text-white border-ink'
-                      : 'bg-surface border-line hover:border-gray-400'
+                      ? 'bg-preview-900 text-media border-ink'
+                      : 'bg-surface border-line hover:border-preview-400'
                   ]"
                 >
                   <div class="flex items-center gap-3">
@@ -4909,7 +4911,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showMultiUserWarning"
     :z-index="80"
-    overlay-class="bg-black/40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-overlay-40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
     <div class="bg-surface rounded-xl shadow-xl p-6 w-full border border-line">
@@ -4937,7 +4939,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
             showMultiUserWarning = false;
             requestAuth(() => performAuthModeSwitch('multi'), t('settings.messages.confirmSwitchAuth'));
           "
-          class="flex-1 px-4 py-2.5 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors shadow-md"
+          class="flex-1 px-4 py-2.5 min-h-[2.75rem] bg-preview-900 text-media rounded-lg text-sm font-bold hover:bg-preview-800 transition-colors shadow-md"
         >
           确认切换
         </button>
@@ -4949,7 +4951,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showDeleteWidgetConfirm"
     :z-index="70"
-    overlay-class="bg-black/20 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-overlay-20 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
     <div class="bg-surface rounded-xl shadow-xl p-6 w-full border border-line">
@@ -4964,7 +4966,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
         </button>
         <button
           @click="confirmRemoveWidget"
-          class="flex-1 px-4 py-2 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+          class="flex-1 px-4 py-2 min-h-[2.75rem] bg-preview-900 text-media rounded-lg text-sm font-bold hover:bg-preview-800 transition-colors"
         >
           删除
         </button>
@@ -4975,7 +4977,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   <OverlayMotion
     :show="showRenameModal"
     :z-index="90"
-    overlay-class="bg-black/40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+    overlay-class="bg-overlay-40 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
     panel-class="max-w-sm"
   >
     <div class="bg-surface rounded-xl shadow-xl w-full p-4 border border-line">
@@ -5000,7 +5002,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
         <button
           @click="updateDisplayName"
           :disabled="isUpdatingProfile"
-          class="px-4 py-2 min-h-[2.75rem] bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 disabled:opacity-50 transition-colors"
+          class="px-4 py-2 min-h-[2.75rem] bg-preview-900 text-media rounded-lg text-sm font-bold hover:bg-preview-800 disabled:opacity-50 transition-colors"
         >
           {{ isUpdatingProfile ? "保存中..." : "保存" }}
         </button>
@@ -5012,7 +5014,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
 
 <style scoped>
 .night-settings {
-  color: #f8fafc;
+  color: var(--color-ref-f8fafc);
 }
 .night-settings :deep(.bg-surface\/90),
 .night-settings :deep(.bg-surface\/80),
@@ -5028,12 +5030,12 @@ document.querySelector('.card-item').addEventListener('click', () => {
 .night-settings :deep(.bg-surface):hover,
 .night-settings :deep(.bg-surface-muted):hover,
 .night-settings :deep(.bg-surface-raised):hover {
-  background-color: rgba(15, 23, 42, 0.55) !important;
+  background-color: var(--color-ref-0f172a-55);
   }
 /* 夜间模式：侧栏等使用 hover:bg-surface-muted 的按钮悬停时用深色背景，避免与浅色文字同色 */
 .night-settings :deep(.hover\:bg-surface-muted):hover,
 .night-settings :deep(.hover\:bg-surface-raised):hover {
-  background-color: rgba(15, 23, 42, 0.55) !important;
+  background-color: var(--color-ref-0f172a-55);
   }
 .night-settings :deep(.text-ink),
 .night-settings :deep(.text-ink),
@@ -5041,56 +5043,56 @@ document.querySelector('.card-item').addEventListener('click', () => {
 .night-settings :deep(.text-ink-secondary),
 .night-settings :deep(.text-ink-muted),
 .night-settings :deep(.text-ink-muted) {
-  color: #f8fafc !important;
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
+  color: var(--color-ref-f8fafc);
+  text-shadow: 0 0 2px var(--color-media-60);
 }
 .night-settings :deep(.border-line),
 .night-settings :deep(.border-line),
 .night-settings :deep(.border-line-strong),
-.night-settings :deep(.border-gray-400) {
-  border-color: rgba(255, 255, 255, 0.12) !important;
+.night-settings :deep(.border-preview-400) {
+  border-color: var(--color-ref-ffffff-12);
 }
 .night-settings :deep(input::placeholder),
 .night-settings :deep(textarea::placeholder) {
-  color: rgba(248, 250, 252, 0.6);
+  color: var(--color-ref-f8fafc-60);
 }
 .glass-panel,
 .glass-card,
 .glass-chip {
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: var(--color-media-10);
+  border: 1px solid var(--color-media-20);
 }
 .glass-chip:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--color-ref-ffffff-12);
 }
 .night-settings :deep(.glass-panel),
 .night-settings :deep(.glass-card),
 .night-settings :deep(.glass-chip) {
-  color: #f8fafc;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  color: var(--color-ref-f8fafc);
+  text-shadow: 0 1px 2px var(--color-overlay-55);
 }
 .selected-outline {
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  border: 2px solid var(--color-ref-ffffff-95);
+  box-shadow: 0 0 0 1px var(--color-ref-000000-12);
   font-weight: 700;
 }
 .selectable-outline:focus-visible,
 .selectable-outline:active {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2px var(--color-ref-ffffff-95);
 }
 
 /* Docker settings, aligned with DESIGN.md tokens. */
 .docker-settings {
-  --ds-ink: #111827;
-  --ds-muted: #6b7280;
-  --ds-faint: #9ca3af;
-  --ds-line: #e5e7eb;
-  --ds-soft: #f8fafc;
-  --ds-surface: #ffffff;
-  --ds-action: #3b82f6;
-  --ds-signal: #0052d9;
-  --ds-ok: #166534;
-  --ds-warn: #92400e;
+  --ds-ink: var(--color-preview-900);
+  --ds-muted: var(--color-preview-500);
+  --ds-faint: var(--color-preview-400);
+  --ds-line: var(--color-preview-200);
+  --ds-soft: var(--color-ref-f8fafc);
+  --ds-surface: var(--color-media);
+  --ds-action: var(--color-ref-3b82f6);
+  --ds-signal: var(--color-ref-0052d9);
+  --ds-ok: var(--color-ref-166534);
+  --ds-warn: var(--color-ref-92400e);
   --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   color: var(--ds-ink);
@@ -5099,16 +5101,16 @@ document.querySelector('.card-item').addEventListener('click', () => {
 }
 
 .night-settings .docker-settings {
-  --ds-ink: #e2e8f0;
-  --ds-muted: #94a3b8;
-  --ds-faint: #64748b;
-  --ds-line: #334155;
-  --ds-soft: #172235;
-  --ds-surface: #1f2937;
-  --ds-action: #60a5fa;
-  --ds-signal: #93c5fd;
-  --ds-ok: #86efac;
-  --ds-warn: #fcd34d;
+  --ds-ink: var(--color-ref-e2e8f0);
+  --ds-muted: var(--color-ref-94a3b8);
+  --ds-faint: var(--color-ref-64748b);
+  --ds-line: var(--color-ref-334155);
+  --ds-soft: var(--color-ref-172235);
+  --ds-surface: var(--color-preview-800);
+  --ds-action: var(--color-ref-60a5fa);
+  --ds-signal: var(--color-ref-93c5fd);
+  --ds-ok: var(--color-ref-86efac);
+  --ds-warn: var(--color-ref-fcd34d);
 }
 
 .ds-head {
@@ -5154,11 +5156,11 @@ document.querySelector('.card-item').addEventListener('click', () => {
 .ds-primary-btn {
   border: 1px solid var(--ds-action);
   background: var(--ds-action);
-  color: #ffffff;
+  color: var(--color-media);
 }
 
 .ds-primary-btn:hover:not(:disabled) {
-  background: #2563eb;
+  background: var(--color-ref-2563eb);
 }
 
 .ds-text-btn {
@@ -5282,8 +5284,8 @@ document.querySelector('.card-item').addEventListener('click', () => {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(17 24 39 / 0.2);
+  background: var(--color-media);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-preview-900) 20%, transparent);
   transition: transform 160ms var(--ds-ease);
 }
 
@@ -5436,7 +5438,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
   .docker-settings *,
   .docker-settings *::before,
   .docker-settings *::after {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms;
 
   }
 }

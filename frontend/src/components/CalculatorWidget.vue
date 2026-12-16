@@ -57,8 +57,8 @@ const calc = () => {
 
 <template>
   <div
-    class="w-full h-full border border-white/10 rounded-2xl flex flex-col p-2 text-white overflow-hidden"
-    :style="{ backgroundColor: `rgba(17, 24, 39, ${props.widget?.opacity ?? 0.9})` }"
+    class="w-full h-full border border-media-10 rounded-2xl flex flex-col p-2 text-media overflow-hidden"
+    :style="{ backgroundColor: `color-mix(in srgb, var(--color-preview-900) calc(${props.widget?.opacity ?? 0.9} * 100%), transparent)` }"
   >
     <div class="flex-none flex flex-col justify-end items-end mb-1 px-1 h-8">
       <div class="text-xs text-ink-muted truncate w-full text-right">{{ expression }}</div>

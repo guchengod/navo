@@ -200,7 +200,7 @@ const toggleProxy = (item: CustomScript) => {
                   class="sr-only peer"
                 />
                 <div
-                  class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-purple-500"
+                  class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-purple-500"
                 ></div>
                 <span class="ml-1 text-xs text-ink-muted font-medium">通过本地网络</span>
               </label>
@@ -214,7 +214,7 @@ const toggleProxy = (item: CustomScript) => {
                   class="sr-only peer"
                 />
                 <div
-                  class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                  class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                 ></div>
               </label>
 
@@ -224,7 +224,7 @@ const toggleProxy = (item: CustomScript) => {
                 class="p-1.5 rounded-lg transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center gap-1 overflow-hidden"
                 :class="
                   deleteConfirmId === element.id
-                    ? 'bg-red-500 text-white w-20 justify-center'
+                    ? 'bg-red-500 text-media w-20 justify-center'
                     : 'text-ink-muted hover:text-red-500 hover:bg-red-50 w-8 justify-center'
                 "
                 :title="deleteConfirmId === element.id ? '点击确认删除' : '删除'"

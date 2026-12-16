@@ -142,17 +142,17 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
     class="w-full h-full relative group overflow-hidden rounded-2xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] select-none"
     :class="[
       widget.data?.style === 'neon'
-        ? 'bg-gray-900 text-white border border-purple-500/30'
+        ? 'bg-preview-900 text-media border border-purple-500/30'
         : widget.data?.style === 'simple'
-          ? 'bg-surface/90 text-ink border border-white/40'
-          : 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg border border-white/10',
+          ? 'bg-surface/90 text-ink border border-media-40'
+          : 'bg-gradient-to-br from-blue-500 to-blue-600 text-media shadow-lg border border-media-10',
     ]"
   >
     <!-- Config Modal -->
     <OverlayMotion
       :show="showConfig"
       :z-index="50"
-      overlay-class="bg-black/60 p-4"
+      overlay-class="bg-overlay-60 p-4"
       panel-class="max-w-sm"
       @overlay-mousedown="onOverlayMouseDown"
       @overlay-mouseup="onOverlayMouseUp"
@@ -228,7 +228,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             <button
               @click="saveConfig"
               :disabled="store.isSaving"
-              class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-colors shadow-sm"
+              class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-media rounded-lg text-sm font-bold transition-colors shadow-sm"
               :class="{ 'opacity-60 cursor-not-allowed': store.isSaving }"
             >
               {{ store.isSaving ? '保存中...' : '保存设置' }}
@@ -240,7 +240,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
     <!-- Placeholder when no data -->
     <div v-pressable
       v-if="!widget.data?.targetDate"
-      class="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-black/10 transition-colors p-2 text-center"
+      class="w-full h-full flex flex-col items-center justify-center cursor-pointer hover:bg-overlay-10 transition-colors p-2 text-center"
       @click="openConfig"
     >
       <div
@@ -248,7 +248,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          class="h-5 w-5 text-white"
+          class="h-5 w-5 text-media"
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -259,7 +259,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
           />
         </svg>
       </div>
-      <span class="text-xs font-bold text-white/90">点击配置倒计时</span>
+      <span class="text-xs font-bold text-media-90">点击配置倒计时</span>
     </div>
 
     <!-- Display Content -->
@@ -267,7 +267,7 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <!-- Settings Button -->
       <button
         @click.stop="openConfig"
-        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-black/10 active:scale-95 z-20"
+        class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-overlay-10 active:scale-95 z-20"
         title="设置"
       >
         <svg
@@ -344,20 +344,20 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       <!-- Neon Style -->
       <div v-else-if="widget.data.style === 'neon'" class="flex flex-col items-center">
         <div
-          class="font-bold font-mono text-purple-300 drop-shadow-[0_0_5px_rgba(168,85,247,0.5)]"
+          class="font-bold font-mono text-purple-300 drop-shadow-[0_0_5px_var(--color-ref-a855f7-50)]"
           :class="isSmall ? 'text-5xl' : 'text-3xl'"
         >
           {{ displayDays }} <span v-if="!isSmall" class="text-lg">DAY</span>
         </div>
         <div
           v-if="isSmall"
-          class="text-xs text-pink-300 drop-shadow-[0_0_2px_rgba(236,72,153,0.5)]"
+          class="text-xs text-pink-300 drop-shadow-[0_0_2px_var(--color-ref-ec4899-50)]"
         >
           DAYS
         </div>
         <div
           v-else
-          class="text-lg font-mono text-pink-300 drop-shadow-[0_0_2px_rgba(236,72,153,0.5)] mt-1"
+          class="text-lg font-mono text-pink-300 drop-shadow-[0_0_2px_var(--color-ref-ec4899-50)] mt-1"
         >
           {{ formatNum(timeLeft.hours) }}:{{ formatNum(timeLeft.minutes) }}:{{
             formatNum(timeLeft.seconds)
@@ -367,9 +367,9 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
 
       <div
         v-if="isExpired"
-        class="absolute inset-0 flex items-center justify-center bg-black/60 z-10"
+        class="absolute inset-0 flex items-center justify-center bg-overlay-60 z-10"
       >
-        <span class="text-xl font-bold text-white">已到达</span>
+        <span class="text-xl font-bold text-media">已到达</span>
       </div>
     </div>
   </div>

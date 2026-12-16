@@ -75,7 +75,7 @@ const handleCommand = (item: CommandItem) => {
         type="button"
         class="
           p-1.5 rounded transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-200
-          text-ink-secondary hover:text-[#0052D9] hover:bg-surface/40
+          text-ink-secondary hover:text-signal hover:bg-surface/40
           focus:outline-none
           disabled:opacity-40 disabled:cursor-not-allowed
           active:scale-95

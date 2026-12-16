@@ -432,7 +432,7 @@ onMounted(() => {
     .vue-devtools__anchor,
     .vue-devtools__trigger,
     [data-v-inspector-toggle] {
-      display: none !important;
+      display: none;
     }
   `;
   document.head.appendChild(style);
@@ -449,7 +449,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flatnas-handshake-signal" style="display: none !important"></div>
+  <div class="flatnas-handshake-signal hidden"></div>
   
   <!-- Network Status Indicator -->
   <NetworkIndicator class="network-indicator-wrapper" />
@@ -474,32 +474,32 @@ onMounted(() => {
       aria-labelledby="conflict-title"
     >
       <div
-        class="absolute inset-0 bg-black/40"
+        class="absolute inset-0 bg-overlay-40"
         @click.stop
       />
       <div
-        class="relative w-full max-w-md rounded-2xl bg-surface dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        class="relative w-full max-w-md rounded-2xl bg-surface shadow-xl border border-line overflow-hidden"
       >
         <div class="p-5 sm:p-6">
           <div class="flex items-start gap-3">
-            <div class="p-2 rounded-full bg-red-100 dark:bg-red-900/40 shrink-0">
-              <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="p-2 rounded-full bg-danger-soft shrink-0">
+              <svg class="w-5 h-5 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
             <div class="min-w-0 flex-1">
-              <h2 id="conflict-title" class="font-bold text-base text-neutral-900 dark:text-white">
+              <h2 id="conflict-title" class="font-bold text-base text-ink">
                 版本冲突 (Version Conflict)
               </h2>
-              <p class="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400">
+              <p class="mt-1.5 text-sm text-ink-secondary">
                 其他设备或标签页已更新配置，请选择解决方式。
               </p>
               <p class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <span class="inline-flex items-center gap-1 rounded-md bg-neutral-100 dark:bg-neutral-700 px-2 py-1 font-mono text-neutral-700 dark:text-neutral-300">
+                <span class="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2 py-1 font-mono text-ink-secondary">
                   服务端 V{{ store.conflictState.serverVersion }}
                 </span>
-                <span class="text-neutral-400 dark:text-neutral-500">/</span>
-                <span class="inline-flex items-center gap-1 rounded-md bg-neutral-100 dark:bg-neutral-700 px-2 py-1 font-mono text-neutral-700 dark:text-neutral-300">
+                <span class="text-ink-faint">/</span>
+                <span class="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2 py-1 font-mono text-ink-secondary">
                   本地 V{{ store.conflictState.clientVersion }}
                 </span>
               </p>
@@ -509,14 +509,14 @@ onMounted(() => {
             <button
               type="button"
               @click.stop.prevent="store.resolveConflict('remote')"
-              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-ink-secondary bg-surface-raised hover:bg-surface transition-colors"
             >
               采用服务端 (放弃本地)
             </button>
             <button
               type="button"
               @click.stop.prevent="store.resolveConflict('local')"
-              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 transition-colors shadow-sm"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-media bg-danger hover:bg-danger/90 transition-colors shadow-sm"
             >
               强制本端 (覆盖服务端)
             </button>
@@ -534,29 +534,29 @@ onMounted(() => {
       aria-modal="true"
       aria-labelledby="sync-confirm-title"
     >
-      <div class="absolute inset-0 bg-black/40" @click.stop />
+      <div class="absolute inset-0 bg-overlay-40" @click.stop />
       <div
-        class="relative w-full max-w-md rounded-2xl bg-surface dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+        class="relative w-full max-w-md rounded-2xl bg-surface shadow-xl border border-line overflow-hidden"
       >
         <div class="p-5 sm:p-6">
-          <h2 id="sync-confirm-title" class="font-bold text-base text-neutral-900 dark:text-white">
+          <h2 id="sync-confirm-title" class="font-bold text-base text-ink">
             服务端配置已更新
           </h2>
-          <p class="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400">
+          <p class="mt-1.5 text-sm text-ink-secondary">
             检测到服务端配置版本 (V{{ store.syncConfirmModal.serverVersion }}) 与当前不同，是否同步为服务端配置？
           </p>
           <div class="mt-5 flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
             <button
               type="button"
               @click.stop.prevent="store.dismissSyncConfirm()"
-              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700 hover:bg-neutral-200 dark:hover:bg-neutral-600 transition-colors"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-ink-secondary bg-surface-raised hover:bg-surface transition-colors"
             >
               保留本地
             </button>
             <button
               type="button"
               @click.stop.prevent="store.confirmSyncFromServer()"
-              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors shadow-sm"
+              class="min-h-[3rem] px-5 rounded-xl text-sm font-medium text-media bg-action hover:bg-action/90 transition-colors shadow-sm"
             >
               同步
             </button>
@@ -568,7 +568,7 @@ onMounted(() => {
   <Transition :css="false" @enter="enterSlideDown" @leave="leaveSlideDown">
     <div
       v-if="saveErrorMessage && !store.conflictState.show"
-      class="fixed top-0 inset-x-0 z-[111] bg-amber-500/95 text-white shadow-xl border-b border-amber-400/50 pt-[env(safe-area-inset-top)]"
+      class="fixed top-0 inset-x-0 z-[111] bg-amber-500/95 text-media shadow-xl border-b border-amber-400/50 pt-[env(safe-area-inset-top)]"
       role="alert"
       aria-live="assertive"
     >
@@ -580,10 +580,10 @@ onMounted(() => {
 
   <div
     v-if="!store.isClientReady"
-    class="fixed inset-0 z-[120] bg-black/30 flex items-center justify-center text-white"
+    class="fixed inset-0 z-[120] bg-overlay-30 flex items-center justify-center text-media"
   >
-    <div class="flex flex-col items-center gap-3 px-6 py-4 bg-black/60 rounded-2xl border border-white/10">
-      <div class="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+    <div class="flex flex-col items-center gap-3 px-6 py-4 bg-overlay-60 rounded-2xl border border-media-10">
+      <div class="w-8 h-8 border-4 border-media-20 border-t-media rounded-full animate-spin"></div>
       <div class="text-sm font-medium">正在同步服务端数据，请稍后...</div>
     </div>
   </div>
@@ -592,7 +592,7 @@ onMounted(() => {
     <button
       v-if="showBackToTop"
       @click="scrollToTop"
-      class="fixed bottom-6 right-6 z-[100] w-12 h-12 rounded-full bg-surface/20 border border-white/30 text-white shadow-lg flex items-center justify-center hover:bg-surface/40 active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer"
+      class="fixed bottom-6 right-6 z-[100] w-12 h-12 rounded-full bg-surface/20 border border-media-30 text-media shadow-lg flex items-center justify-center hover:bg-surface/40 active:scale-95 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer"
       title="返回首页"
     >
       <svg

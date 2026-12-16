@@ -295,7 +295,7 @@ onMounted(() => void refresh());
       <div class="mt-3 flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 disabled:bg-line"
+          class="rounded-lg bg-blue-500 px-3 py-1.5 text-xs font-semibold text-media hover:bg-blue-600 disabled:bg-line"
           :disabled="saving || !draft.profileId"
           @click="saveDraft"
         >

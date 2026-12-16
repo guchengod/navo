@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useMainStore } from "../stores/main";
+import { TOKEN_COLORS, formatRgbaChannels } from "@/utils/designTokens";
 import type { NavGroup } from "../types";
 import IconShape from "./IconShape.vue";
 import IconUploader from "./IconUploader.vue";
@@ -85,7 +86,7 @@ const handleBatchUnpublish = () => {
 
 // --- Color Helper ---
 const currentBgColor = computed(
-  () => group.value?.cardBgColor || store.appConfig.cardBgColor || "#ffffff",
+  () => group.value?.cardBgColor || store.appConfig.cardBgColor || TOKEN_COLORS.white,
 );
 
 const bgHex = computed({
@@ -101,14 +102,14 @@ const bgHex = computed({
         return `#${r}${g}${b}`;
       }
     }
-    return "#ffffff";
+    return TOKEN_COLORS.white;
   },
   set: (val) => {
     const alpha = bgAlpha.value;
     const r = parseInt(val.slice(1, 3), 16);
     const g = parseInt(val.slice(3, 5), 16);
     const b = parseInt(val.slice(5, 7), 16);
-    updateGroup({ cardBgColor: `rgba(${r}, ${g}, ${b}, ${alpha})` });
+    updateGroup({ cardBgColor: formatRgbaChannels(r, g, b, alpha) });
   },
 });
 
@@ -128,7 +129,7 @@ const bgAlpha = computed({
     const r = parseInt(hex.slice(1, 3), 16);
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
-    updateGroup({ cardBgColor: `rgba(${r}, ${g}, ${b}, ${val})` });
+    updateGroup({ cardBgColor: formatRgbaChannels(r, g, b, val) });
   },
 });
 </script>
@@ -138,7 +139,7 @@ const bgAlpha = computed({
     :show="show && !!group"
     :z-index="50"
     close-on-overlay
-    overlay-class="bg-black/40 p-4"
+    overlay-class="bg-overlay-40 p-4"
     panel-class="max-w-md"
     @close="close"
   >
@@ -147,7 +148,7 @@ const bgAlpha = computed({
       <div
         class="px-6 py-4 border-b border-line flex justify-between items-center bg-surface-muted/50"
       >
-        <h3 class="text-lg font-bold text-ink">分组设置</h3>
+        <h2 class="text-lg font-bold text-ink">分组设置</h2>
         <button @click="close" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-2xl leading-none">
           &times;
         </button>
@@ -167,7 +168,7 @@ const bgAlpha = computed({
             />
             <input aria-label="分组标题颜色"
               type="color"
-              :value="group.titleColor || store.appConfig.titleColor || '#374151'"
+              :value="group.titleColor || store.appConfig.titleColor || TOKEN_COLORS.inkSecondary"
               @input="(e) => updateGroup({ titleColor: (e.target as HTMLInputElement).value })"
               class="w-10 h-10 rounded cursor-pointer border-0 p-0"
               title="标题颜色"
@@ -216,7 +217,7 @@ const bgAlpha = computed({
                 class="sr-only peer"
               />
               <div
-                class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
               ></div>
             </label>
           </div>
@@ -356,7 +357,7 @@ const bgAlpha = computed({
                   <span class="text-xs text-ink-muted">文字</span>
                   <input aria-label="卡片标题颜色"
                     type="color"
-                    :value="group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'"
+                    :value="group.cardTitleColor || store.appConfig.cardTitleColor || TOKEN_COLORS.ink"
                     @input="
                       (e) => updateGroup({ cardTitleColor: (e.target as HTMLInputElement).value })
                     "
@@ -411,7 +412,7 @@ const bgAlpha = computed({
                       class="sr-only peer"
                     />
                     <div
-                      class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                      class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                     ></div>
                   </label>
                 </div>
@@ -455,7 +456,7 @@ const bgAlpha = computed({
                     transform: 'scale(1.1)',
                   }"
                   :overlayStyle="{
-                    backgroundColor: `rgba(0,0,0,${group.backgroundMask ?? 0.3})`,
+                    backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${group.backgroundMask ?? 0.3} * 100%), transparent)`,
                   }"
                 />
 
@@ -569,7 +570,7 @@ input[type="range"]::-webkit-slider-thumb {
   height: 16px;
   width: 16px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: var(--color-ref-3b82f6);
   cursor: pointer;
   margin-top: -6px;
 }
@@ -577,7 +578,7 @@ input[type="range"]::-webkit-slider-runnable-track {
   width: 100%;
   height: 4px;
   cursor: pointer;
-  background: #e5e7eb;
+  background: var(--color-preview-200);
   border-radius: 2px;
 }
 </style>

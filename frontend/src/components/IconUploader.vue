@@ -146,18 +146,18 @@ const confirmCrop = () => {
 
     <div
       v-if="showCropper"
-      class="fixed inset-0 z-[999] bg-black/60 flex items-center justify-center p-4"
+      class="fixed inset-0 z-[999] bg-overlay-60 flex items-center justify-center p-4"
     >
       <div
         class="bg-surface w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[31.25rem]"
       >
         <div class="px-4 py-3 border-b border-line flex justify-between items-center">
-          <h3 class="font-bold text-ink-secondary">裁剪图片</h3>
+          <h2 class="font-bold text-ink-secondary">裁剪图片</h2>
           <button @click="showCropper = false" aria-label="关闭" class="text-ink-muted hover:text-ink-secondary text-xl">
             &times;
           </button>
         </div>
-        <div class="flex-1 bg-gray-900 relative">
+        <div class="flex-1 bg-preview-900 relative">
           <VueCropper
             ref="cropper"
             :img="uploadImgUrl"
@@ -172,7 +172,7 @@ const confirmCrop = () => {
         </div>
 
         <!-- Zoom Slider -->
-        <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
+        <div class="px-4 py-2 bg-preview-800 flex items-center gap-3 border-t border-preview-700">
           <input aria-label="图标缩放"
             type="range"
             min="0.1"
@@ -180,7 +180,7 @@ const confirmCrop = () => {
             step="0.1"
             :value="zoom"
             @input="onZoomChange"
-            class="flex-1 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
+            class="flex-1 h-1 bg-preview-600 rounded-lg appearance-none cursor-pointer accent-blue-400"
           />
           <span class="text-ink-muted text-xs font-mono w-10 text-right"
             >{{ Math.round(zoom * 100) }}%</span
@@ -196,7 +196,7 @@ const confirmCrop = () => {
           </button>
           <button
             @click="confirmCrop"
-            class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="px-6 py-2 rounded-lg bg-blue-600 text-media hover:bg-blue-700 shadow-lg shadow-blue-200 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           >
             确认使用
           </button>

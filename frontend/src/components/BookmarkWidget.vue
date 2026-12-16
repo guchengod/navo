@@ -366,16 +366,16 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
 <template>
   <div
-    class="w-full h-full rounded-2xl border border-white/10 overflow-hidden flex flex-col text-white relative transition-shadow group"
+    class="w-full h-full rounded-2xl border border-media-10 overflow-hidden flex flex-col text-media relative transition-shadow group"
     :style="{
-      backgroundColor: `rgba(0,0,0,${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))})`,
-      color: '#fff',
+      backgroundColor: `color-mix(in srgb, var(--color-overlay) calc(${Math.min(0.85, Math.max(0.15, widget.opacity ?? 0.35))} * 100%), transparent)`,
+      color: 'var(--color-media)',
     }"
   >
     <div
-      class="px-4 py-3 border-b border-white/10 flex justify-between items-center bg-surface/10 shrink-0"
+      class="px-4 py-3 border-b border-media-10 flex justify-between items-center bg-surface/10 shrink-0"
     >
-      <div class="font-bold text-sm flex items-center gap-2 text-white">
+      <div class="font-bold text-sm flex items-center gap-2 text-media">
         收藏夹
       </div>
       <div class="flex-1 mx-4">
@@ -383,7 +383,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
           v-model="searchQuery"
           type="text"
           placeholder="搜索书签..."
-          class="w-full text-xs px-2 py-1 rounded-md border border-white/20 focus:outline-none focus:border-white/40 bg-surface/10 text-white placeholder-white/50"
+          class="w-full text-xs px-2 py-1 rounded-md border border-media-20 focus:outline-none focus:border-media-40 bg-surface/10 text-media placeholder-media-50"
         />
       </div>
       <div
@@ -399,14 +399,14 @@ const handleScrollIsolation = (e: WheelEvent) => {
         />
         <button
           @click="triggerImport"
-          class="text-xs bg-surface/10 text-white/70 px-2 py-0.5 rounded hover:bg-surface/20"
+          class="text-xs bg-surface/10 text-media-70 px-2 py-0.5 rounded hover:bg-surface/20"
           title="导入浏览器收藏夹HTML"
         >
           导入
         </button>
         <button
           @click="addCategory"
-          class="text-xs bg-surface/10 text-white/70 px-2 py-0.5 rounded hover:bg-surface/20"
+          class="text-xs bg-surface/10 text-media-70 px-2 py-0.5 rounded hover:bg-surface/20"
         >
           + 分类
         </button>
@@ -416,26 +416,26 @@ const handleScrollIsolation = (e: WheelEvent) => {
     <div class="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-hide" @wheel="handleScrollIsolation">
       <div
         v-if="isAddingCategory"
- class="mb-4 p-3 bg-surface/5 rounded-xl border border-white/10 min-w-0 w-full" v-fade-in
+ class="mb-4 p-3 bg-surface/5 rounded-xl border border-media-10 min-w-0 w-full" v-fade-in
       >
-        <div class="text-xs font-bold text-white/80 mb-2">添加新分类</div>
+        <div class="text-xs font-bold text-media-80 mb-2">添加新分类</div>
         <div class="flex gap-2 items-center">
           <input aria-label="分类名称"
             ref="categoryInputRef"
             v-model="newCategoryTitle"
             placeholder="分类名称"
-            class="min-w-0 flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-white placeholder-white/50 focus:outline-none focus:border-white/40"
+            class="min-w-0 flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-media placeholder-media-50 focus:outline-none focus:border-media-40"
             @keyup.enter="confirmAddCategory"
           />
           <button
             @click="confirmAddCategory"
-            class="text-white text-xs px-4 py-2 rounded-lg hover:bg-surface/30 whitespace-nowrap bg-surface/20"
+            class="text-media text-xs px-4 py-2 rounded-lg hover:bg-surface/30 whitespace-nowrap bg-surface/20"
           >
             确定
           </button>
           <button
             @click="cancelAddCategory"
-            class="text-white/70 text-xs px-4 py-2 rounded-lg hover:bg-surface/20 whitespace-nowrap bg-surface/10"
+            class="text-media-70 text-xs px-4 py-2 rounded-lg hover:bg-surface/20 whitespace-nowrap bg-surface/10"
           >
             取消
           </button>
@@ -443,9 +443,9 @@ const handleScrollIsolation = (e: WheelEvent) => {
       </div>
 
       <div v-for="cat in filteredData" :key="cat.id">
-        <div class="flex items-center justify-between mb-2 group/cat border-b border-white/10 pb-1">
+        <div class="flex items-center justify-between mb-2 group/cat border-b border-media-10 pb-1">
           <span v-pressable
-            class="font-bold text-sm flex items-center gap-1 cursor-pointer select-none text-white/70"
+            class="font-bold text-sm flex items-center gap-1 cursor-pointer select-none text-media-70"
             @click="toggleCategory(cat)"
           >
             <span
@@ -461,13 +461,13 @@ const handleScrollIsolation = (e: WheelEvent) => {
           >
             <button
               @click="startAdd($event, cat)"
-              class="text-white/70 hover:text-white text-xs font-bold"
+              class="text-media-70 hover:text-media text-xs font-bold"
             >
               + 添加
             </button>
             <button
               @click.stop="deleteItem(cat.id)"
-              class="text-white/50 hover:text-white/80 text-xs"
+              class="text-media-50 hover:text-media-80 text-xs"
             >
               删除分类
             </button>
@@ -486,14 +486,14 @@ const handleScrollIsolation = (e: WheelEvent) => {
             <div v-pressable
               v-for="link in cat.children"
               :key="link.id"
-              class="flex items-center gap-2 px-2 py-1.5 hover:bg-surface/10 rounded-lg cursor-pointer transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group/link border border-transparent hover:border-white/10"
+              class="flex items-center gap-2 px-2 py-1.5 hover:bg-surface/10 rounded-lg cursor-pointer transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group/link border border-transparent hover:border-media-10"
               :class="{ 'cursor-grab': store.isLogged, 'dragging': false }"
               @click.stop="openUrl('url' in link ? (link as BookmarkItem).url : '')"
               :title="`${link.title}\n${'url' in link ? (link as BookmarkItem).url : ''}`"
             >
               <div
                 v-if="store.isLogged"
-                class="drag-handle w-3 h-5 flex items-center justify-center shrink-0 cursor-grab text-white/60 hover:text-white/60"
+                class="drag-handle w-3 h-5 flex items-center justify-center shrink-0 cursor-grab text-media-60 hover:text-media-60"
               >
                 <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
                   <circle cx="7" cy="4" r="1.5"/>
@@ -505,7 +505,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
                 </svg>
               </div>
               <div
-                class="w-5 h-5 rounded bg-surface/10 flex items-center justify-center shrink-0 overflow-hidden border border-white/10"
+                class="w-5 h-5 rounded bg-surface/10 flex items-center justify-center shrink-0 overflow-hidden border border-media-10"
               >
                 <img decoding="async" loading="lazy" alt=""
                   :src="store.getAssetUrl('url' in link ? (link as BookmarkItem).icon || '' : '')"
@@ -516,7 +516,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
               <div class="min-w-0 flex-1">
                 <span
-                  class="block font-medium text-xs truncate text-white/80 group-hover:text-white leading-5"
+                  class="block font-medium text-xs truncate text-media-80 group-hover:text-media leading-5"
                   >{{ link.title }}</span
                 >
               </div>
@@ -527,14 +527,14 @@ const handleScrollIsolation = (e: WheelEvent) => {
               >
                 <button
                   @click.stop="startEdit($event, cat, link as BookmarkItem)"
-                  class="text-white/60 hover:text-white px-1 py-0.5 text-xs"
+                  class="text-media-60 hover:text-media px-1 py-0.5 text-xs"
                   title="编辑"
                 >
                   编辑
                 </button>
                 <button
                   @click.stop="deleteItem(cat.id, link.id)"
-                  class="text-white/50 hover:text-white/80 px-1 py-0.5 text-xs"
+                  class="text-media-50 hover:text-media-80 px-1 py-0.5 text-xs"
                   title="删除"
                 >
                   ×
@@ -545,7 +545,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
 
           <div
             v-if="(cat.children || []).length === 0 && activeCategoryId !== cat.id"
-            class="text-sm text-white/50 py-2 px-4 border border-dashed border-white/10 rounded-lg select-none"
+            class="text-sm text-media-50 py-2 px-4 border border-dashed border-media-10 rounded-lg select-none"
           >
             (空文件夹)
           </div>
@@ -557,25 +557,25 @@ const handleScrollIsolation = (e: WheelEvent) => {
     :show="!!activeCategory"
     :z-index="9999"
     variant="popover"
-    panel-class="fixed p-4 bg-black/60 rounded-xl border border-white/10 shadow-xl text-white w-[20rem]"
+    panel-class="fixed p-4 bg-overlay-60 rounded-xl border border-media-10 shadow-xl text-media w-[20rem]"
     :panel-style="{ top: popupPos.y + 'px', left: popupPos.x + 'px' }"
   >
     <div>
-      <div class="text-xs font-bold text-white/80 mb-2">
+      <div class="text-xs font-bold text-media-80 mb-2">
         {{ editingLinkId ? "编辑书签" : "添加新书签" }}
       </div>
       <div class="grid grid-cols-1 gap-3 mb-3">
         <div class="flex gap-2">
-          <input aria-label="网址 (例如: www.example.com)"
+          <input aria-label="网址"
             v-model="newUrl"
             placeholder="网址 (例如: www.example.com)"
-            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-white placeholder-white/50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-media placeholder-media-50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
             @blur="autoFetchIcon"
           />
           <button
             @click="autoFetchIcon"
             :disabled="isFetching"
-            class="px-3 bg-surface/10 text-white/80 text-xs rounded-lg font-bold hover:bg-surface/20 transition-colors flex items-center gap-1"
+            class="px-3 bg-surface/10 text-media-80 text-xs rounded-lg font-bold hover:bg-surface/20 transition-colors flex items-center gap-1"
             title="自动获取标题和图标"
           >
             <span
@@ -588,36 +588,36 @@ const handleScrollIsolation = (e: WheelEvent) => {
         <input aria-label="标题 (自动获取)"
           v-model="newTitle"
           placeholder="标题 (自动获取)"
-          class="w-full text-sm px-3 py-2 rounded-lg border bg-surface/10 text-white placeholder-white/50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+          class="w-full text-sm px-3 py-2 rounded-lg border bg-surface/10 text-media placeholder-media-50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
         />
         <div class="flex gap-2 items-center">
           <div
-            class="w-8 h-8 rounded bg-surface/10 flex items-center justify-center border border-white/10 overflow-hidden shrink-0"
+            class="w-8 h-8 rounded bg-surface/10 flex items-center justify-center border border-media-10 overflow-hidden shrink-0"
           >
             <img decoding="async" loading="lazy" alt=""
               v-if="newIcon"
               :src="store.getAssetUrl(newIcon)"
               class="w-full h-full object-cover"
             />
-            <span v-else class="text-xs text-white/60">icon</span>
+            <span v-else class="text-xs text-media-60">icon</span>
           </div>
           <input aria-label="图标地址 (自动获取)"
             v-model="newIcon"
             placeholder="图标地址 (自动获取)"
-            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-white placeholder-white/50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+            class="flex-1 text-sm px-3 py-2 rounded-lg border bg-surface/10 text-media placeholder-media-50 focus:bg-surface/10 outline-none transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
           />
         </div>
       </div>
-      <div class="flex justify-end gap-2 border-t border-white/10 pt-3">
+      <div class="flex justify-end gap-2 border-t border-media-10 pt-3">
         <button
           @click="cancelEdit"
-          class="text-sm text-white/70 hover:bg-surface/10 px-3 py-1.5 rounded transition-colors"
+          class="text-sm text-media-70 hover:bg-surface/10 px-3 py-1.5 rounded transition-colors"
         >
           取消
         </button>
         <button
           @click="confirmSubmit"
-          class="text-sm bg-surface/20 text-white px-4 py-1.5 rounded hover:bg-surface/30 shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
+          class="text-sm bg-surface/20 text-media px-4 py-1.5 rounded hover:bg-surface/30 shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
         >
           {{ editingLinkId ? "保存" : "添加" }}
         </button>

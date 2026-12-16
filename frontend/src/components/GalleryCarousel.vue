@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
         </button>
         <div class="min-w-0">
           <p class="text-xs font-semibold">轮播</p>
-          <p class="font-mono text-xs text-white/45">
+          <p class="font-mono text-xs text-white/60">
             {{ order.length }} 张 · {{ reduced ? "减少动效：默认暂停" : "空格暂停 · ← → 切换" }}
           </p>
         </div>
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
           >
             ›
           </button>
-          <span class="ml-1 font-mono text-xs text-white/45">{{ index + 1 }} / {{ order.length }}</span>
+          <span class="ml-1 font-mono text-xs text-white/60">{{ index + 1 }} / {{ order.length }}</span>
           <div class="ml-auto flex items-center gap-1">
             <button
               v-for="value in [3000, 5000, 8000]"

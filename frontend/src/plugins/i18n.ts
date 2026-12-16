@@ -4,7 +4,7 @@ import zhCNSettings from "@/locales/zh-CN/settings.json";
 
 // 默认语言内联打包进主 chunk，零额外首屏开销
 const defaultMessages = {
-  common: zhCNCommon,
+  ...zhCNCommon,
   settings: zhCNSettings,
 };
 

@@ -179,7 +179,11 @@
     "mockData": "模拟数据",
     "autoUpdate": "自动升级",
     "unknownWidget": "未知组件 ({type})",
-    "defaultGroup": "默认分组"
+    "defaultGroup": "默认分组",
+    "themeMode": "主题模式",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色",
+    "themeDark": "深色"
   },
   "validation": {
     "latencyInput": "请输入阈值（20–30000）",

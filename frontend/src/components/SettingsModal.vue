@@ -27,6 +27,7 @@ import OverlayMotion from "@/components/base/OverlayMotion.vue";
 import { DEFAULT_NETWORK_RULES, NETWORK_PRESET_RULES } from "@/utils/network";
 import { createDefaultWidgetList } from "@/utils/widgetUtils";
 import { toApiUrl } from "@/utils/runtimeUrls";
+import { getThemePreference, setThemePreference, type ThemePreference } from "@/utils/theme";
 import daoliyuLogo from "@/assets/daoliyu.svg";
 
 const { t } = useI18n();
@@ -34,6 +35,11 @@ const props = defineProps<{ show: boolean }>();
 const emit = defineEmits(["update:show"]);
 const store = useMainStore();
 const i18nStore = useI18nStore();
+
+const themePreference = ref<ThemePreference>(getThemePreference());
+const handleThemeChange = () => {
+  setThemePreference(themePreference.value);
+};
 
 const LOCALE_LABELS: Record<SupportedLocale, string> = {
   "zh-CN": "简体中文",
@@ -2211,6 +2217,18 @@ watch(activeTab, (val) => {
                     type="text"
                     class="w-full px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                   />
+                </div>
+                <div>
+                  <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.themeMode') }}</label>
+                  <select aria-label="主题模式"
+                    v-model="themePreference"
+                    @change="handleThemeChange"
+                    class="w-full px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm bg-surface text-ink"
+                  >
+                    <option value="system">{{ $t('settings.sections.themeSystem') }}</option>
+                    <option value="light">{{ $t('settings.sections.themeLight') }}</option>
+                    <option value="dark">{{ $t('settings.sections.themeDark') }}</option>
+                  </select>
                 </div>
                 <div>
                   <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.backgroundImage') }}</label>

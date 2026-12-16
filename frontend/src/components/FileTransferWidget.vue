@@ -1105,7 +1105,7 @@ onBeforeUnmount(() => {
             :class="
               store.isLogged
                 ? 'bg-blue-500 text-white hover:bg-blue-600'
-                : 'bg-surface/10 text-white/40 cursor-not-allowed'
+                : 'bg-surface/10 text-white/60 cursor-not-allowed'
             "
             :disabled="!store.isLogged"
             @click="openFilePicker"
@@ -1213,7 +1213,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
-          :class="store.isLogged ? 'text-white' : 'text-white/40 cursor-not-allowed'"
+          :class="store.isLogged ? 'text-white' : 'text-white/60 cursor-not-allowed'"
           :disabled="!store.isLogged"
           @click="
             () => {
@@ -1249,7 +1249,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
-          :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
+          :class="selectedCount > 0 ? 'text-white' : 'text-white/60 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
             async () => {
@@ -1262,7 +1262,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
-          :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
+          :class="selectedCount > 0 ? 'text-white' : 'text-white/60 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
             async () => {
@@ -1275,7 +1275,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           class="w-full text-left px-2.5 py-1.5 text-[0.8125rem] hover:bg-surface/10 transition-colors"
-          :class="selectedCount > 0 ? 'text-white' : 'text-white/40 cursor-not-allowed'"
+          :class="selectedCount > 0 ? 'text-white' : 'text-white/60 cursor-not-allowed'"
           :disabled="selectedCount === 0"
           @click="
             () => {

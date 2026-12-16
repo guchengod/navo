@@ -493,7 +493,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
             >
               <div
                 v-if="store.isLogged"
-                class="drag-handle w-3 h-5 flex items-center justify-center shrink-0 cursor-grab text-white/30 hover:text-white/60"
+                class="drag-handle w-3 h-5 flex items-center justify-center shrink-0 cursor-grab text-white/60 hover:text-white/60"
               >
                 <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
                   <circle cx="7" cy="4" r="1.5"/>
@@ -599,7 +599,7 @@ const handleScrollIsolation = (e: WheelEvent) => {
               :src="store.getAssetUrl(newIcon)"
               class="w-full h-full object-cover"
             />
-            <span v-else class="text-xs text-white/40">icon</span>
+            <span v-else class="text-xs text-white/60">icon</span>
           </div>
           <input aria-label="图标地址 (自动获取)"
             v-model="newIcon"

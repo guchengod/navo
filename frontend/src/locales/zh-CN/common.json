@@ -31,7 +31,8 @@
     "clear": "清空",
     "expand": "展开",
     "collapse": "收起",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "skipToContent": "跳到主要内容"
   },
   "settings": {
     "title": "设置",

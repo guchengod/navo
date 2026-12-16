@@ -179,7 +179,11 @@
     "mockData": "Mock-Daten",
     "autoUpdate": "Automatisches Update",
     "unknownWidget": "Unbekanntes Widget ({type})",
-    "defaultGroup": "Standardgruppe"
+    "defaultGroup": "Standardgruppe",
+    "themeMode": "Design",
+    "themeSystem": "Systemeinstellung",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
   },
   "validation": {
     "latencyInput": "Bitte Schwellenwert eingeben (20-30000)",

@@ -31,7 +31,8 @@
     "clear": "Effacer",
     "expand": "Développer",
     "collapse": "Réduire",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "skipToContent": "Aller au contenu principal"
   },
   "settings": {
     "title": "Paramètres",

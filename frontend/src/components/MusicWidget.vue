@@ -2298,7 +2298,7 @@ watch(syncPlayerState, (enabled) => {
             class="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar"
             @wheel.stop
           >
-            <div v-if="loading" class="p-4 text-center text-xs text-white/40">
+            <div v-if="loading" class="p-4 text-center text-xs text-white/60">
               加载中...
             </div>
             <div v-else-if="error" class="p-4 text-center text-xs text-red-400">
@@ -2454,7 +2454,7 @@ watch(syncPlayerState, (enabled) => {
                   class="px-3 py-0.5 hover:bg-surface/10 cursor-pointer flex items-center gap-1.5 transition-colors group/item"
                   :class="{ 'bg-blue-500/20': currentTrack?.id === track.id }"
                 >
-                  <div class="text-xs text-white/40 w-4 text-center">
+                  <div class="text-xs text-white/60 w-4 text-center">
                     <span
                       v-if="
                         currentTrack?.id === track.id && playerState.isPlaying
@@ -2488,7 +2488,7 @@ watch(syncPlayerState, (enabled) => {
                     </div>
                   </div>
                   <div
-                    class="text-xs text-white/40 opacity-0 group-hover/item:opacity-100 transition-opacity"
+                    class="text-xs text-white/60 opacity-0 group-hover/item:opacity-100 transition-opacity"
                   >
                     {{ formatTime(track.duration || 0) }}
                   </div>
@@ -2561,7 +2561,7 @@ watch(syncPlayerState, (enabled) => {
                       ? 'text-white/90 font-bold scale-[1.3] opacity-90'
                       : index < activeLyricIndex
                         ? 'text-white/80 font-bold scale-[1.1] opacity-80'
-                        : 'text-white/35 opacity-50',
+                        : 'text-white/60 opacity-50',
                 ]"
                 :ref="
                   (el) => {
@@ -2581,7 +2581,7 @@ watch(syncPlayerState, (enabled) => {
             </div>
             <div
               v-else
-              class="h-full flex flex-col items-center justify-center text-white/40 gap-2"
+              class="h-full flex flex-col items-center justify-center text-white/60 gap-2"
             >
               <span class="text-xs">暂无歌词</span>
             </div>
@@ -2592,7 +2592,7 @@ watch(syncPlayerState, (enabled) => {
             v-else-if="visualMode === 'spectrum'"
             class="flex-1 flex flex-col items-center justify-center p-4"
           >
-            <div class="text-white/40 flex flex-col items-center gap-6">
+            <div class="text-white/60 flex flex-col items-center gap-6">
               <div class="flex items-end gap-1.5 h-20">
                 <div
                   v-for="i in 12"
@@ -2618,7 +2618,7 @@ watch(syncPlayerState, (enabled) => {
                   <!-- Next Lyric Preview -->
                   <div
                     v-if="parsedLyrics[activeLyricIndex + 1]"
-                    class="text-xs text-white/40 text-center line-clamp-1 italic"
+                    class="text-xs text-white/60 text-center line-clamp-1 italic"
                   >
                     {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                   </div>
@@ -2670,7 +2670,7 @@ watch(syncPlayerState, (enabled) => {
                 <!-- Next Lyric Preview -->
                 <div
                   v-if="parsedLyrics[activeLyricIndex + 1]"
-                  class="text-xs text-white/40 text-center line-clamp-1 italic"
+                  class="text-xs text-white/60 text-center line-clamp-1 italic"
                 >
                   {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                 </div>
@@ -2689,7 +2689,7 @@ watch(syncPlayerState, (enabled) => {
             v-else-if="visualMode === 'vinyl'"
             class="flex-1 flex flex-col items-center justify-center p-4"
           >
-            <div class="relative group mt-[-20px] scale-[1.1]">
+            <div class="relative group mt-[-1.25rem] scale-[1.1]">
               <!-- Vinyl Record -->
               <div
                 class="w-56 h-56 rounded-full bg-[#111] border-[0.375rem] border-[#222] shadow-[0_0_50px_rgba(0,0,0,0.8)] flex items-center justify-center relative overflow-hidden"
@@ -2768,7 +2768,7 @@ watch(syncPlayerState, (enabled) => {
                 <!-- Next Lyric Preview -->
                 <div
                   v-if="parsedLyrics[activeLyricIndex + 1]"
-                  class="text-xs text-white/40 text-center line-clamp-1 italic"
+                  class="text-xs text-white/60 text-center line-clamp-1 italic"
                 >
                   {{ parsedLyrics[activeLyricIndex + 1]?.text }}
                 </div>

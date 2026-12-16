@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
-import { ref, computed, onMounted, onUnmounted, watch } from "vue";
+import { ref, shallowRef, computed, onMounted, onUnmounted, watch } from "vue";
 import type { WidgetConfig } from "@/types";
 import { useMainStore } from "../stores/main";
-import { Lunar, Solar, HolidayUtil } from "lunar-javascript";
+type LunarModule = typeof import("lunar-javascript");
+const lunarLib = shallowRef<LunarModule | null>(null);
 import { todayKey, useTodoStore } from "@/composables/useTodoStore";
 
 const props = defineProps<{ widget: WidgetConfig }>();
@@ -30,6 +31,9 @@ const now = ref(new Date());
 let timer: number | null = null;
 
 onMounted(() => {
+  void import("lunar-javascript").then((mod) => {
+    lunarLib.value = mod;
+  });
   // Sync with minute
   setTimeout(
     () => {
@@ -56,12 +60,16 @@ const yearMonth = computed(
 );
 
 const lunarDate = computed(() => {
-  const d = Lunar.fromDate(now.value);
+  const lib = lunarLib.value;
+  if (!lib) return "";
+  const d = lib.Lunar.fromDate(now.value);
   return `${d.getMonthInChinese()}月${d.getDayInChinese()}`;
 });
 
 const lunarYear = computed(() => {
-  const d = Lunar.fromDate(now.value);
+  const lib = lunarLib.value;
+  if (!lib) return "";
+  const d = lib.Lunar.fromDate(now.value);
   return `${d.getYearInGanZhi()}${d.getYearShengXiao()}年`;
 });
 
@@ -83,6 +91,8 @@ const MEMORIAL_DAYS: Record<string, string> = {
 const currentMonth = ref(new Date());
 
 const calendarDays = computed(() => {
+  const lib = lunarLib.value;
+  if (!lib) return [];
   const year = currentMonth.value.getFullYear();
   const month = currentMonth.value.getMonth();
 
@@ -105,13 +115,13 @@ const calendarDays = computed(() => {
       year === now.value.getFullYear();
 
     const date = new Date(year, month, i);
-    const lunar = Lunar.fromDate(date);
+    const lunar = lib.Lunar.fromDate(date);
     const jieqi = lunar.getJieQi();
 
     let label = "";
     let origin: "none" | "jieqi" | "solarFest" | "lunarFest" | "holiday" = "none";
 
-    const solar = Solar.fromDate(date);
+    const solar = lib.Solar.fromDate(date);
     const sFest = solar.getFestivals();
     if (sFest && sFest.length > 0) {
       label = sFest[0];
@@ -128,7 +138,7 @@ const calendarDays = computed(() => {
 
     if (!label) {
       try {
-        const holiday = HolidayUtil.getHoliday(year, month + 1, i);
+        const holiday = lib.HolidayUtil.getHoliday(year, month + 1, i);
         if (holiday && !holiday.isWork()) {
           label = holiday.getName();
           origin = "holiday";
@@ -437,12 +447,12 @@ const toggleDay = (key: string) => {
           :key="task.id"
           type="button"
           class="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs transition-colors hover:bg-surface/10"
-          :class="task.done ? 'text-white/40 line-through' : 'text-white/85'"
+          :class="task.done ? 'text-white/60 line-through' : 'text-white/85'"
           @click="requestTodoEdit(task.id)"
         >
           <span class="flex-1 truncate">{{ task.text }}</span>
         </button>
-        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-xs text-white/40">
+        <div v-if="!selectedTasks.length" class="px-1.5 py-1 text-xs text-white/60">
           这天没有任务。
         </div>
       </div>

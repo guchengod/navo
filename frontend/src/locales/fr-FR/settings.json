@@ -179,7 +179,11 @@
     "mockData": "Données simulées",
     "autoUpdate": "Mise à jour automatique",
     "unknownWidget": "Widget inconnu ({type})",
-    "defaultGroup": "Groupe par défaut"
+    "defaultGroup": "Groupe par défaut",
+    "themeMode": "Thème",
+    "themeSystem": "Comme le système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre"
   },
   "validation": {
     "latencyInput": "Veuillez saisir le seuil (20-30000)",

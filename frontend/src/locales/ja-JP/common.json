@@ -31,7 +31,8 @@
     "clear": "クリア",
     "expand": "展開",
     "collapse": "折りたたみ",
-    "logout": "ログアウト"
+    "logout": "ログアウト",
+    "skipToContent": "メインコンテンツへスキップ"
   },
   "settings": {
     "title": "設定",

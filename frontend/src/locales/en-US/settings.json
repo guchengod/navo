@@ -179,7 +179,11 @@
     "mockData": "Mock Data",
     "autoUpdate": "Auto Update",
     "unknownWidget": "Unknown Widget ({type})",
-    "defaultGroup": "Default Group"
+    "defaultGroup": "Default Group",
+    "themeMode": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "validation": {
     "latencyInput": "Please enter threshold (20-30000)",

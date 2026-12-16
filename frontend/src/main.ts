@@ -10,6 +10,7 @@ import { attachErrorCapture, ensureOverlayHandled } from "./utils/overlay";
 import { installFetchUrlPatch } from "./utils/runtimeUrls";
 import { installNetworkFetchPatch } from "./utils/networkFetch";
 import { installFocusModality } from "./utils/focusModality";
+import { initTheme } from "./utils/theme";
 import { vFadeIn } from "./utils/motion";
 import { vPressable } from "./utils/pressable";
 
@@ -26,6 +27,7 @@ if (typeof document !== "undefined" && typeof navigator !== "undefined") {
   }
 }
 
+initTheme();
 installFetchUrlPatch();
 installNetworkFetchPatch();
 installFocusModality();

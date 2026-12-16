@@ -179,7 +179,11 @@
     "mockData": "模擬資料",
     "autoUpdate": "自動升級",
     "unknownWidget": "未知元件 ({type})",
-    "defaultGroup": "預設分組"
+    "defaultGroup": "預設分組",
+    "themeMode": "主題模式",
+    "themeSystem": "跟隨系統",
+    "themeLight": "淺色",
+    "themeDark": "深色"
   },
   "validation": {
     "latencyInput": "請輸入閾值 (20-30000)",

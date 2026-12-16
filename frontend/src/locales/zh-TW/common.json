@@ -31,7 +31,8 @@
     "clear": "清空",
     "expand": "展開",
     "collapse": "收起",
-    "logout": "登出"
+    "logout": "登出",
+    "skipToContent": "跳到主要內容"
   },
   "settings": {
     "title": "設定",

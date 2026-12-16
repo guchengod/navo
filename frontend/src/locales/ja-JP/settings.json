@@ -179,7 +179,11 @@
     "mockData": "モックデータ",
     "autoUpdate": "自動アップデート",
     "unknownWidget": "不明なウィジェット ({type})",
-    "defaultGroup": "デフォルトグループ"
+    "defaultGroup": "デフォルトグループ",
+    "themeMode": "テーマ",
+    "themeSystem": "システムに従う",
+    "themeLight": "ライト",
+    "themeDark": "ダーク"
   },
   "validation": {
     "latencyInput": "しきい値を入力してください (20-30000)",

@@ -296,7 +296,7 @@ onUnmounted(() => {
       :class="showForecast ? 'justify-between' : 'justify-center'"
     >
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-xs text-white/40 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 text-xs text-white/60 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }} · {{ networkStatusText }}
       </div>
       <div class="flex flex-col items-center justify-center" :class="{ 'flex-1': showForecast }">
@@ -391,7 +391,7 @@ onUnmounted(() => {
               >
                 省份/地区
               </button>
-              <span v-if="selectedProvince" class="text-white/30">/</span>
+              <span v-if="selectedProvince" class="text-white/60">/</span>
               <span v-if="selectedProvince" class="text-white font-bold">{{
                 selectedProvince
               }}</span>
@@ -432,7 +432,7 @@ onUnmounted(() => {
                 {{ c }}
               </button>
             </div>
-            <div v-else class="h-[12.5rem] flex items-center justify-center text-white/40 text-xs">
+            <div v-else class="h-[12.5rem] flex items-center justify-center text-white/60 text-xs">
               加载中...
             </div>
           </div>

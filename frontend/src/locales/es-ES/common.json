@@ -31,7 +31,8 @@
     "clear": "Limpiar",
     "expand": "Expandir",
     "collapse": "Contraer",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "skipToContent": "Saltar al contenido principal"
   },
   "settings": {
     "title": "Configuración",

@@ -6,7 +6,7 @@ import { SUPPORTED_LOCALES, DEFAULT_LOCALE, getI18n } from "@/plugins/i18n";
 
 export type { SupportedLocale } from "@/plugins/i18n";
 
-type LocaleBundle = { common: unknown; settings: unknown };
+type LocaleBundle = { common: Record<string, unknown>; settings: Record<string, unknown> };
 const LAZY_LOCALE_LOADERS: Record<string, () => Promise<LocaleBundle>> = {
   "en-US": async () => {
     const [common, settings] = await Promise.all([
@@ -92,7 +92,7 @@ export const useI18nStore = defineStore("i18n", () => {
         const loader = LAZY_LOCALE_LOADERS[locale];
         if (loader) {
           const { common, settings } = await loader();
-          i18n.setLocaleMessage(locale, { common, settings });
+          i18n.setLocaleMessage(locale, { ...common, settings });
         }
       }
 

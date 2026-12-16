@@ -10,11 +10,22 @@ import {
   pagePercent,
   scrollFraction,
 } from "@/utils/booksProgress";
-import * as pdfjsLib from "pdfjs-dist";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
-import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+type PdfJsModule = typeof import("pdfjs-dist");
+let pdfJsPromise: Promise<PdfJsModule> | null = null;
+const loadPdfJs = (): Promise<PdfJsModule> => {
+  if (!pdfJsPromise) {
+    pdfJsPromise = Promise.all([
+      import("pdfjs-dist"),
+      import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+    ]).then(([lib, worker]) => {
+      lib.GlobalWorkerOptions.workerSrc = worker.default;
+      return lib;
+    });
+  }
+  return pdfJsPromise;
+};
 
 const props = defineProps<{
   entry: BookEntry;
@@ -272,6 +283,7 @@ async function loadPdf() {
   loading.value = true;
   error.value = "";
   try {
+    const pdfjsLib = await loadPdfJs();
     const loadingTask = pdfjsLib.getDocument({ url: links.value.file });
     pdfLoadingTask = loadingTask;
     const doc = await loadingTask.promise;

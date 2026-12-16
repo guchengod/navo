@@ -454,7 +454,12 @@ onMounted(() => {
   <!-- Network Status Indicator -->
   <NetworkIndicator class="network-indicator-wrapper" />
 
-  <main>
+  <a
+    href="#flatnas-main"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-ink focus:shadow-lg"
+  >{{ $t('common.skipToContent') }}</a>
+
+  <main id="flatnas-main" tabindex="-1" class="focus:outline-none">
     <h1 class="sr-only">Navo</h1>
     <GridPanel />
   </main>

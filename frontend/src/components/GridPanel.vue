@@ -3199,7 +3199,7 @@ onUnmounted(() => {
 
       <!-- Desktop Image Layer -->
       <div
-        class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat"
+        class="absolute inset-[-1.25rem] bg-cover bg-center bg-no-repeat"
         :class="(store.appConfig.enableMobileWallpaper ?? true) ? (isMobile ? 'hidden' : 'block') : 'block'"
         v-if="store.appConfig.background"
         :style="{
@@ -3212,7 +3212,7 @@ onUnmounted(() => {
 
       <!-- Mobile Image Layer -->
       <div
-        class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat" :class="isMobile ? 'block' : 'hidden'"
+        class="absolute inset-[-1.25rem] bg-cover bg-center bg-no-repeat" :class="isMobile ? 'block' : 'hidden'"
         v-if="(store.appConfig.enableMobileWallpaper ?? true) && store.appConfig.mobileBackground"
         :style="{
           backgroundImage: `url('${store.getAssetUrl(store.appConfig.mobileBackground)}')`,
@@ -3225,7 +3225,7 @@ onUnmounted(() => {
       <!-- 纹理平移图层 -->
       <div
         v-if="showRainEffect"
-        class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat pointer-events-none"
+        class="absolute inset-[-1.25rem] bg-cover bg-center bg-no-repeat pointer-events-none"
         :style="{ backgroundImage: `url('${store.getAssetUrl('/rain-texture.png')}')`, opacity: 0.15 }"
       ></div>
 

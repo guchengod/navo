@@ -332,7 +332,7 @@ onUnmounted(() => {
     <!-- 内容区域 -->
     <div class="relative z-10 h-full flex flex-col justify-between p-2 sm:p-3">
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-xs text-white/40 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 text-xs text-white/60 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }}
       </div>
       <!-- 顶部：日期与城市 -->
@@ -397,7 +397,7 @@ onUnmounted(() => {
                     >
                       省份/地区
                     </button>
-                    <span v-if="selectedProvince" class="text-white/30">/</span>
+                    <span v-if="selectedProvince" class="text-white/60">/</span>
                     <span v-if="selectedProvince" class="text-white font-bold">{{
                       selectedProvince
                     }}</span>
@@ -439,7 +439,7 @@ onUnmounted(() => {
                   </div>
                   <div
                     v-else
-                    class="h-[12.5rem] flex items-center justify-center text-white/40 text-xs"
+                    class="h-[12.5rem] flex items-center justify-center text-white/60 text-xs"
                   >
                     加载中...
                   </div>

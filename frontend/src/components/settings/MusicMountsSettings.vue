@@ -247,7 +247,7 @@ onMounted(() => void refresh());
       <div class="mt-3 grid gap-2 sm:grid-cols-2">
         <label class="flex flex-col gap-1 text-xs text-ink-muted">
           选择存储连接
-          <select aria-label="选择存储连接 （ ） 先到存储中心新建一条连接。" v-model="draft.profileId" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink">
+          <select aria-label="选择存储连接" v-model="draft.profileId" class="rounded-lg border border-line px-2 py-1.5 text-xs text-ink">
             <option v-for="p in profiles" :key="p.id" :value="p.id">
               {{ p.name }}（{{ p.type === "s3" ? "S3" : "本地" }}）
             </option>

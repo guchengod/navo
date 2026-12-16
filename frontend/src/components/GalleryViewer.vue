@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
           </button>
           <div class="min-w-0">
             <p class="truncate font-mono text-xs text-white/90">{{ current?.name }}</p>
-            <p class="font-mono text-xs text-white/45">
+            <p class="font-mono text-xs text-white/60">
               {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
             </p>
           </div>
@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
           >
             ›
           </button>
-          <div class="absolute bottom-2 left-4 font-mono text-xs text-white/40">
+          <div class="absolute bottom-2 left-4 font-mono text-xs text-white/60">
             {{ index + 1 }} / {{ items.length }} · {{ Math.round(zoom * 100) }}%
           </div>
         </div>
@@ -306,19 +306,19 @@ onBeforeUnmount(() => {
         :class="infoOpen ? 'max-h-[45vh] border-t' : 'hidden md:flex'"
       >
         <p class="break-all font-mono text-sm text-white/90">{{ current?.name }}</p>
-        <p class="mb-4 font-mono text-xs text-white/45">
+        <p class="mb-4 font-mono text-xs text-white/60">
           {{ current ? formatTime(current.mtime) : "" }} · {{ index + 1 }} / {{ items.length }}
         </p>
         <div class="border-t border-white/10 py-3">
-          <h3 class="mb-1.5 text-xs font-semibold text-white/45">文件</h3>
+          <h3 class="mb-1.5 text-xs font-semibold text-white/60">文件</h3>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-            <dt class="text-white/45">路径</dt>
+            <dt class="text-white/60">路径</dt>
             <dd class="break-all text-right font-mono text-xs text-white/85">{{ current?.key }}</dd>
-            <dt class="text-white/45">大小</dt>
+            <dt class="text-white/60">大小</dt>
             <dd class="text-right font-mono text-xs text-white/85">{{ current ? formatBytes(current.size) : "" }}</dd>
-            <dt class="text-white/45">类型</dt>
+            <dt class="text-white/60">类型</dt>
             <dd class="text-right font-mono text-xs text-white/85">{{ current?.kind }}</dd>
-            <dt v-if="current?.w" class="text-white/45">尺寸</dt>
+            <dt v-if="current?.w" class="text-white/60">尺寸</dt>
             <dd v-if="current?.w" class="text-right font-mono text-xs text-white/85">
               {{ current.w }} × {{ current.h }}
             </dd>

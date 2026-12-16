@@ -226,7 +226,7 @@ watch(
               <span class="text-xs font-bold tracking-wide text-white/75">
                 {{ FORMAT_LABEL[entry.book.format] ?? "书" }}
               </span>
-              <span class="line-clamp-3 text-xs leading-tight text-white/45">
+              <span class="line-clamp-3 text-xs leading-tight text-white/60">
                 {{ entry.book.title }}
               </span>
             </span>
@@ -270,7 +270,7 @@ watch(
 
       <div
         v-if="shelf.length"
-        class="flex items-center justify-between pt-1.5 text-xs tabular-nums text-white/45"
+        class="flex items-center justify-between pt-1.5 text-xs tabular-nums text-white/60"
       >
         <span>最近阅读</span>
         <span>{{ stats?.reading ?? 0 }} 本在读 · 共 {{ stats?.total ?? 0 }} 本</span>

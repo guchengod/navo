@@ -326,7 +326,7 @@ onMounted(() => void refresh());
           <template v-if="draft.type === 'local'">
             <label class="flex flex-col gap-1 text-xs text-ink-muted sm:col-span-2">
               根目录（绝对路径）
-              <input aria-label="根目录（绝对路径） 必须是 FlatNas 所在机器上的真实路径；Docker 部署时填容器内挂载路径。" v-model="draft.root" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" placeholder="/volume1/media" />
+              <input aria-label="根目录（绝对路径）" v-model="draft.root" class="rounded-lg border border-line px-2 py-1.5 font-mono text-xs" placeholder="/volume1/media" />
               <span class="text-ink-muted">必须是 FlatNas 所在机器上的真实路径；Docker 部署时填容器内挂载路径。</span>
             </label>
           </template>
@@ -346,7 +346,7 @@ onMounted(() => void refresh());
             <label class="flex flex-col gap-1 text-xs text-ink-muted">
               Secret Key
               <span class="flex gap-1.5">
-                <input aria-label="Secret Key 桶不在连接里配置，各组件挂载时选桶与前缀。"
+                <input aria-label="Secret Key"
                   v-model="draft.secret"
                   :type="showSecret ? 'text' : 'password'"
                   class="min-w-0 flex-1 rounded-lg border border-line px-2 py-1.5 font-mono text-xs"

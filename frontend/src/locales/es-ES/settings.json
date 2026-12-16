@@ -179,7 +179,11 @@
     "mockData": "Datos simulados",
     "autoUpdate": "Actualización automática",
     "unknownWidget": "Widget desconocido ({type})",
-    "defaultGroup": "Grupo predeterminado"
+    "defaultGroup": "Grupo predeterminado",
+    "themeMode": "Tema",
+    "themeSystem": "Del sistema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro"
   },
   "validation": {
     "latencyInput": "Por favor ingrese el umbral (20-30000)",

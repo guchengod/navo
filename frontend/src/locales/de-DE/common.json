@@ -31,7 +31,8 @@
     "clear": "Löschen",
     "expand": "Erweitern",
     "collapse": "Einklappen",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "skipToContent": "Zum Hauptinhalt springen"
   },
   "settings": {
     "title": "Einstellungen",

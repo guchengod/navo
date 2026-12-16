@@ -114,7 +114,7 @@ onUnmounted(() => {
 
           <div v-else-if="error" class="flex flex-col items-center gap-3 py-10 text-center">
             <p class="text-sm text-white/70">正文抓取失败：{{ error }}</p>
-            <p class="text-xs text-white/40">部分站点禁止抓取，可以直接在浏览器中打开原文。</p>
+            <p class="text-xs text-white/60">部分站点禁止抓取，可以直接在浏览器中打开原文。</p>
             <div class="flex gap-2">
               <button
                 class="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-surface/10"
@@ -140,7 +140,7 @@ onUnmounted(() => {
           </article>
         </div>
 
-        <footer class="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 text-xs text-white/45 md:px-5">
+        <footer class="flex items-center gap-3 border-t border-white/10 px-4 py-2.5 text-xs text-white/60 md:px-5">
           <span v-if="article" class="tabular-nums">{{ article.chars }} 字 · 约 {{ Math.ceil(readingSeconds / 60) }} 分钟</span>
           <span v-else class="truncate">{{ props.url }}</span>
           <button class="ml-auto text-white/70 underline-offset-2 hover:text-white hover:underline" @click="openInBrowser">

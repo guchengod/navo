@@ -550,7 +550,7 @@ const listIcon = computed(() => {
           :style="listPopStyle"
           @click.stop
         >
-          <div class="px-2 py-1 text-xs font-semibold tracking-wide text-white/45">智能列表</div>
+          <div class="px-2 py-1 text-xs font-semibold tracking-wide text-white/60">智能列表</div>
           <button
             v-for="list in TODO_SMART_LISTS"
             :key="list.id"
@@ -561,7 +561,7 @@ const listIcon = computed(() => {
             @click="selectList(list.id)"
           >
             <span class="flex-1 truncate">{{ list.name }}</span>
-            <span class="text-xs text-white/45">{{ listCounts[list.id] || "" }}</span>
+            <span class="text-xs text-white/60">{{ listCounts[list.id] || "" }}</span>
           </button>
         </div>
       </Teleport>
@@ -599,12 +599,12 @@ const listIcon = computed(() => {
         v-if="!openTasks.length && !doneTasks.length"
         class="flex flex-col items-center gap-1.5 px-3 py-6 text-center text-xs leading-relaxed text-white/55"
       >
-        <svg class="h-10 w-10 text-white/30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+        <svg class="h-10 w-10 text-white/60" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
           <circle cx="24" cy="24" r="17" />
           <path d="M17 24.6l4.6 4.6 9.4-9.8" />
         </svg>
         <span>{{ activeList === 'myday' ? '我的一天是空的。' : '这个列表是空的。' }}</span>
-        <span class="text-white/40">在下方添加第一条任务。</span>
+        <span class="text-white/60">在下方添加第一条任务。</span>
       </div>
     </div>
 
@@ -651,7 +651,7 @@ const listIcon = computed(() => {
         aria-label="添加任务"
         @keyup.enter="add"
       />
-      <span v-if="saveStatus !== 'saved'" class="flex-none text-xs text-white/45">
+      <span v-if="saveStatus !== 'saved'" class="flex-none text-xs text-white/60">
         {{ saveStatus === "saving" ? "保存中…" : "待保存" }}
       </span>
     </div>

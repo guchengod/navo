@@ -634,7 +634,7 @@ const submitDelete = async () => {
           </div>
           <label class="block">
             <span class="block text-xs font-bold text-ink-secondary mb-1">有效期</span>
-            <select aria-label="有效期 30 天 90 天 180 天 365 天" v-model.number="createForm.expiresAtDays" class="w-full px-3 py-2 border border-line rounded-lg text-xs outline-none focus:border-ink">
+            <select aria-label="有效期" v-model.number="createForm.expiresAtDays" class="w-full px-3 py-2 border border-line rounded-lg text-xs outline-none focus:border-ink">
               <option :value="30">30 天</option>
               <option :value="90">90 天</option>
               <option :value="180">180 天</option>

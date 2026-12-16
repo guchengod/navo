@@ -31,7 +31,8 @@
     "clear": "Clear",
     "expand": "Expand",
     "collapse": "Collapse",
-    "logout": "Logout"
+    "logout": "Logout",
+    "skipToContent": "Skip to main content"
   },
   "settings": {
     "title": "Settings",

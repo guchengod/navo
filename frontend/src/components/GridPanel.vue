@@ -3164,6 +3164,70 @@ onUnmounted(() => {
   if (weatherTimer) clearInterval(weatherTimer);
   stopRain();
 });
+
+// Keep the centered desktop search clear of the header title/controls and right-side actions.
+const headerRowRef = ref<HTMLElement | null>(null);
+const headerLeftGroupRef = ref<HTMLElement | null>(null);
+const headerRightGroupRef = ref<HTMLElement | null>(null);
+const headerSearchMaxWidth = ref<number | undefined>(undefined);
+let headerResizeObserver: ResizeObserver | null = null;
+
+const updateHeaderSearchMaxWidth = () => {
+  if (!isHeaderRowLayout.value || isMobile.value) {
+    headerSearchMaxWidth.value = undefined;
+    return;
+  }
+  const header = headerRowRef.value;
+  const left = headerLeftGroupRef.value;
+  const right = headerRightGroupRef.value;
+  if (!header || !left || !right) return;
+  const hr = header.getBoundingClientRect();
+  const lr = left.getBoundingClientRect();
+  const rr = right.getBoundingClientRect();
+  const center = hr.left + hr.width / 2;
+  const clearance = 16;
+  const availableHalf = Math.min(center - lr.right - clearance, rr.left - center - clearance);
+  const target = isWideLayout.value ? 512 : 256;
+  if (!Number.isFinite(availableHalf) || availableHalf <= 0) return;
+  headerSearchMaxWidth.value = Math.max(160, Math.min(target, Math.floor(availableHalf * 2)));
+};
+
+const bindHeaderLayoutObserver = () => {
+  if (typeof ResizeObserver !== "undefined") {
+    headerResizeObserver?.disconnect();
+    headerResizeObserver = new ResizeObserver(() => updateHeaderSearchMaxWidth());
+    for (const el of [headerRowRef.value, headerLeftGroupRef.value, headerRightGroupRef.value]) {
+      if (el) headerResizeObserver.observe(el);
+    }
+  }
+  updateHeaderSearchMaxWidth();
+};
+
+watch(
+  [
+    width,
+    isHeaderRowLayout,
+    isWideLayout,
+    sidebarCollapsed,
+    isSidebarEnabled,
+    () => store.isLogged,
+    () => store.appConfig.titleAlign,
+  ],
+  async () => {
+    await nextTick();
+    bindHeaderLayoutObserver();
+  },
+);
+
+onMounted(async () => {
+  await nextTick();
+  bindHeaderLayoutObserver();
+});
+
+onUnmounted(() => {
+  headerResizeObserver?.disconnect();
+  headerResizeObserver = null;
+});
 </script>
 
 <template>
@@ -3311,10 +3375,12 @@ onUnmounted(() => {
     >
       <div class="mx-auto transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300" :style="{ maxWidth: mainContentMaxWidth }">
         <div
+          ref="headerRowRef"
           class="flex flex-col xl:flex-row xl:justify-between items-center gap-3 md:gap-4 xl:gap-6 relative flatnas-header-container"
           :class="isWebPaginationMode ? 'mb-4' : 'mb-4'"
         >
           <div
+            ref="headerLeftGroupRef"
             class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 sm:gap-4 max-w-full min-w-0 flex-shrink-0 relative z-[60] transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 pointer-events-none"
             :style="{ order: isHeaderRowLayout && store.appConfig.titleAlign === 'right' ? 2 : 0 }"
           >
@@ -3329,7 +3395,7 @@ onUnmounted(() => {
               {{ store.appConfig.customTitle }}
             </h1>
             <div
-              class="flex-wrap justify-center items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 max-w-full min-w-0 pointer-events-auto"
+              class="flex-wrap justify-center items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 max-w-full min-w-0 pointer-events-auto"
               :class="store.appConfig.hideHeaderOnMobile ? 'hidden xl:flex' : 'flex'"
             >
               <button
@@ -3394,7 +3460,7 @@ onUnmounted(() => {
                 }}
               </button>
               <div v-pressable
-                class="flex items-center gap-1.5 px-2 sm:px-3 h-full min-h-11 sm:min-h-0 rounded-lg text-xs font-medium cursor-pointer hover:bg-surface-raised transition-colors select-none"
+                class="flex items-center gap-1.5 px-2 sm:px-3 h-11 sm:h-8 rounded-lg text-xs font-medium cursor-pointer hover:bg-surface-raised transition-colors select-none"
                 @click="handleNetworkClick"
               >
                 <template v-if="isChecking"
@@ -3431,6 +3497,7 @@ onUnmounted(() => {
             v-if="checkVisible(store.widgets.find((w) => w.id === 'w5'))"
             class="w-full xl:absolute xl:left-1/2 xl:-translate-x-1/2 z-50 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300"
             :class="isWideLayout ? 'xl:w-[32rem]' : 'xl:w-64'"
+            :style="{ maxWidth: headerSearchMaxWidth !== undefined ? `${headerSearchMaxWidth}px` : undefined }"
           >
             <form
               class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-media-40 flex items-center p-0.5 sm:p-1 flatnas-search-form"
@@ -3478,6 +3545,7 @@ onUnmounted(() => {
           </div>
 
           <div
+            ref="headerRightGroupRef"
             class="flex gap-1 xl:gap-3 flex-shrink-0 z-10 items-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-500 flatnas-handshake-signal absolute left-0 top-0 w-full xl:w-auto xl:static opacity-80 hover:opacity-100 xl:opacity-100 pointer-events-none xl:pointer-events-auto"
             :style="{ order: isHeaderRowLayout && store.appConfig.titleAlign === 'right' ? 0 : 2 }"
           >

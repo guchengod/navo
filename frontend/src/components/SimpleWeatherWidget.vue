@@ -367,7 +367,7 @@ onUnmounted(() => {
       panel-class="max-w-sm"
     >
         <div
-          class="bg-preview-900/90 p-6 rounded-2xl border border-media-10 shadow-2xl w-full"
+          class="bg-preview-900/90 p-4 sm:p-6 rounded-2xl border border-media-10 shadow-2xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
         >
           <div class="text-lg font-medium mb-4 text-media">设置城市</div>
           <input aria-label="输入城市 (为空自动)"

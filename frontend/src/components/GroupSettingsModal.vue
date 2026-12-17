@@ -217,7 +217,7 @@ const bgAlpha = computed({
                 class="sr-only peer"
               />
               <div
-                class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
               ></div>
             </label>
           </div>
@@ -412,7 +412,7 @@ const bgAlpha = computed({
                       class="sr-only peer"
                     />
                     <div
-                      class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                      class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:content-[''] after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                     ></div>
                   </label>
                 </div>

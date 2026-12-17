@@ -2305,7 +2305,7 @@ watch(activeTab, (val) => {
                           "
                         />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-yellow-400"
                         ></div>
                       </label>
                     </div>
@@ -2330,7 +2330,7 @@ watch(activeTab, (val) => {
                         "
                       />
                       <div
-                        class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                        class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                       ></div>
                     </label>
                   </div>
@@ -2581,7 +2581,7 @@ watch(activeTab, (val) => {
                       class="sr-only peer"
                     />
                     <div
-                      class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                      class="relative w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                     ></div>
                   </label>
                 </div>
@@ -2818,7 +2818,7 @@ watch(activeTab, (val) => {
                         <label class="relative inline-flex items-center cursor-pointer" title="公开"
                           ><input aria-label="公开显示" type="checkbox" v-model="w.isPublic" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                            class="relative w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                           ></div
                         ></label>
                       </div>
@@ -2827,7 +2827,7 @@ watch(activeTab, (val) => {
                         <label class="relative inline-flex items-center cursor-pointer" title="启用"
                           ><input aria-label="启用" type="checkbox" v-model="w.enable" class="sr-only peer" @change="store.saveData()" />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                            class="relative w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                           ></div
                         ></label>
                       </div>
@@ -2845,7 +2845,7 @@ watch(activeTab, (val) => {
                               }
                             " />
                           <div
-                            class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                            class="relative w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                           ></div
                         ></label>
                       </div>
@@ -2959,7 +2959,7 @@ watch(activeTab, (val) => {
                     {{ $t('settings.sections.autoPlay') }}
                     <span class="relative inline-flex items-center cursor-pointer">
                       <input aria-label="自动播放" type="checkbox" v-model="store.appConfig.autoPlayMusic" @change="store.markDirty()" class="sr-only peer" />
-                      <div class="w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
+                      <div class="relative w-7 h-4 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"></div>
                     </span>
                   </label>
                   <label v-if="musicUploadMounts.length" class="flex items-center gap-2 text-xs font-medium text-ink-secondary">
@@ -3442,7 +3442,7 @@ watch(activeTab, (val) => {
                 v-if="w.type === 'iframe'"
                 class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] glass-card"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-4">
                     <div
                       class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
@@ -3454,7 +3454,7 @@ watch(activeTab, (val) => {
                       <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-6">
+                  <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <button
                       @click="removeWidget(w.id)"
                       class="text-red-400 hover:text-red-600 text-xs underline px-2"
@@ -3471,7 +3471,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3489,7 +3489,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3502,7 +3502,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3525,12 +3525,12 @@ watch(activeTab, (val) => {
                         "
                         type="url"
                         :placeholder="$t('settings.extraSections.placeholderExampleUrl')"
-                        class="flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
+                        class="min-w-0 flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                         @keydown.enter="confirmTempInput(w, 'url', `${w.id}-url`)"
                       />
                       <button
                         @click="confirmTempInput(w, 'url', `${w.id}-url`)"
-                        class="px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
+                        class="shrink-0 px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
                       >
                         {{ $t('settings.extraSections.modalConfirm') }}
                       </button>
@@ -3554,12 +3554,12 @@ watch(activeTab, (val) => {
                         "
                         type="url"
                         :placeholder="$t('settings.extraSections.placeholderLanUrl')"
-                        class="flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
+                        class="min-w-0 flex-1 px-3 py-2 border border-line rounded-lg text-xs focus:border-ink outline-none"
                         @keydown.enter="confirmTempInput(w, 'lanUrl', `${w.id}-lanUrl`)"
                       />
                       <button
                         @click="confirmTempInput(w, 'lanUrl', `${w.id}-lanUrl`)"
-                        class="px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
+                        class="shrink-0 px-3 py-2 bg-yellow-500 text-media rounded-lg text-xs font-bold hover:bg-yellow-600 transition-colors whitespace-nowrap"
                       >
                         确定
                       </button>
@@ -3602,7 +3602,7 @@ watch(activeTab, (val) => {
                 v-if="w.type === 'amap-weather'"
                 class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-4">
                     <div
                       class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
@@ -3614,7 +3614,7 @@ watch(activeTab, (val) => {
                       <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-6">
+                  <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <button
                       @click="removeWidget(w.id)"
                       class="text-ink-muted hover:text-ink text-xs underline px-2"
@@ -3631,7 +3631,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3649,7 +3649,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3662,7 +3662,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3692,7 +3692,7 @@ watch(activeTab, (val) => {
                 v-if="w.type === 'countdown'"
                 class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-4">
                     <div
                       class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm">
@@ -3703,7 +3703,7 @@ watch(activeTab, (val) => {
                       <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-6">
+                  <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <button
                       @click="removeWidget(w.id)"
                       class="text-ink-muted hover:text-ink text-xs underline px-2"
@@ -3720,7 +3720,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3738,7 +3738,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3751,7 +3751,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3800,7 +3800,7 @@ watch(activeTab, (val) => {
                 v-if="w.type === 'countup'"
                 class="flatnas-handshake-signal flex flex-col gap-3 p-4 border border-line rounded-xl bg-surface-muted hover:bg-surface hover:shadow-md transition-[color,background-color,border-color,box-shadow,opacity,transform,filter]"
               >
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-4">
                     <div
                       class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-sm font-medium text-ink-secondary shadow-sm"
@@ -3812,7 +3812,7 @@ watch(activeTab, (val) => {
                       <span class="text-xs text-ink-muted font-mono">ID: {{ w.id }}</span>
                     </div>
                   </div>
-                  <div class="flex items-center gap-6">
+                  <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <button
                       @click="removeWidget(w.id)"
                       class="text-ink-muted hover:text-ink text-xs underline px-2"
@@ -3829,7 +3829,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-500"
                         ></div
                       ></label>
                     </div>
@@ -3847,7 +3847,7 @@ watch(activeTab, (val) => {
                             }
                           " />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-orange-500"
                         ></div
                       ></label>
                     </div>
@@ -3860,7 +3860,7 @@ watch(activeTab, (val) => {
                           class="sr-only peer"
                           @change="store.markDirty()" />
                         <div
-                          class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
+                          class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-green-500"
                         ></div
                       ></label>
                     </div>
@@ -3943,7 +3943,7 @@ watch(activeTab, (val) => {
                   {{ whitelistLatencyEnabled ? $t('settings.extraSections.whitelistLatencyDesc') : $t('settings.extraSections.whitelistLatencyDisabledDesc') }}
                 </span>
               </div>
-              <div v-if="whitelistLatencyEnabled" class="flex items-center gap-2">
+              <div v-if="whitelistLatencyEnabled" class="flex flex-wrap items-center gap-2">
                 <input aria-label="20–30000"
                   :value="latencyThresholdDraft"
                   inputmode="numeric"
@@ -4026,7 +4026,7 @@ watch(activeTab, (val) => {
                     class="sr-only peer"
                   />
                   <div
-                    class="w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
+                    class="relative w-9 h-5 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-media after:absolute after:top-[0.125rem] after:left-[0.125rem] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] peer-checked:bg-blue-600"
                   ></div>
                 </label>
               </div>

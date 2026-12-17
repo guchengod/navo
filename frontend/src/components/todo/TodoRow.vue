@@ -251,52 +251,37 @@ const stepsDone = computed(() => steps.value.filter((step) => step.done).length)
 }
 
 @media (pointer: coarse) {
+  .td-row {
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 2.75rem;
+    padding: 0 0.375rem 0 0.25rem;
+  }
   .td-check {
     position: relative;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-top: -0.5rem;
-    border: 0;
-    background: transparent;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    margin-top: 0.75rem;
   }
-  .td-check::before {
+  .td-check::after {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 20px;
-    height: 20px;
+    width: 2.75rem;
+    height: 2.75rem;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    border: 1px solid var(--tw-check, var(--color-media-50));
-    background: transparent;
-    transition:
-      background 120ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .td-check svg {
-    position: relative;
-    z-index: 1;
+  .td-body {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.75rem 0 0.6875rem;
   }
-  .td-row:hover .td-check {
-    border-color: transparent;
-    background: transparent;
-  }
-  .td-row:hover .td-check::before {
-    border-color: var(--tw-ink-2, var(--color-ref-ffffff-82));
-    background: var(--color-ref-ffffff-8);
-  }
-  .td-row.is-done .td-check {
-    border-color: transparent;
-    background: transparent;
-  }
-  .td-row.is-done .td-check::before {
-    background: var(--tw-accent, var(--color-ref-3b82f6));
-    border-color: var(--tw-accent, var(--color-ref-3b82f6));
-  }
-  .td-row {
-    padding-top: 4px;
-    padding-bottom: 4px;
+  .td-actions {
+    align-self: flex-start;
   }
 }
 

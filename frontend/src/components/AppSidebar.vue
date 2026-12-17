@@ -797,7 +797,7 @@ const toggle = () => {
             isCollapsed
               ? '-translate-x-full opacity-0 pointer-events-none'
               : 'translate-x-0 opacity-100',
-            'top-0 left-0 bottom-24 w-64',
+            'top-0 left-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] w-64',
             'bg-surface/80 border-r border-b border-media-20 shadow-2xl rounded-br-2xl rim rim-light',
             'pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]',
           ]
@@ -1122,14 +1122,14 @@ const toggle = () => {
             <div
               v-for="item in ungroupedCategory.children"
               :key="item.id"
-              class="w-full h-10 px-2 flex items-center justify-between text-ink transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/item rounded-lg hover:bg-surface/10 shrink-0"
+              class="w-full h-11 md:h-10 px-2 flex items-center justify-between text-ink transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] cursor-pointer group/item rounded-lg hover:bg-surface/10 shrink-0"
               :class="[isCollapsed ? 'justify-center' : '']"
               @contextmenu.prevent="onItemContextMenu($event, item, ungroupedCategory!)"
             >
               <a
                 :href="getLinkUrl(item)"
                 target="_blank"
-                class="flex items-center gap-2 flex-1 min-w-0 w-full"
+                class="flex items-center gap-2 flex-1 min-w-0 w-full min-h-11 md:min-h-0"
                 :class="{ 'justify-center': isCollapsed }"
               >
                 <!-- Icon -->
@@ -1158,7 +1158,7 @@ const toggle = () => {
               <button
                 v-if="store.isLogged && !isCollapsed"
                 @click.stop="togglePin(item as BookmarkItem, ungroupedCategory!)"
-                class="opacity-0 group-hover/item:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-overlay-10 ml-1"
+                class="hidden md:flex opacity-0 group-hover/item:opacity-100 w-6 h-6 rounded items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-overlay-10 ml-1"
                 :class="[
                   (item as BookmarkItem).pinned
                     ? 'opacity-100 text-ink'
@@ -1205,7 +1205,7 @@ const toggle = () => {
  class="bg-surface/90 border-l border-media-20 shadow-2xl flex flex-col z-40 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300 overflow-hidden rim rim-light" v-fade-in
           :class="[
             isMobile
-              ? 'fixed inset-x-4 top-24 bottom-24 rounded-xl border border-media-20'
+              ? 'fixed inset-x-4 top-[calc(4.5rem+env(safe-area-inset-top))] bottom-[calc(6rem+env(safe-area-inset-bottom))] rounded-xl border border-media-20'
               : 'absolute left-full top-0 bottom-0 w-72 ml-2 rounded-r-xl my-0',
             store.appConfig.background ? 'text-ink bg-surface/60 border-media-40' : 'text-ink',
           ]"
@@ -1310,7 +1310,7 @@ const toggle = () => {
                   <a
                     :href="item.url"
                     target="_blank"
-                    class="flex-1 flex items-center gap-2 min-w-0"
+                    class="flex-1 flex items-center gap-2 min-w-0 min-h-11 md:min-h-0"
                     @click.stop
                   >
                     <!-- Icon -->
@@ -1340,7 +1340,7 @@ const toggle = () => {
                   <button
                     v-if="store.isLogged"
                     @click.stop="togglePin(item as BookmarkItem, currentFolder!)"
-                    class="opacity-0 group-hover:opacity-100 w-6 h-6 rounded flex items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-overlay-10"
+                    class="hidden md:flex opacity-0 group-hover:opacity-100 w-6 h-6 rounded items-center justify-center transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] shrink-0 hover:bg-overlay-10"
                     :class="[
                       (item as BookmarkItem).pinned
                         ? 'opacity-100 text-ink'
@@ -1879,7 +1879,7 @@ const toggle = () => {
       <button
         v-if="isMobile"
         @click="toggle"
-        class="fixed bottom-6 left-6 z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group border hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_var(--color-ref-000000-15)] active:translate-y-0 active:bg-surface/15 w-12 h-12 flex justify-center items-center rounded-lg text-media bg-surface/20 border-media-30 shadow-lg"
+        class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-[calc(1.5rem+env(safe-area-inset-left))] z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group border hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_var(--color-ref-000000-15)] active:translate-y-0 active:bg-surface/15 w-12 h-12 flex justify-center items-center rounded-lg text-media bg-surface/20 border-media-30 shadow-lg"
         :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
       >
         <svg

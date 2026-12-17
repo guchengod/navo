@@ -87,7 +87,8 @@ const SizeSelector = loadAsync(() => import("./SizeSelector.vue"));
 
 const store = useMainStore();
 const { apiUpdateError, resetError } = useWallpaperRotation();
-const { deviceKey, isMobile } = useDevice(toRef(store.appConfig, "deviceMode"));
+const { deviceKey, isMobile, isPhoneLandscape } = useDevice(toRef(store.appConfig, "deviceMode"));
+const isPhoneLandscapeMode = computed(() => isPhoneLandscape?.value ?? false);
 const { width, height } = useWindowSize();
 const isHeaderRowLayout = computed(() => width.value >= 1280);
 const gridWidgetTypes = new Set([
@@ -605,6 +606,15 @@ const processIcon = (iconStr: string) => {
 // --- Wallpaper Preload Logic ---
 const isPcBgLoaded = ref(false);
 const isMobileBgLoaded = ref(false);
+const hasVisibleWallpaper = computed(() => {
+  if (isMobile.value) {
+    return (store.appConfig.enableMobileWallpaper ?? true)
+      ? Boolean(store.appConfig.mobileBackground)
+      : Boolean(store.appConfig.background);
+  }
+  return Boolean(store.appConfig.background);
+});
+const footerOnSurfaceCard = computed(() => isMobile.value && hasVisibleWallpaper.value);
 
 const pcBgUrl = computed(() =>
   store.appConfig.background ? store.getAssetUrl(store.appConfig.background) : "",
@@ -727,7 +737,7 @@ const mainContentMaxWidth = computed(() => {
   return `${Math.max(0, target)}px`;
 });
 const widgetColNum = computed(() => {
-  if (deviceKey.value === "mobile") return 1;
+  if (deviceKey.value === "mobile") return isPhoneLandscapeMode.value ? 2 : 1;
   if (deviceKey.value === "tablet") return isTabletPortrait.value ? 2 : 4;
   return desktopWidgetAreaCols.value;
 });
@@ -874,6 +884,14 @@ watch(
       if ((newW.w || 1) > colNum) newW.w = colNum;
 
       if (deviceKey.value === "mobile") {
+        // IP widget carries two IP rows plus a ping row; 1-row height clips on phones.
+        if (newW.type === "ip") {
+          newW.h = Math.max(Number(newW.h ?? newW.rowSpan ?? 1), 2);
+          newW.rowSpan = newW.h;
+        }
+      }
+
+      if (deviceKey.value === "mobile" && colNum === 1) {
         if (
           [
             "clockweather",
@@ -1638,7 +1656,7 @@ onMounted(() => {
       }
     });
   };
-  ensureSearchFocus();
+  if (!isMobile.value) ensureSearchFocus();
 });
 
 let gridPostInitReady = false;
@@ -3271,7 +3289,7 @@ onUnmounted(() => {
     />
 
     <div
-      class="flex-1 w-full p-4 md:p-8 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-[calc(2.5rem+env(safe-area-inset-bottom))] relative z-10"
+      class="flex-1 w-full p-3 md:p-8 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-[calc(2.5rem+env(safe-area-inset-bottom))] relative z-10"
       ref="mainContainerRef"
       :style="{
         backgroundColor:
@@ -3293,7 +3311,7 @@ onUnmounted(() => {
     >
       <div class="mx-auto transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] duration-300" :style="{ maxWidth: mainContentMaxWidth }">
         <div
-          class="flex flex-col xl:flex-row xl:justify-between items-center gap-6 relative flatnas-header-container"
+          class="flex flex-col xl:flex-row xl:justify-between items-center gap-3 md:gap-4 xl:gap-6 relative flatnas-header-container"
           :class="isWebPaginationMode ? 'mb-4' : 'mb-4'"
         >
           <div
@@ -3334,7 +3352,7 @@ onUnmounted(() => {
               <button
                 v-if="store.isLogged"
                 @click="toggleEditMode"
-                class="xl:hidden px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="xl:hidden px-2 sm:px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="
                   isEditMode
                     ? 'bg-red-500 text-media'
@@ -3345,7 +3363,7 @@ onUnmounted(() => {
               </button>
               <button
                 @click="toggleForceMode"
-                class="px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="px-2 sm:px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="{
                   'bg-surface-raised text-ink-muted hover:bg-line': forceMode === 'auto',
                   'bg-green-100 text-green-600 hover:bg-green-200': forceMode === 'lan',
@@ -3364,7 +3382,7 @@ onUnmounted(() => {
                 }}
               </button>
               <div v-pressable
-                class="flex items-center gap-2 px-3 h-full min-h-11 sm:min-h-0 rounded-lg text-xs font-medium cursor-pointer hover:bg-surface-raised transition-colors select-none"
+                class="flex items-center gap-1.5 px-2 sm:px-3 h-full min-h-11 sm:min-h-0 rounded-lg text-xs font-medium cursor-pointer hover:bg-surface-raised transition-colors select-none"
                 @click="handleNetworkClick"
               >
                 <template v-if="isChecking"
@@ -3380,12 +3398,12 @@ onUnmounted(() => {
                   <span :class="effectiveIsLan ? 'text-green-700' : 'text-blue-700'">{{
                     effectiveIsLan ? "内网" : "外网"
                   }}</span
-                  ><span class="text-ink-muted border-l pl-2 ml-1">{{ latency }}ms</span></template
+                  ><span class="text-ink-muted border-l pl-1.5 sm:pl-2 ml-1">{{ latency }}ms</span></template
                 >
               </div>
               <button
                 @click="handleAuthAction"
-                class="px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
+                class="px-2 sm:px-3 h-11 sm:h-8 rounded-lg text-xs font-semibold transition-colors"
                 :class="[
                   store.isLogged
                     ? 'bg-red-500 text-media hover:bg-red-600'
@@ -3403,10 +3421,10 @@ onUnmounted(() => {
             :class="isWideLayout ? 'xl:w-[32rem]' : 'xl:w-64'"
           >
             <form
-              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-media-40 flex items-center p-1 flatnas-search-form"
+              class="mx-auto shadow-lg hover:shadow-xl transition-shadow rounded-full bg-surface/90 border border-media-40 flex items-center p-0.5 sm:p-1 flatnas-search-form"
               :style="{
                 width: '100%',
-                height: '44px',
+                height: isMobile ? '48px' : '44px',
                 backgroundColor: `color-mix(in srgb, var(--color-media) calc(${searchBgAlpha} * 100%), transparent)`,
                 '--flatnas-search-text-color': searchTextColor,
                 '--flatnas-search-placeholder-color': searchPlaceholderColor,
@@ -3425,7 +3443,8 @@ onUnmounted(() => {
                 role="searchbox"
                 aria-label="搜索框"
                 autocomplete="off"
-                autofocus
+                enterkeyhint="search"
+                inputmode="search"
                 class="h-full pl-6 pr-4 rounded-full bg-transparent border-0 outline-none flatnas-search-input"
                 :style="{ width: 'calc(100% - 33.75%)' }"
                 :placeholder="
@@ -3436,8 +3455,8 @@ onUnmounted(() => {
                 <select
                   v-model="effectiveEngine"
                   aria-label="搜索引擎"
-                  class="h-[2.125rem] px-3 py-0 bg-transparent rounded-full border border-line focus:border-blue-400 outline-none flatnas-search-select"
-                  :style="{ width: 'calc(100%)', fontSize: '15px' }"
+                  class="h-11 sm:h-[2.125rem] px-3 py-0 bg-transparent rounded-full border border-line focus:border-blue-400 outline-none flatnas-search-select"
+                  :style="{ width: 'calc(100%)', fontSize: isMobile ? '16px' : '15px' }"
                   @click.stop
                 >
                   <option v-for="e in engines" :key="e.key" :value="e.key">{{ e.label }}</option>
@@ -4391,7 +4410,7 @@ onUnmounted(() => {
 
     <!-- Footer -->
     <footer
-      class="w-full z-10 relative shrink-0 px-8 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center pb-[env(safe-area-inset-bottom)]"
+      class="w-full z-10 relative shrink-0 px-4 md:px-8 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] flex items-center pb-[env(safe-area-inset-bottom)]"
       :class="[
         !store.appConfig.footerHeight ? 'pt-6' : '',
         isMobile
@@ -4407,7 +4426,12 @@ onUnmounted(() => {
     >
       <div
         class="mx-auto flex justify-between items-center w-full"
-        :class="{ 'flex-col gap-6': isMobile }"
+        :class="[
+          { 'flex-col gap-4': isMobile },
+          footerOnSurfaceCard
+            ? 'rounded-2xl border border-line bg-surface/85 px-4 py-4 shadow-sm'
+            : '',
+        ]"
         :style="{
           maxWidth: (store.appConfig.footerWidth || 1280) + 'px',
           fontSize: (store.appConfig.footerFontSize || 12) + 'px',
@@ -4422,7 +4446,7 @@ onUnmounted(() => {
           <div
             v-if="store.appConfig.showFooterStats"
             class="flex flex-wrap gap-4 select-none"
-            :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
+            :class="store.appConfig.background && !footerOnSurfaceCard ? 'text-media shadow-text' : 'text-ink-secondary'"
           >
             <div class="flex flex-col gap-1">
               <span>{{ $t('footer.visitorStats') }}</span>
@@ -4447,7 +4471,7 @@ onUnmounted(() => {
             v-if="store.appConfig.footerHtml"
             v-html="sanitizedFooterHtml"
             class="text-center"
-            :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
+            :class="store.appConfig.background && !footerOnSurfaceCard ? 'text-media shadow-text' : 'text-ink-secondary'"
           ></div>
         </div>
 
@@ -4462,14 +4486,14 @@ onUnmounted(() => {
           >
             <p
               class="font-serif italic mb-1 opacity-70"
-              :class="store.appConfig.background ? 'text-media shadow-text' : 'text-ink-secondary'"
+              :class="store.appConfig.background && !footerOnSurfaceCard ? 'text-media shadow-text' : 'text-ink-secondary'"
               style="font-size: 1.25em"
             >
               “ {{ hitokoto.hitokoto }} ”
             </p>
             <p
               class="opacity-70"
-              :class="store.appConfig.background ? 'text-media-80 shadow-text' : 'text-ink-muted'"
+              :class="store.appConfig.background && !footerOnSurfaceCard ? 'text-media-80 shadow-text' : 'text-ink-muted'"
             >
               —— {{ hitokoto.from }}
             </p>

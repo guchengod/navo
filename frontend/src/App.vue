@@ -13,6 +13,20 @@ const { y } = useWindowScroll();
 const { width: windowWidth, height: windowHeight } = useWindowSize();
 
 const showBackToTop = computed(() => y.value > windowHeight.value);
+const compactMobileLayout = computed(
+  () =>
+    windowWidth.value < 768 ||
+    (windowWidth.value < 1024 && windowHeight.value <= 520 && windowWidth.value > windowHeight.value),
+);
+const showNetworkIndicator = computed(
+  () =>
+    !(
+      compactMobileLayout.value &&
+      !store.appConfig.hideHeaderOnMobile &&
+      store.isConnected &&
+      store.offlineQueueCount === 0
+    ),
+);
 const statusMonitorWidget = computed(() => store.widgets.find((w) => w.type === "status-monitor"));
 const saveErrorMessage = ref("");
 let saveErrorTimer: number | null = null;
@@ -452,7 +466,7 @@ onMounted(() => {
   <div class="flatnas-handshake-signal hidden"></div>
   
   <!-- Network Status Indicator -->
-  <NetworkIndicator class="network-indicator-wrapper" />
+  <NetworkIndicator v-if="showNetworkIndicator" class="network-indicator-wrapper" />
 
   <a
     href="#flatnas-main"
@@ -621,8 +635,8 @@ onMounted(() => {
 <style>
 .network-indicator-wrapper {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
   z-index: 101;
 }
 

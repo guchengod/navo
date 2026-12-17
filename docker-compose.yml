@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   navo:
-    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo:1.2.32
+    image: crpi-xhuumkamtjp3ppln.cn-beijing.personal.cr.aliyuncs.com/galvina/navo:1.2.33
     container_name: navo
     restart: unless-stopped
     ports:

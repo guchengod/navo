@@ -3332,6 +3332,18 @@ onUnmounted(() => {
               class="flex-wrap justify-center items-center bg-surface border border-line shadow-sm rounded-xl p-1 gap-1 min-h-11 sm:min-h-0 sm:h-8 max-w-full min-w-0 pointer-events-auto"
               :class="store.appConfig.hideHeaderOnMobile ? 'hidden xl:flex' : 'flex'"
             >
+              <button
+                v-if="isSidebarEnabled"
+                type="button"
+                @click="sidebarCollapsed = !sidebarCollapsed"
+                :aria-label="sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'"
+                :title="sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'"
+                class="xl:hidden w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-raised text-ink-muted hover:bg-line flex items-center justify-center transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="w-4 h-4">
+                  <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
               <button aria-label="打开设置"
                 @click="openSettings"
                 class="xl:hidden w-11 h-11 sm:w-8 sm:h-8 rounded-lg bg-surface-raised text-ink-muted hover:bg-line flex items-center justify-center transition-colors"

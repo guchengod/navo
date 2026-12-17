@@ -294,7 +294,7 @@ onUnmounted(() => {
       :class="showForecast ? 'justify-between' : 'justify-center'"
     >
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-xs text-media-60 z-20 select-none pointer-events-none">
+      <div class="weather-source-hint absolute bottom-1 left-2 hidden sm:block text-xs text-media-60 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }} · {{ networkStatusText }}
       </div>
       <div class="flex flex-col items-center justify-center" :class="{ 'flex-1': showForecast }">

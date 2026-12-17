@@ -2052,7 +2052,7 @@ watch(activeTab, (val) => {
     </div>
 
     <div
-      class="rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col md:flex-row h-[min(600px,90dvh)] md:h-[min(480px,90dvh)] relative"
+      class="rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-1.5rem)] md:h-[min(480px,90dvh)] relative"
       :class="isNightDaylightMode ? 'night-settings bg-slate-900/60 text-slate-100 border border-media-10' : 'bg-surface'"
       :style="{ transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)` }"
       @wheel.stop
@@ -2080,7 +2080,7 @@ watch(activeTab, (val) => {
         <h2 class="text-xl font-bold text-ink mb-3 md:mb-4 px-2">{{ $t('settings.title') }}</h2>
         <nav
           ref="navRef"
-          class="flex flex-row md:flex-col gap-1 md:gap-0 md:space-y-0.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 no-drag cursor-grab active:cursor-grabbing overscroll-contain"
+          class="flex flex-row md:flex-col gap-1 md:gap-0 md:space-y-0.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 no-drag cursor-grab active:cursor-grabbing overscroll-x-contain scroll-px-2"
           @mousedown="onNavMouseDown"
           @mousemove="onNavMouseMove"
           @mouseup="onNavMouseUp"
@@ -2094,7 +2094,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.style') }}
           </button>
@@ -2105,7 +2105,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.widgets') }}
           </button>
@@ -2116,7 +2116,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
             "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             存储中心
           </button>
@@ -2128,7 +2128,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.universalWindow') }}
           </button>
@@ -2139,7 +2139,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.account') }}
           </button>
@@ -2151,7 +2151,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.mcp') }}
           </button>
@@ -2163,7 +2163,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted',
             ]"
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 rounded-lg"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 rounded-lg text-xs md:text-sm"
           >
             {{ $t('settings.tabs.network') }}
           </button>
@@ -2174,7 +2174,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.luckyStun') }}
           </button>
@@ -2185,7 +2185,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-red-500 hover:bg-red-50 font-medium'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.about') }}
           </button>
@@ -2196,7 +2196,7 @@ watch(activeTab, (val) => {
                 ? 'selected-outline text-ink'
                 : 'border border-transparent text-ink-secondary hover:bg-surface-muted'
 "
-            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-3 py-2.5 min-h-11 rounded-lg text-sm transition-colors"
+            class="whitespace-nowrap md:whitespace-normal w-auto md:w-full shrink-0 text-left px-2.5 py-2 text-xs md:px-3 md:py-2.5 min-h-11 rounded-lg md:text-sm transition-colors"
           >
             {{ $t('settings.tabs.language') }}
           </button>
@@ -2337,32 +2337,32 @@ watch(activeTab, (val) => {
                 </div>
                 <div>
                   <label class="text-sm font-medium text-ink-secondary mb-1 block">{{ $t('settings.sections.solidColor') }}</label>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <input aria-label="纯色背景颜色"
                       type="color"
                       v-model="solidBackgroundColorProxy"
-                      class="w-10 h-10 rounded cursor-pointer border-0 p-0"
+                      class="w-10 h-10 shrink-0 rounded cursor-pointer border-0 p-0"
                     />
                     <input aria-label="纯色背景色值"
                       v-model="store.appConfig.solidBackgroundColor"
                       @change="store.markDirty()"
                       type="text"
                       :placeholder="TOKEN_COLORS.surfaceRaised"
-                      class="flex-1 px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
+                      class="flex-1 min-w-[7rem] px-2 py-2 border border-line rounded-xl focus:border-ink outline-none text-sm"
                     />
                     <button
                       @click="
                         store.appConfig.solidBackgroundColor = '';
                         store.markDirty();
                       "
-                      class="px-3 h-8 rounded-lg bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition-colors text-xs font-medium"
+                      class="shrink-0 whitespace-nowrap px-3 h-8 rounded-lg bg-red-50 hover:bg-red-100 flex items-center justify-center text-red-500 transition-colors text-xs font-medium"
                       :title="$t('settings.extraSections.clearSolidBg')"
                     >
                       {{ $t('settings.extraSections.resetBtn') }}
                     </button>
                     <button
                       @click="setSolidColorAsWallpaper"
-                      class="px-3 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 flex items-center justify-center text-blue-600 transition-colors text-xs font-medium"
+                      class="shrink-0 whitespace-nowrap px-3 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 flex items-center justify-center text-blue-600 transition-colors text-xs font-medium"
                       :title="$t('settings.sections.setAsWallpaper')"
                     >
                       {{ $t('settings.sections.setAsWallpaper') }}
@@ -2547,9 +2547,9 @@ watch(activeTab, (val) => {
                       min="0"
                       max="100"
                       step="5"
-                      class="flex-1 h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
+                      class="min-w-0 flex-1 h-2 bg-line rounded-lg appearance-none cursor-pointer accent-blue-400"
                     />
-                    <span class="text-xs text-ink-muted w-6">{{
+                    <span class="shrink-0 w-6 text-right text-xs text-ink-muted">{{
                       store.appConfig.groupGap ?? 30
                     }}</span>
                   </div>
@@ -4301,8 +4301,8 @@ document.querySelector('.card-item').addEventListener('click', () => {
               <div class="space-y-3">
                 <div>
                   <label class="block text-xs font-bold text-ink-secondary mb-2">{{ $t('settings.extraSections.weatherSourceSelect') }}</label>
-                  <div class="flex items-center gap-4 mb-3">
-                    <label class="flex items-center gap-2 cursor-pointer">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+                    <label class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
                       <input aria-label="Open-Meteo"
                         type="radio"
                         v-model="store.appConfig.weatherSource"
@@ -4651,11 +4651,11 @@ document.querySelector('.card-item').addEventListener('click', () => {
                   <input aria-label="版本标签"
                     v-model="versionLabel"
                     :placeholder="$t('settings.extraSections.placeholderVersionLabel')"
-                    class="flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
+                    class="min-w-0 flex-1 px-3 py-2 rounded-lg border border-line-strong text-sm focus:border-ink outline-none"
                   />
                   <button
                     @click="saveVersion"
-                    class="px-4 py-2 rounded-lg text-sm font-bold text-media transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-preview-900 hover:bg-preview-800"
+                    class="shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold text-media transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] bg-preview-900 hover:bg-preview-800"
                   >
                     保存为版本
                   </button>
@@ -4853,7 +4853,7 @@ document.querySelector('.card-item').addEventListener('click', () => {
               <p class="text-sm leading-relaxed text-ink-secondary">Navo 是个人导航与 NAS 仪表盘，聚合书签、搜索、图库、音乐、书库与文件传输等组件。</p>
               <p class="mt-4 text-sm text-ink-secondary">
                 GitHub：
-                <a href="https://github.com/guchengod/navo" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">https://github.com/guchengod/navo</a>
+                <a href="https://github.com/guchengod/navo" target="_blank" rel="noopener noreferrer" class="break-all text-blue-600 underline hover:text-blue-800">https://github.com/guchengod/navo</a>
               </p>
             </div>
           </div>

@@ -865,6 +865,18 @@ const toggle = () => {
       </button>
       <div class="flex items-center gap-2">
         <button
+          v-if="isMobile"
+          type="button"
+          @click="toggle"
+          aria-label="收起侧边栏"
+          title="收起侧边栏"
+          class="p-1.5 rounded-xl border rim rim-light text-ink bg-surface/10 border-media-15 min-w-11 min-h-11 flex items-center justify-center"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <button
           v-if="!isMobile"
           @click="store.isLogged ? props.onOpenEdit() : null"
           class="p-1.5 rounded-xl transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group relative border rim rim-light"
@@ -1877,7 +1889,7 @@ const toggle = () => {
     <!-- Mobile Collapse/Expand Button (Restores original toggle position) -->
     <Teleport to="body">
       <button
-        v-if="isMobile"
+        v-if="isMobile && store.appConfig.hideHeaderOnMobile"
         @click="toggle"
         class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-[calc(1.5rem+env(safe-area-inset-left))] z-[60] p-1.5 transition-[color,background-color,border-color,box-shadow,opacity,transform,filter] group border hover:bg-surface/25 hover:-translate-y-px hover:shadow-[0_2px_8px_var(--color-ref-000000-15)] active:translate-y-0 active:bg-surface/15 w-12 h-12 flex justify-center items-center rounded-lg text-media bg-surface/20 border-media-30 shadow-lg"
         :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"

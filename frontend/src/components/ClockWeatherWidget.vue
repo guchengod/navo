@@ -239,7 +239,7 @@ onUnmounted(() => {
             />
           </svg>
         </div>
-        <div class="absolute bottom-8 left-0 w-24 h-16 opacity-30er">
+        <div class="absolute bottom-8 left-0 w-24 h-16 opacity-30">
           <svg viewBox="0 0 24 24" fill="currentColor" class="text-media">
             <path
               d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
@@ -294,7 +294,7 @@ onUnmounted(() => {
     <!-- 开发调试标签 -->
     <div
       v-if="showDebugBadge"
-      class="absolute left-2 bottom-2 z-20 px-2 py-1 rounded-md bg-overlay-45 text-xs leading-tight text-media-90 border border-media-15"
+      class="absolute left-2 bottom-2 z-20 hidden sm:block px-2 py-1 rounded-md bg-overlay-45 text-xs leading-tight text-media-90 border border-media-15"
     >
       <div>定位: {{ formatLocationSource(locationSource) }}</div>
       <div>请求城市: {{ weather.city }}</div>
@@ -330,7 +330,7 @@ onUnmounted(() => {
     <!-- 内容区域 -->
     <div class="relative z-10 h-full flex flex-col justify-between p-2 sm:p-3">
       <!-- Location Source Hint -->
-      <div class="absolute bottom-1 left-2 text-xs text-media-60 z-20 select-none pointer-events-none">
+      <div class="absolute bottom-1 left-2 hidden sm:block text-xs text-media-60 z-20 select-none pointer-events-none">
         {{ formatLocationSource(locationSource) }}
       </div>
       <!-- 顶部：日期与城市 -->
